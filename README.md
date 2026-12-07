@@ -46,16 +46,18 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Mathematical Foundations](FOUNDATIONS.md)
 - [Notation and Conventions](NOTATION_AND_CONVENTIONS.md)
 - [ACSC Mathematical Specification v0.1](theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md)
+- [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
+- [Exact collision audit implementation](tools/acsc_collision_audit.py)
 
 ## Current research status
 
-ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. It does **not** establish injectivity, a canonical geometric structure, or a correspondence with cosmological observables. Those remain explicit proof and research obligations in the specification.
+ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. It does **not** establish injectivity, a canonical geometric structure, or a correspondence with cosmological observables. The next experiment is the exact, finite-cohort collision audit defined in the protocol. No catalog snapshot has yet been analyzed and no collision result is claimed.
 
 The repository has no asserted unified S.T.A.R. physical theory. The immediate priority is mathematical specification, proof, and counterexample analysis before expanding observational or application work.
 
 ## Security and reproducibility
 
-The CodeQL workflow analyzes tracked Python and JavaScript/TypeScript source files. It reports a successful not-applicable state when the repository revision contains no supported source files, and activates analysis when such source is introduced.
+The CodeQL workflow analyzes tracked Python and JavaScript/TypeScript source files. The exact ACSC collision-audit implementation is Python, so CodeQL analysis is now applicable. A separate GitHub Actions workflow runs the audit's standard-library unit tests.
 
 ## Licensing
 
