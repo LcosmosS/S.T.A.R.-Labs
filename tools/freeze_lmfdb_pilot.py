@@ -112,7 +112,7 @@ def freeze(outdir):
     rawdir = outdir / "raw_pages"
     rawdir.mkdir(parents=True, exist_ok=True)
     url, pages, cohort = first_url(), [], []
-    stable_timestamp, previous_conductor, witness = None, 0, None
+    source_timestamps, previous_conductor, witness = [], 0, None
 
     for page_no in range(MAX_PAGES):
         if url is None:
@@ -135,10 +135,7 @@ def freeze(outdir):
         timestamp = page.get("timestamp")
         if not isinstance(timestamp, str) or not timestamp:
             raise FreezeError("LMFDB page lacks a source timestamp")
-        if stable_timestamp is None:
-            stable_timestamp = timestamp
-        elif timestamp != stable_timestamp:
-            raise FreezeError("LMFDB source timestamp changed during pagination")
+        source_timestamps.append(timestamp)
 
         first_c, last_c, page_witness = None, None, None
         for row in rows:
@@ -198,16 +195,18 @@ def freeze(outdir):
         "protocol_id": "ACSC-EXP-COLLISION-001",
         "api_collection": "ec_curvedata", "api_fields": FIELDS.split(","),
         "api_sort": ["conductor", "lmfdb_label"], "api_page_size_limit": PAGE_SIZE,
-        "source_url": first_url(), "source_timestamp": stable_timestamp,
+        "source_url": first_url(), "source_timestamps": list(dict.fromkeys(source_timestamps)),
         "retrieved_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "conductor_min": LOWER, "conductor_max": UPPER, "cohort_complete": True,
         "completeness_basis": (
             "LMFDB reviewed completeness statement covers rational elliptic curves "
             "with conductor <500000. The API query was sorted by ascending conductor; "
-            "page offsets were contiguous; the source timestamp was stable on every "
-            "page; and the first conductor >1000 was observed. The full boundary page "
-            "is preserved. This finite-cohort claim is conditional on the cited LMFDB "
-            "completeness statement and API semantics."
+            "page offsets were contiguous; each page's own source timestamp is recorded "
+            "because the API does not provide a transaction-wide multi-page snapshot token; "
+            "and the first conductor >1000 was observed. The full boundary page is preserved. "
+            "The resulting archive is a reproducible sequential harvest, not an assertion "
+            "that the live API offered an atomic snapshot. This finite-cohort completeness "
+            "claim is conditional on the cited LMFDB completeness statement and API semantics."
         ),
         "completeness_source_url": COMPLETENESS,
         "reliability_source_url": RELIABILITY, "api_documentation_url": API_DOCS,
