@@ -35,8 +35,8 @@ The primary estimand is the set of unordered pairs of distinct \(\mathbb Q\)-iso
 
 ## 2. Hypotheses
 
-- **H0 (no collision in the declared cohort):** for all distinct rational-isomorphism classes (E,E') in the complete cohort, (S(E)\\ne S(E')).
-- **H1 (at least one collision):** there exist distinct rational-isomorphism classes (E,E') in the cohort with (S(E)=S(E')).
+- **H0 (no collision in the declared cohort):** for all distinct rational-isomorphism classes \(E,E'\) in the complete cohort, \(S(E)\ne S(E')\).
+- **H1 (at least one collision):** there exist distinct rational-isomorphism classes \(E,E'\) in the cohort with \(S(E)=S(E')\).
 
 A third operational outcome is required:
 
