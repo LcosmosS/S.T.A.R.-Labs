@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Freeze the LMFDB ec_curvedata pilot cohort 1 <= conductor <= 1000."""
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse, hashlib, json, sys, time
 from datetime import datetime, timezone
 from fractions import Fraction
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 BASE = "https://www.lmfdb.org"
 API = BASE + "/api/ec_curvedata/"
@@ -86,18 +87,38 @@ def first_url():
 
 def get_page(url):
     req = Request(url, headers={
-        "User-Agent": "STAR-Labs-ACSC-collision-audit/0.1",
+        "User-Agent": "Mozilla/5.0 (compatible; STAR-Labs-ACSC-audit/0.1; reproducible research)",
         "Accept": "application/json",
     })
-    try:
-        with urlopen(req, timeout=60) as response:
-            if response.status != 200:
-                raise FreezeError(f"LMFDB HTTP {response.status}: {url}")
-            return response.read()
-    except FreezeError:
-        raise
-    except Exception as exc:
-        raise FreezeError(f"LMFDB request failed: {exc}") from exc
+    last_error = None
+    for attempt in range(6):
+        if attempt:
+            time.sleep(min(2 ** attempt, 30))
+        else:
+            time.sleep(1.0)
+        try:
+            with urlopen(req, timeout=90) as response:
+                status = response.status
+                raw = response.read()
+                if status != 200:
+                    raise RuntimeError(f"HTTP {status}")
+            if not raw:
+                raise RuntimeError("empty response body")
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                preview = raw[:180].decode("utf-8", errors="replace").replace("\\n", " ")
+                raise RuntimeError(f"non-JSON response ({preview!r})") from exc
+            if not isinstance(parsed, dict) or parsed.get("table") != "ec_curvedata":
+                raise RuntimeError("response is JSON but not an ec_curvedata page")
+            return raw
+        except HTTPError as exc:
+            last_error = f"HTTP {exc.code}"
+            if exc.code not in (408, 425, 429, 500, 502, 503, 504):
+                break
+        except Exception as exc:
+            last_error = str(exc)
+    raise FreezeError(f"LMFDB page failed after bounded retries: {last_error}; URL={url}")
 
 
 def get_offset(url):
