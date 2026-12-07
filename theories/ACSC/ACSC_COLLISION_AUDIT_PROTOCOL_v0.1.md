@@ -200,7 +200,7 @@ A witnessed collision has positive-existence precedence: if at least one pair of
 
 A collision does not invalidate the well-definedness or pseudometric propositions in ACSC v0.1. It establishes that the selected signature does not separate all rational-isomorphism classes in the cohort. The correct mathematical consequence is to characterize its fibers or consider a refined signature, not to hide or remove the collision.
 
-A no-collision result through \(N\\le1000\) is not a proof of global injectivity and must not be reported as such.
+A no-collision result through \(N\le1000\) is not a proof of global injectivity and must not be reported as such.
 
 ## 9. Controls and failure prevention
 
