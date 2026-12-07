@@ -117,7 +117,7 @@ def _parse_record(raw: Any, line_number: int, conductor_min: int,
 def load_manifest(manifest_path: Path, snapshot_bytes: bytes) -> dict[str, Any]:
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise AuditInputError(f"cannot read manifest: {exc}") from exc
 
     if not isinstance(manifest, dict):
@@ -323,7 +323,34 @@ def audit_bytes(snapshot_bytes: bytes, manifest: dict[str, Any]) -> dict[str, An
     }
 
 
+
+def _ensure_output_is_distinct(
+    input_path: Path, manifest_path: Path, output_path: Path
+) -> None:
+    """Prevent the report from replacing either input, including path aliases."""
+
+    try:
+        output_resolved = output_path.resolve(strict=False)
+        for input_name, source_path in (
+            ("snapshot", input_path),
+            ("manifest", manifest_path),
+        ):
+            if output_resolved == source_path.resolve(strict=False):
+                raise AuditInputError(
+                    f"report output path must not identify the {input_name} file"
+                )
+            # resolve() catches symlink aliases; samefile() also catches hard links.
+            if output_path.exists() and source_path.exists() and output_path.samefile(source_path):
+                raise AuditInputError(
+                    f"report output path must not identify the {input_name} file"
+                )
+    except AuditInputError:
+        raise
+    except (OSError, RuntimeError) as exc:
+        raise AuditInputError(f"cannot safely compare input and output paths: {exc}") from exc
+
 def run_audit(input_path: Path, manifest_path: Path, output_path: Path) -> dict[str, Any]:
+    _ensure_output_is_distinct(input_path, manifest_path, output_path)
     try:
         snapshot_bytes = input_path.read_bytes()
     except OSError as exc:
