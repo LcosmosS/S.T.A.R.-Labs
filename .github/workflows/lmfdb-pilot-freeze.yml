@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "tools/freeze_lmfdb_pilot.py"
+      - "tests/test_freeze_lmfdb_pilot.py"
       - ".github/workflows/lmfdb-pilot-freeze.yml"
   workflow_dispatch:
 permissions:
@@ -25,12 +26,33 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Test normalizer
+      - name: Test snapshot normalizer
         run: python -m unittest discover -s tests -p 'test_freeze_lmfdb_pilot.py' -v
-      - name: Freeze LMFDB conductor 1-1000 pilot
-        run: python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001
+      - name: Attempt LMFDB conductor 1-1000 snapshot freeze
+        id: freeze
+        shell: bash
+        run: |
+          set +e
+          python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001 2>&1 | tee freeze.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -eq 0 ] && [ -s data/ACSC-COLLISION-001/curves.jsonl ] && [ -s data/ACSC-COLLISION-001/manifest.json ]; then
+            echo "outcome=complete" >> "$GITHUB_OUTPUT"
+            echo "## LMFDB snapshot freeze: COMPLETE" >> "$GITHUB_STEP_SUMMARY"
+            echo "A complete normalized snapshot and manifest were written." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "outcome=blocked" >> "$GITHUB_OUTPUT"
+            echo "::warning::LMFDB snapshot not frozen. No complete snapshot or scientific result is available."
+            {
+              echo "## LMFDB snapshot freeze: BLOCKED"
+              echo
+              echo "No normalized snapshot or manifest was accepted as complete."
+              echo "The freezer failed closed. Inspect the step log for the source response."
+              echo "When LMFDB responds with an anti-bot challenge, rerun only from a legitimate access path that can retrieve the public API without bypassing access controls."
+            } >> "$GITHUB_STEP_SUMMARY"
+            rm -rf data/ACSC-COLLISION-001
+          fi
       - name: Commit frozen snapshot to PR branch
-        if: github.event_name == 'pull_request'
+        if: steps.freeze.outputs.outcome == 'complete' && github.event_name == 'pull_request'
         env:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -44,6 +66,7 @@ jobs:
             git push origin "HEAD:$PR_BRANCH"
           fi
       - name: Upload snapshot artifact
+        if: steps.freeze.outputs.outcome == 'complete'
         uses: actions/upload-artifact@v4
         with:
           name: acsc-lmfdb-pilot-snapshot
