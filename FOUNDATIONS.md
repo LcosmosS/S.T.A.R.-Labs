@@ -15,7 +15,7 @@ The foundations below are a starting specification. Individual theory documents 
 
 ### 2.1 Elliptic curves over the rationals
 
-An elliptic curve over the rational numbers, denoted by (E/\mathbb Q), is a smooth projective curve of genus one equipped with a specified rational point. In characteristic zero it admits a Weierstrass model of the form
+An elliptic curve over the rational numbers, denoted by $E/\mathbb Q$, is a smooth projective curve of genus one equipped with a specified rational point. In characteristic zero it admits a Weierstrass model of the form
 
 \[
 y^2+a_1xy+a_3y=x^3+a_2x^2+a_4x+a_6,
@@ -44,10 +44,10 @@ These algebraic quantities must be computed exactly before any floating-point tr
 
 The following quantities are candidate inputs for arithmetic investigations, but they do not all have the same mathematical status:
 
-- **Conductor (N_E):** an arithmetic invariant of the elliptic curve over its base field.
+- **Conductor $N_E$:** an arithmetic invariant of the elliptic curve over its base field.
 - **Discriminant Δ:** a quantity attached to a Weierstrass model; a theory must specify whether it uses a model discriminant or the minimal discriminant.
-- **(j)-invariant:** an isomorphism invariant that classifies elliptic curves over an algebraically closed field up to isomorphism, but does not by itself classify their rational forms over ℚ.
-- **Mordell–Weil rank (r_E):** the rank of the finitely generated group (E(\mathbb Q)); algebraic rank must be distinguished from analytic rank and from computational rank bounds.
+- **$j$-invariant:** an isomorphism invariant that classifies elliptic curves over an algebraically closed field up to isomorphism, but does not by itself classify their rational forms over ℚ.
+- **Mordell–Weil rank (r_E):** the rank of the finitely generated group $E(\mathbb Q)$; algebraic rank must be distinguished from analytic rank and from computational rank bounds.
 - **Regulator:** defined using the Néron–Tate height pairing and a specified basis convention; its definition and normalization must be stated.
 - **Periods:** depend on a chosen invariant differential and integration convention; a normalized period must state both.
 
@@ -96,14 +96,14 @@ Any proposed symbolic or entropy curvature must be defined by its tensor type, t
 
 ## 4. Differential forms and cohomology
 
-Let (X) be a smooth manifold. The exterior derivative maps (k)-forms to ((k+1))-forms:
+Let $X$ be a smooth manifold. The exterior derivative maps $k$-forms to $(k+1)$-forms:
 
 \[
 d:\Omega^k(X)\rightarrow\Omega^{k+1}(X),
 \qquad d^2=0.
 \]
 
-A form α is **closed** when (d\alpha=0), and **exact** when there exists a form β such that α=(d\beta). Every exact form is closed, but a closed form need not be exact.
+A form α is **closed** when $d\alpha=0$, and **exact** when there exists a form β such that $\alpha=d\beta$. Every exact form is closed, but a closed form need not be exact.
 
 The de Rham cohomology group is
 
@@ -118,7 +118,7 @@ A nontrivial cohomology claim requires a specified closed form and proof that it
 
 ### 4.1 Consequence for scalar-derived forms
 
-If (\mathcal M:X\to\mathbb R) is a globally defined smooth scalar field and
+If $\mathcal M:X\to\mathbb R$ is a globally defined smooth scalar field and
 
 \[
 \theta=d\mathcal M,
