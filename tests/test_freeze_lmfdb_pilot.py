@@ -22,6 +22,7 @@ def row(analytic_rank=0, rank=0, jinv=None):
 class SQLSnapshotNormalizationTests(unittest.TestCase):
     def test_fixed_parameterized_query_scope_and_order(self):
         self.assertIn("conductor BETWEEN %s AND %s", SQL)
+        self.assertIn('"absD"', SQL)
         self.assertIn("ORDER BY conductor, lmfdb_label", SQL)
         self.assertIn("COUNT(*)", COUNT_SQL)
 

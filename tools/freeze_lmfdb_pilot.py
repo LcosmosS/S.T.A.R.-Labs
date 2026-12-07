@@ -23,7 +23,7 @@ EC_FILES = {
  "LICENSE": ("93f9674b4bb7af55336407ad2e9a1c430c07b2ac","upstream Artistic License 2.0"),
 }
 FIELDS = ("lmfdb_label","lmfdb_iso","conductor","absD","jinv","ainvs","rank","analytic_rank")
-SQL = """SELECT lmfdb_label, lmfdb_iso, conductor, absD, jinv, ainvs, rank, analytic_rank
+SQL = """SELECT lmfdb_label, lmfdb_iso, conductor, \"absD\", jinv, ainvs, rank, analytic_rank
 FROM ec_curvedata
 WHERE conductor BETWEEN %s AND %s
 ORDER BY conductor, lmfdb_label;"""
