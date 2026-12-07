@@ -27,7 +27,7 @@ SQL = """SELECT lmfdb_label, lmfdb_iso, conductor, absD, jinv, ainvs, rank, anal
 FROM ec_curvedata
 WHERE conductor BETWEEN %s AND %s
 ORDER BY conductor, lmfdb_label;"""
-COUNT_SQL = "SELECT count(*) FROM ec_curvedata WHERE conductor BETWEEN %s AND %s;"
+COUNT_SQL = "SELECT COUNT(*) FROM ec_curvedata WHERE conductor BETWEEN %s AND %s;"
 
 class FreezeError(RuntimeError):
     pass
@@ -86,7 +86,7 @@ def normalize(row):
         "rank": ar if certified else None,
         "rank_status": "certified" if certified else "unresolved",
         "rank_method": "LMFDB reliability statement for analytic rank 0/1 with displayed-rank agreement" if certified else "Unresolved pending individual descent evidence: analytic rank is not 0/1 or fields disagree",
-        "rank_evidence": f"{RELIABILITY}; https://www.lmfdb.org/EllipticCurve/Q/{label}" if certified else None,
+        "rank_evidence": f"{RELIABILITY_URL}; https://www.lmfdb.org/EllipticCurve/Q/{label}" if certified else None,
     }
 
 def sha256(b):
