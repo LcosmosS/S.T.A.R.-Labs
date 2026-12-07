@@ -1,0 +1,98 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect-languages:
+    name: Detect supported source languages
+    runs-on: ubuntu-latest
+    outputs:
+      has_languages: ${{ steps.detect.outputs.has_languages }}
+      languages: ${{ steps.detect.outputs.languages }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Detect tracked CodeQL languages
+        id: detect
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import PurePosixPath
+
+          raw = subprocess.check_output(["git", "ls-files", "-z"])
+          paths = [PurePosixPath(p) for p in raw.decode("utf-8").split("\0") if p]
+
+          languages = []
+          if any(p.suffix.lower() == ".py" for p in paths):
+              languages.append("python")
+
+          javascript_suffixes = {
+              ".js", ".jsx", ".mjs", ".cjs",
+              ".ts", ".tsx", ".mts", ".cts",
+          }
+          if any(p.suffix.lower() in javascript_suffixes for p in paths):
+              languages.append("javascript-typescript")
+
+          output_path = os.environ["GITHUB_OUTPUT"]
+          with open(output_path, "a", encoding="utf-8") as output:
+              output.write(f"languages={json.dumps(languages)}\n")
+              output.write(f"has_languages={'true' if languages else 'false'}\n")
+          PY
+
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has_languages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.detect-languages.outputs.languages) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  no-supported-source:
+    name: CodeQL not applicable (no supported source files)
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has_languages != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the documentation-only state
+        run: |
+          echo "No tracked Python or JavaScript/TypeScript source files were found."
+          echo "CodeQL analysis is skipped for this revision; the language detector"
+          echo "will enable analysis automatically when supported source is added."
