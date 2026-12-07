@@ -165,12 +165,12 @@ A field theory requires a defined configuration space and an action. In a spacet
 S[\psi,g,\ldots]
 =
 \int_{\mathcal M}
-\mathcal L(\psi,\nabla\psi,g,\ldots)\,d\mu_g
+\mathscr L(\psi,\nabla\psi,g,\ldots)\,d\mu_g
 +
 S_{\partial\mathcal M},
 \]
 
-where the field content, Lagrangian density, integration measure, and boundary contribution are explicitly specified.
+where $\mathscr L$ is a scalar Lagrangian, $d\mu_g$ is the metric volume measure (locally $\sqrt{|\det g|}\,d^dx$), and the field content and boundary contribution are explicitly specified. For Lorentzian metrics, the determinant and volume-measure convention must be stated consistently with the chosen signature.
 
 A complete derivation must state:
 
