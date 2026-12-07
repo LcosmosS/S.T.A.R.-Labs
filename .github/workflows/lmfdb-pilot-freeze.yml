@@ -1,60 +1,53 @@
-name: Freeze ACSC LMFDB Pilot Snapshot
+name: Freeze ACSC LMFDB SQL Pilot Snapshot
 on:
   pull_request:
     branches: [main]
     paths:
       - "tools/freeze_lmfdb_pilot.py"
       - "tests/test_freeze_lmfdb_pilot.py"
+      - "requirements-acsc-lmfdb.txt"
       - ".github/workflows/lmfdb-pilot-freeze.yml"
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: lmfdb-pilot-freeze-${{ github.event.pull_request.head.ref || github.ref }}
+  group: lmfdb-pilot-sql-freeze-\${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: false
 jobs:
   freeze:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
     steps:
-      - name: Check out PR branch
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Set up Python
-        uses: actions/setup-python@v6
+          ref: \${{ github.event.pull_request.head.ref || github.ref_name }}
+          token: \${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Test snapshot normalizer
+      - name: Test SQL normalizer and fail-closed controls
         run: python -m unittest discover -s tests -p 'test_freeze_lmfdb_pilot.py' -v
-      - name: Attempt LMFDB conductor 1-1000 snapshot freeze
-        id: freeze
-        shell: bash
-        run: |
-          set +e
-          python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001 2>&1 | tee freeze.log
-          status=${PIPESTATUS[0]}
-          if [ "$status" -eq 0 ] && [ -s data/ACSC-COLLISION-001/curves.jsonl ] && [ -s data/ACSC-COLLISION-001/manifest.json ]; then
-            echo "outcome=complete" >> "$GITHUB_OUTPUT"
-            echo "## LMFDB snapshot freeze: COMPLETE" >> "$GITHUB_STEP_SUMMARY"
-            echo "A complete normalized snapshot and manifest were written." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "outcome=blocked" >> "$GITHUB_OUTPUT"
-            echo "::warning::LMFDB snapshot not frozen. No complete snapshot or scientific result is available."
-            {
-              echo "## LMFDB snapshot freeze: BLOCKED"
-              echo
-              echo "No normalized snapshot or manifest was accepted as complete."
-              echo "The freezer failed closed. Inspect the step log for the source response."
-              echo "When LMFDB responds with an anti-bot challenge, rerun only from a legitimate access path that can retrieve the public API without bypassing access controls."
-            } >> "$GITHUB_STEP_SUMMARY"
-            rm -rf data/ACSC-COLLISION-001
-          fi
-      - name: Commit frozen snapshot to PR branch
-        if: steps.freeze.outputs.outcome == 'complete' && github.event_name == 'pull_request'
+      - name: Install pinned PostgreSQL driver
+        run: python -m pip install -r requirements-acsc-lmfdb.txt
+      - name: Verify GitHub-hosted runner can reach the LMFDB PostgreSQL mirror
+        run: python tools/freeze_lmfdb_pilot.py --check-connectivity
+      - name: Require configured mirror password
         env:
-          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          LMFDB_PGPASSWORD: \${{ secrets.LMFDB_PGPASSWORD }}
+        run: |
+          if [ -z "$LMFDB_PGPASSWORD" ]; then
+            echo "::error::Configure repository Actions secret LMFDB_PGPASSWORD with the documented read-only LMFDB mirror password. No credential is stored in this repository."
+            exit 1
+          fi
+      - name: Freeze SQL snapshot and pinned ecdata cross-check
+        env:
+          LMFDB_PGPASSWORD: \${{ secrets.LMFDB_PGPASSWORD }}
+          PGSSLMODE: require
+        run: python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001
+      - name: Commit frozen snapshot to the PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: \${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,14 +55,13 @@ jobs:
           if git diff --cached --quiet; then
             echo "Snapshot already matches the branch."
           else
-            git commit -m "Freeze LMFDB ACSC conductor-1-1000 pilot snapshot"
+            git commit -m "Freeze LMFDB SQL ACSC conductor-1-1000 pilot snapshot"
             git push origin "HEAD:$PR_BRANCH"
           fi
-      - name: Upload snapshot artifact
-        if: steps.freeze.outputs.outcome == 'complete'
+      - name: Upload immutable snapshot artifact
         uses: actions/upload-artifact@v4
         with:
-          name: acsc-lmfdb-pilot-snapshot
+          name: acsc-lmfdb-sql-pilot-snapshot
           path: data/ACSC-COLLISION-001/
           if-no-files-found: error
           retention-days: 90

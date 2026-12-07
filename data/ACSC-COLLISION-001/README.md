@@ -1,17 +1,23 @@
-# ACSC-EXP-COLLISION-001 — LMFDB Pilot Snapshot
+# ACSC-EXP-COLLISION-001 — LMFDB SQL Pilot Snapshot
 
-This directory is reserved for the frozen LMFDB ec_curvedata pilot snapshot with conductor 1 through 1000.
+Primary source: the officially documented, read-only LMFDB PostgreSQL mirror (devmirror.lmfdb.xyz:5432, database/user lmfdb). The snapshot is obtained with direct parameterized SQL, not the HTTP API.
 
-The intended freeze outputs are:
+The freezer executes COUNT(*) and the ordered ec_curvedata query inside one read-only REPEATABLE READ transaction. It records the exact SQL text and hash, parameters, schema/columns, database version, transaction isolation/read-only state, retrieval time, row count, and SHA-256 hashes for both the raw SQL-row export and normalized JSONL.
 
-- curves.jsonl: normalized exact cohort, one rational-isomorphism class per line.
-- manifest.json: SHA-256, query provenance, page offsets, per-page timestamps and hashes, plus the observed cutoff witness.
-- raw_pages/: byte-preserved LMFDB API responses through the first record with conductor greater than 1000.
+Expected outputs after a successful freeze:
 
-**Current state: blocked; no snapshot has been frozen.** GitHub-hosted runners currently receive a Google reCAPTCHA challenge instead of the LMFDB JSON API response. The freezer fails closed and does not write a manifest or declare the cohort complete. A workflow warning is not a data snapshot.
+- source_rows.jsonl: exact, losslessly serialized SQL result rows.
+- curves.jsonl: normalized audit input with exact rational j and conservative rank status.
+- query.sql and manifest.json: the complete query and source/transaction/hash provenance.
+- ecdata/: selected upstream files pinned to one Git commit, including the upstream Artistic License 2.0.
+- ecdata_comparison.json: label/model comparison results. Any discrepancy is retained rather than silently repaired.
 
-The freeze must be performed through a legitimate retrieval path that can access the public LMFDB API. The raw pages and their provenance must then be preserved and validated before PR #5 can run a scientific audit.
+The SQL mirror is read-only but may lag production. A repeatable-read transaction makes the count and row extraction internally consistent; it does not prove that the mirror is synchronized with the production database.
 
-Rank policy: only analytic rank 0 or 1, with displayed LMFDB rank agreeing, is promoted to algebraic rank under the reviewed LMFDB reliability statement. All other ranks remain JSON null and unresolved pending individual descent evidence.
+The ecdata files are source data for LMFDB elliptic-curve pages. They are a pinned secondary comparison for label and Weierstrass-model ingestion, not an independent algebraic-rank certification source. Its allbsd file is retained and hash-verified but not used to certify ranks.
 
-No collision outcome is claimed by snapshot acquisition alone.
+Rank policy: promote only analytic rank 0 or 1 when the displayed rank agrees under the cited LMFDB reliability statement. Other ranks remain JSON null and unresolved pending individual descent evidence.
+
+GitHub Actions must be configured with the repository secret LMFDB_PGPASSWORD, containing the documented read-only mirror password. The password is not stored in Git. The workflow first checks runner TCP reachability to port 5432 and then fails closed if the secret or connection is unavailable.
+
+No collision outcome is claimed by snapshot acquisition.
