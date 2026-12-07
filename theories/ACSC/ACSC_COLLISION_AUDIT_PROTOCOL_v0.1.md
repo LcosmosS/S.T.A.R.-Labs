@@ -58,7 +58,7 @@ $$
 \{[E]_{\mathbb Q}: E/\mathbb Q\text{ elliptic}, 1\le N_E\le1000\}.
 $$
 
-Use the LMFDB rational elliptic-curve collection `ec_curvedata` as the catalog source. The LMFDB's reviewed completeness statement says that its rational elliptic-curve database contains all curves of conductor less than (500{,}000). Therefore the proposed \(N_E\le1000\) cohort lies within the stated complete range. Record the actual source statement and retrieval date in the dataset manifest; do not rely on this protocol's prose as a substitute for the source record.
+Use the LMFDB rational elliptic-curve collection `ec_curvedata` as the catalog source. The LMFDB's reviewed completeness statement says that its rational elliptic-curve database contains all curves of conductor less than \(500{,}000\). Therefore the proposed \(N_E\le1000\) cohort lies within the stated complete range. Record the actual source statement and retrieval date in the dataset manifest; do not rely on this protocol's prose as a substitute for the source record.
 
 The pilot bound is fixed before inspecting collision outcomes. It is a tractable, reproducible first cohort, not a claim that conductor 1000 is mathematically privileged.
 
@@ -113,7 +113,7 @@ Use arbitrary-precision integers and exact rational parsing. The JSON input stor
 
 The audit implementation uses a two-stage grouping strategy:
 
-1. Group the entire cohort by the exact triple (\(N_E,\lvert\Delta_E^{\min}\rvert,j_E\)).
+1. Group the entire cohort by the exact triple \((N_E,\lvert\Delta_E^{\min}\rvert,j_E)\).
 2. Only groups with at least two distinct rational-isomorphism labels can possibly collide. Resolve their exact rank values and compare the complete four-coordinate key.
 
 This is logically equivalent to grouping by the full signature, while making the rank-certification burden explicit. If all triple groups are singletons, no four-coordinate collision is possible regardless of rank.
