@@ -12,7 +12,7 @@
 - $X,Y,M$: spaces or manifolds; the meaning is stated at first use.
 - $C^k$: $k$-times continuously differentiable.
 - $C^\infty$: smooth.
-- $\Omega^k(X)$: smooth differential $k$-forms on (X).
+- $\Omega^k(X)$: smooth differential $k$-forms on $X$.
 - $H^k_{\mathrm{dR}}(X)$: degree-$k$ de Rham cohomology.
 - $d$: exterior derivative.
 - $\nabla$: a connection or covariant derivative; the connection must be identified.
