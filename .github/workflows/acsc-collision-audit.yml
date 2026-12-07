@@ -1,0 +1,39 @@
+name: ACSC Collision Audit Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/acsc_collision_audit.py"
+      - "tests/**"
+      - ".github/workflows/acsc-collision-audit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/acsc_collision_audit.py"
+      - "tests/**"
+      - ".github/workflows/acsc-collision-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acsc-collision-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Exact collision audit unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run standard-library test suite
+        run: python -m unittest discover -s tests -v
