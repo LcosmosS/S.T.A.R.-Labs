@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: lmfdb-pilot-sql-freeze-\${{ github.event.pull_request.head.ref || github.ref }}
+  group: lmfdb-pilot-sql-freeze-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: false
 jobs:
   freeze:
@@ -20,8 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
-          token: \${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -33,7 +33,7 @@ jobs:
         run: python tools/freeze_lmfdb_pilot.py --check-connectivity
       - name: Require configured mirror password
         env:
-          LMFDB_PGPASSWORD: \${{ secrets.LMFDB_PGPASSWORD }}
+          LMFDB_PGPASSWORD: ${{ secrets.LMFDB_PGPASSWORD }}
         run: |
           if [ -z "$LMFDB_PGPASSWORD" ]; then
             echo "::error::Configure repository Actions secret LMFDB_PGPASSWORD with the documented read-only LMFDB mirror password. No credential is stored in this repository."
@@ -41,13 +41,13 @@ jobs:
           fi
       - name: Freeze SQL snapshot and pinned ecdata cross-check
         env:
-          LMFDB_PGPASSWORD: \${{ secrets.LMFDB_PGPASSWORD }}
+          LMFDB_PGPASSWORD: ${{ secrets.LMFDB_PGPASSWORD }}
           PGSSLMODE: require
         run: python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001
       - name: Commit frozen snapshot to the PR branch
         if: github.event_name == 'pull_request'
         env:
-          PR_BRANCH: \${{ github.event.pull_request.head.ref }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
