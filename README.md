@@ -45,10 +45,17 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Research Roadmap](RESEARCH_ROADMAP.md)
 - [Mathematical Foundations](FOUNDATIONS.md)
 - [Notation and Conventions](NOTATION_AND_CONVENTIONS.md)
+- [ACSC Mathematical Specification v0.1](theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md)
 
-## Current status
+## Current research status
 
-This repository is at its initial foundation stage. No unified S.T.A.R. physical theory is asserted. The immediate objective is to establish a coherent mathematical specification before expanding the software, experimental, or observational infrastructure.
+ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. It does **not** establish injectivity, a canonical geometric structure, or a correspondence with cosmological observables. Those remain explicit proof and research obligations in the specification.
+
+The repository has no asserted unified S.T.A.R. physical theory. The immediate priority is mathematical specification, proof, and counterexample analysis before expanding observational or application work.
+
+## Security and reproducibility
+
+The CodeQL workflow analyzes tracked Python and JavaScript/TypeScript source files. It reports a successful not-applicable state when the repository revision contains no supported source files, and activates analysis when such source is introduced.
 
 ## Licensing
 
