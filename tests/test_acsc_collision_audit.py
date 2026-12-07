@@ -1,8 +1,16 @@
 import hashlib
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 
-from tools.acsc_collision_audit import AuditInputError, audit_bytes, load_manifest
+from tools.acsc_collision_audit import (
+    AuditInputError,
+    audit_bytes,
+    load_manifest,
+    run_audit,
+)
 
 
 def record(label, *, conductor=11, disc=11, j="1728", rank=0,
@@ -145,6 +153,99 @@ def load_manifest_from_dict_for_test(raw, manifest):
         path = Path(directory) / "manifest.json"
         path.write_text(json.dumps(manifest), encoding="utf-8")
         return load_manifest(path, raw)
+
+
+    def test_collision_in_incomplete_cohort_takes_precedence(self):
+        raw, manifest = snapshot([
+            record("11.a1"),
+            record("11.b1"),
+        ], complete=False)
+        report = audit_bytes(raw, manifest)
+        self.assertEqual(
+            report["conclusion"], "COLLISION_FOUND_IN_OBSERVED_COHORT"
+        )
+
+    def test_collision_takes_precedence_over_unresolved_other_candidate_group(self):
+        raw, manifest = snapshot([
+            record("11.a1", conductor=11, disc=11, j="1728", rank=0),
+            record("11.b1", conductor=11, disc=11, j="1728", rank=0),
+            record("14.a1", conductor=14, disc=28, j="-1", rank=0),
+            record("14.b1", conductor=14, disc=28, j="-1", rank=None,
+                   rank_status="unresolved", rank_method="rank not certified"),
+        ])
+        report = audit_bytes(raw, manifest)
+        self.assertEqual(
+            report["conclusion"], "COLLISION_FOUND_IN_OBSERVED_COHORT"
+        )
+        self.assertEqual(report["summary"]["unresolved_candidate_groups"], 1)
+        self.assertEqual(report["summary"]["collision_pairs"], 1)
+
+    def test_invalid_utf8_manifest_is_audit_input_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_bytes(b"\xff\xfe")
+            with self.assertRaisesRegex(AuditInputError, "cannot read manifest"):
+                load_manifest(path, b"")
+
+    def test_output_cannot_overwrite_snapshot_or_manifest(self):
+        raw, manifest = snapshot([record("11.a1")])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot_path = root / "snapshot.jsonl"
+            manifest_path = root / "manifest.json"
+            snapshot_path.write_bytes(raw)
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            for output_path, original in (
+                (snapshot_path, raw),
+                (manifest_path, manifest_path.read_bytes()),
+            ):
+                with self.subTest(output=str(output_path)):
+                    with self.assertRaisesRegex(
+                        AuditInputError, "must not identify"
+                    ):
+                        run_audit(snapshot_path, manifest_path, output_path)
+                    self.assertEqual(output_path.read_bytes(), original)
+
+    def test_output_rejects_symlink_and_hard_link_aliases(self):
+        raw, manifest = snapshot([record("11.a1")])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot_path = root / "snapshot.jsonl"
+            manifest_path = root / "manifest.json"
+            snapshot_path.write_bytes(raw)
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            symlink_output = root / "snapshot-alias.jsonl"
+            symlink_output.symlink_to(snapshot_path)
+            with self.assertRaisesRegex(AuditInputError, "must not identify the snapshot"):
+                run_audit(snapshot_path, manifest_path, symlink_output)
+
+            hardlink_output = root / "manifest-alias.json"
+            os.link(manifest_path, hardlink_output)
+            with self.assertRaisesRegex(AuditInputError, "must not identify the manifest"):
+                run_audit(snapshot_path, manifest_path, hardlink_output)
+
+            self.assertEqual(snapshot_path.read_bytes(), raw)
+            self.assertEqual(
+                manifest_path.read_text(encoding="utf-8"), json.dumps(manifest)
+            )
+
+    def test_distinct_report_destination_remains_valid(self):
+        raw, manifest = snapshot([record("11.a1")])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot_path = root / "snapshot.jsonl"
+            manifest_path = root / "manifest.json"
+            report_path = root / "report.json"
+            snapshot_path.write_bytes(raw)
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            report = run_audit(snapshot_path, manifest_path, report_path)
+            self.assertEqual(
+                report["conclusion"], "NO_COLLISION_IN_DECLARED_COMPLETE_COHORT"
+            )
+            self.assertTrue(report_path.is_file())
 
 
 if __name__ == "__main__":
