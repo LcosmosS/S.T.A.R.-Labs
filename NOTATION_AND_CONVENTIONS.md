@@ -18,7 +18,7 @@
 - $\nabla$: a connection or covariant derivative; the connection must be identified.
 - $g$: a metric tensor; its signature and geometric role must be stated.
 - $S$: an action functional when used in a field-theory document.
-- $\mathcal L$: a Lagrangian density; distinguish it from a scalar Lagrangian when relevant.
+- $\mathscr L$: a scalar Lagrangian when integrated against an invariant volume measure. If a Lagrangian density is used instead, define the density and do not multiply it by a second volume measure.
 
 Do not reuse a symbol for different objects within the same document without an explicit declaration.
 
