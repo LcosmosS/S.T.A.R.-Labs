@@ -47,7 +47,7 @@ The following quantities are candidate inputs for arithmetic investigations, but
 - **Conductor $N_E$:** an arithmetic invariant of the elliptic curve over its base field.
 - **Discriminant Δ:** a quantity attached to a Weierstrass model; a theory must specify whether it uses a model discriminant or the minimal discriminant.
 - **$j$-invariant:** an isomorphism invariant that classifies elliptic curves over an algebraically closed field up to isomorphism, but does not by itself classify their rational forms over ℚ.
-- **Mordell–Weil rank (r_E):** the rank of the finitely generated group $E(\mathbb Q)$; algebraic rank must be distinguished from analytic rank and from computational rank bounds.
+- **Mordell–Weil rank $r_E$:** the rank of the finitely generated group $E(\mathbb Q)$; algebraic rank must be distinguished from analytic rank and from computational rank bounds.
 - **Regulator:** defined using the Néron–Tate height pairing and a specified basis convention; its definition and normalization must be stated.
 - **Periods:** depend on a chosen invariant differential and integration convention; a normalized period must state both.
 
