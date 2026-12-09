@@ -189,9 +189,9 @@ def comparison_supports_completeness(comparison):
 
     return (
         comparison.get("status") == "PASS_FULL_LABEL_AND_MODEL_MATCH"
-        and not comparison.get("missing_from_ecdata")
-        and not comparison.get("extra_in_ecdata")
-        and not comparison.get("model_or_conductor_mismatches")
+        and comparison.get("missing_from_ecdata") == []
+        and comparison.get("extra_in_ecdata") == []
+        and comparison.get("model_or_conductor_mismatches") == []
     )
 
 
