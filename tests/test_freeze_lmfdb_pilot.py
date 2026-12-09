@@ -2,8 +2,8 @@ import unittest
 from decimal import Decimal
 
 from tools.freeze_lmfdb_pilot import (
-    FreezeError, SQL, COUNT_SQL, exact_int, json_exact, normalize,
-    comparison_supports_completeness
+    FreezeError, SQL, COUNT_SQL, SOURCE_URL, exact_int, json_exact, normalize,
+    comparison_supports_completeness, completeness_basis, source_url_from_connection
 )
 
 
@@ -62,6 +62,65 @@ class CohortCompletenessTests(unittest.TestCase):
         for comparison in cases:
             with self.subTest(comparison=comparison):
                 self.assertFalse(comparison_supports_completeness(comparison))
+
+
+class ManifestProvenanceTests(unittest.TestCase):
+    def test_source_url_preserves_default_connection_url(self):
+        database = {
+            "host": "devmirror.lmfdb.xyz",
+            "port": 5432,
+            "database": "lmfdb",
+        }
+        self.assertEqual(source_url_from_connection(database), SOURCE_URL)
+
+    def test_source_url_tracks_effective_overridden_connection_without_credentials(self):
+        database = {
+            "host": "postgres.internal.example",
+            "port": 5544,
+            "database": "lmfdb_replica",
+            "user": "reader",
+            "password": "must-not-appear",
+        }
+        source_url = source_url_from_connection(database)
+        self.assertEqual(
+            source_url,
+            "postgresql://postgres.internal.example:5544/lmfdb_replica",
+        )
+        self.assertNotIn("reader", source_url)
+        self.assertNotIn("must-not-appear", source_url)
+
+    def test_source_url_brackets_ipv6_host(self):
+        database = {"host": "2001:db8::1", "port": 5432, "database": "lmfdb"}
+        self.assertEqual(
+            source_url_from_connection(database),
+            "postgresql://[2001:db8::1]:5432/lmfdb",
+        )
+
+    def test_completeness_basis_reflects_clean_comparison(self):
+        comparison = {
+            "status": "PASS_FULL_LABEL_AND_MODEL_MATCH",
+            "missing_from_ecdata": [],
+            "extra_in_ecdata": [],
+            "model_or_conductor_mismatches": [],
+        }
+        basis = completeness_basis(comparison)
+        self.assertIn("PASS_FULL_LABEL_AND_MODEL_MATCH", basis)
+        self.assertIn("no missing/extra labels", basis)
+        self.assertNotIn("completeness is not established", basis)
+
+    def test_completeness_basis_reports_actual_discrepancies(self):
+        comparison = {
+            "status": "DISCREPANCY",
+            "missing_from_ecdata": ["11.a1"],
+            "extra_in_ecdata": ["11.a2", "14.a1"],
+            "model_or_conductor_mismatches": [{"label": "15.a1"}],
+        }
+        basis = completeness_basis(comparison)
+        self.assertIn("status=DISCREPANCY", basis)
+        self.assertIn("missing labels=1", basis)
+        self.assertIn("extra labels=2", basis)
+        self.assertIn("model/conductor mismatches=1", basis)
+        self.assertIn("cohort completeness is not established", basis)
 
 
 class SQLSnapshotNormalizationTests(unittest.TestCase):
