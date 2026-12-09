@@ -46,18 +46,33 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Mathematical Foundations](FOUNDATIONS.md)
 - [Notation and Conventions](NOTATION_AND_CONVENTIONS.md)
 - [ACSC Mathematical Specification v0.1](theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md)
+- [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
+- [ACSC LMFDB Pilot Collision Experiment v0.1](theories/ACSC/ACSC_LMFDB_PILOT_EXPERIMENT_v0.1.md)
+- [Verified LMFDB pilot experiment runner](tools/run_acsc_lmfdb_pilot.py)
 
 ## Current research status
 
-ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. It does **not** establish injectivity, a canonical geometric structure, or a correspondence with cosmological observables. The next experiment is the exact, finite-cohort collision audit defined in the protocol. No catalog snapshot has yet been analyzed and no collision result is claimed.
+ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. The completed PR #5 pilot audit found 111 exact pair entries with repeated four-coordinate keys in the observed 5,113-class conductor-1-through-1,000 cohort. Under the stated witness and rank premises, this disproves injectivity of the v0.1 core signature on the full rational-isomorphism domain; see the [finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md). This does not establish a canonical geometric structure or a physical/cosmological correspondence. The result remains subject to the mirror-fidelity and minimal-model source qualifications recorded in the lemma. A blocked preflight is not an experiment result.
 
 The repository has no asserted unified S.T.A.R. physical theory. The immediate priority is mathematical specification, proof, and counterexample analysis before expanding observational or application work.
 
+## ACSC LMFDB pilot data acquisition
+
+The canonical source for ACSC-EXP-COLLISION-001 is the documented read-only LMFDB PostgreSQL mirror. PR #4 executes the fixed, parameterized ec_curvedata query for conductor 1–1,000 in one read-only REPEATABLE READ transaction. The SQL COUNT(*) and ordered result export must agree within that transaction. The snapshot preserves source_rows.jsonl, normalized curves.jsonl, query.sql, schema/server/transaction metadata, row counts, retrieval time, and SHA-256 hashes.
+
+The pinned JohnCremona/ecdata files are secondary data-ingestion comparisons, not an alternative primary cohort and not an independent rank authority. The alllabels mapping is applied before comparing LMFDB labels and Weierstrass models from allcurves. The upstream allbsd file is retained and hash-verified but is not used to certify algebraic rank. Selected files are pinned to commit 6fedd3ab463a70e52061ebc0b04832ad19fd2e01; no full-repository Git submodule is added. The upstream Artistic License 2.0 and file-format documentation are preserved with the selected inputs.
+
+The pinned ecdata comparison completed with status PASS_FULL_LABEL_AND_MODEL_MATCH: 5,113 labels compared, no missing or extra labels, and no model or conductor mismatches. Rank-value agreement remains descriptive only and is not used as rank certification. The LMFDB rank policy remains unchanged: only analytic rank 0 or 1 with agreeing displayed rank is promoted under the cited reliability conditions; all other ranks remain unresolved pending individual descent evidence.
+
+The read-only mirror's replication lag relative to the production LMFDB is not measured by the transaction. Any completeness statement is conditional on the mirror faithfully representing the table and the cited LMFDB completeness statement.
+
 ## Security and reproducibility
 
-The CodeQL workflow analyzes tracked Python and JavaScript/TypeScript source files. The exact ACSC collision-audit implementation is Python, so CodeQL analysis is now applicable. A separate GitHub Actions workflow runs the audit's standard-library unit tests.
+The CodeQL workflow analyzes tracked Python and JavaScript/TypeScript source files. Unit tests cover exact SQL value normalization, pinned-file verification, label conversion, snapshot reconstruction, and Weierstrass invariant checks.
+
+The PostgreSQL password is not stored in the repository. The SQL acquisition workflow expects it as the GitHub Actions repository secret `LMFDB_PGPASSWORD`. The public connection parameters are mapped from repository Actions variables into both the connectivity-check and extraction steps: `PGHOST` (default `devmirror.lmfdb.xyz`), `PGPORT` (default `5432`), `PGDATABASE` (default `lmfdb`), and `PGUSER` (default `lmfdb`). SSL mode remains fixed to `require`. The workflow tests TCP reachability using the configured host and port before attempting database authentication.
 
 ## Licensing
 
