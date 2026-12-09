@@ -10428,10 +10428,12 @@
   },
   "experiment_status": "COMPLETED",
   "limitations": [
-    "The program does not establish catalog completeness.",
-    "The program does not certify algebraic ranks or verify source invariants.",
-    "A no-collision conclusion applies only to the declared complete finite cohort.",
-    "A collision conclusion requires independent validation of the two labels and all signature coordinates."
+    "The runner verifies snapshot hashes, exact source-row reconstruction, the pinned ecdata inputs, and the recomputed Weierstrass discriminant and j-invariant against catalog fields. These are reproducibility and internal-consistency checks; they do not independently establish catalog truth or the global minimality of catalog-supplied models.",
+    "The runner does not independently compute algebraic ranks by descent. It accepts analytic rank 0 or 1 with displayed-rank agreement under the cited LMFDB reliability conditions; other candidate ranks remain unresolved.",
+    "Catalog completeness remains conditional on the cited LMFDB completeness statement and mirror fidelity. Production synchronization and replication lag are not measured.",
+    "A positive collision establishes exact equality of the declared signature coordinates for the witnessed labels in the verified observed snapshot; it does not independently prove that the source catalog is exhaustive.",
+    "The absence of collisions, if ever reported, is limited to the declared complete finite cohort and cannot by itself establish global injectivity.",
+    "The pinned ecdata comparison is a shared-source label/model ingestion cross-check, not independent catalog or rank validation."
   ],
   "non_claims": [
     "A no-collision result applies only to the declared complete finite cohort.",
