@@ -30,6 +30,14 @@ class CohortCompletenessTests(unittest.TestCase):
         }
         self.assertTrue(comparison_supports_completeness(comparison))
 
+    def test_incomplete_comparison_payload_fails_closed(self):
+        comparison = {
+            "status": "PASS_FULL_LABEL_AND_MODEL_MATCH",
+            "missing_from_ecdata": [],
+            "extra_in_ecdata": [],
+        }
+        self.assertFalse(comparison_supports_completeness(comparison))
+
     def test_any_reference_discrepancy_blocks_completeness(self):
         cases = (
             {
