@@ -2,6 +2,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 from tools.analyze_acsc_signature_fibers import FiberAnalysisError, analyze_records, analyze_snapshot
@@ -13,6 +14,7 @@ def record(label, *, rank=0, rank_status="certified", j="1728", iso=None):
         "isogeny_class": iso or label.rsplit(".", 1)[0],
         "conductor": 32,
         "abs_minimal_discriminant": 512,
+        "j": Fraction(j),
         "j_invariant": j,
         "rank": rank if rank_status == "certified" else None,
         "rank_status": rank_status,
@@ -64,9 +66,14 @@ class SignatureFiberTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             snapshot, manifest_path, audit_path = root / "curves.jsonl", root / "manifest.json", root / "audit.json"
-            raw = b"".join((json.dumps(x, sort_keys=True) + "\n").encode() for x in [
-                record("32.a1"), record("32.a2")
-            ])
+            raw_records = [
+                {key: value for key, value in item.items() if key != "j"}
+                for item in (record("32.a1"), record("32.a2"))
+            ]
+            raw = b"".join(
+                (json.dumps(item, sort_keys=True) + "\n").encode()
+                for item in raw_records
+            )
             snapshot.write_bytes(raw)
             digest = hashlib.sha256(raw).hexdigest()
             manifest_path.write_text(json.dumps({"sha256": digest, "record_count": 2}), encoding="utf-8")
