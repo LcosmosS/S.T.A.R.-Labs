@@ -50,6 +50,8 @@ The analyzed snapshot contains 5,113 rational-isomorphism classes.
 
 Every non-singleton candidate fiber contains exactly two classes. In 111 fibers both classes have the same certified algebraic rank, and therefore the same exact four-coordinate core signature. In the remaining 106 fibers the rank pair is (0,1), so the fourth coordinate separates those two classes. No candidate fiber contains an unresolved rank in this snapshot.
 
+The JSON field core_signature_fiber_size_distribution is restricted to the certified-rank subset: 5,095 of the 5,113 records, comprising 4,873 singleton core-signature groups and 111 two-record groups. The other 18 records have unresolved ranks and are excluded from that distribution rather than assigned a rank. All 18 occur in singleton first-three-coordinate groups; none belongs to a non-singleton candidate fiber. The artifact records both the distribution scope and these excluded-record counts explicitly.
+
 These figures are fiber and pair counts for the observed cohort. The 111 pair entries are 111 distinct two-element fibers within the analyzed finite dataset; they are not a claim about the cardinalities of fibers over the entire mathematical domain.
 
 ## 4. Isogeny-class distribution
@@ -108,13 +110,13 @@ The result is limited to the hash-identified observed snapshot and the declared 
 
 Run:
 
-\`\`\`bash
+```bash
 python -m unittest discover -s tests -p 'test_acsc_signature_fibers.py' -v
-python tools/analyze_acsc_signature_fibers.py \\
-  --snapshot data/ACSC-COLLISION-001/curves.jsonl \\
-  --manifest data/ACSC-COLLISION-001/manifest.json \\
-  --audit-report reports/ACSC-COLLISION-001/audit_report.json \\
+python tools/analyze_acsc_signature_fibers.py \
+  --snapshot data/ACSC-COLLISION-001/curves.jsonl \
+  --manifest data/ACSC-COLLISION-001/manifest.json \
+  --audit-report reports/ACSC-COLLISION-001/audit_report.json \
   --output reports/ACSC-COLLISION-001/signature_fiber_analysis.json
-\`\`\`
+```
 
 The generated JSON records every non-singleton first-three-coordinate fiber, its classification, member labels, rank information, and every exact collision pair. The script verifies that its independently reconstructed collision-pair set agrees exactly with the completed pilot report.

@@ -375,9 +375,11 @@ The following are established by the definitions and propositions above:
 
 ### 9.2 Not established in v0.1
 
-The following are open:
+The injectivity question for the v0.1 core signature is resolved negatively under the exact witness premises documented in the finite-cohort counterexample lemma and the observed pilot analysis. It is therefore not an open question.
 
-- Injectivity of $`\mathcal A_0`$ on $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$.
+The following questions remain open:
+
+- Whether an augmented signature, with each additional coordinate first proved invariant under rational isomorphism, can separate the remaining classes and satisfy a stated completeness target.
 - Completeness of the selected arithmetic invariants as a classification system.
 - A preferred weighting vector $`\boldsymbol\lambda`$.
 - A canonical topology or smooth structure on the image.

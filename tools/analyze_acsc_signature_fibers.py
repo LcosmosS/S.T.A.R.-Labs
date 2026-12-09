@@ -152,6 +152,20 @@ def analyze_records(records, source_sha256=None):
     for members in core.values():
         core_size_dist[str(len(members))] += 1
 
+    certified_rank_records = sum(r["rank_status"] == "certified" for r in records)
+    unresolved_rank_records = sum(r["rank_status"] == "unresolved" for r in records)
+    unresolved_singleton_first_three = sum(
+        len(members) == 1 and members[0]["rank_status"] == "unresolved"
+        for members in triples.values()
+    )
+    unresolved_non_singleton_first_three = sum(
+        len(members) > 1 and sum(r["rank_status"] == "unresolved" for r in members)
+        for members in triples.values()
+    )
+    certified_core_distribution_records = sum(
+        int(size) * group_count for size, group_count in core_size_dist.items()
+    )
+
     summary = {
         "records": len(records),
         "distinct_first_three_coordinate_groups": len(triples),
@@ -165,8 +179,17 @@ def analyze_records(records, source_sha256=None):
         "different_isogeny_class_collision_pairs": cross_iso,
         "maximum_first_three_fiber_size": max((len(m) for m in triples.values()), default=0),
         "maximum_core_signature_fiber_size": max((len(m) for m in core.values()), default=0),
+        "maximum_core_signature_fiber_size_scope": "certified_rank_records_only",
         "first_three_fiber_size_distribution": dict(sorted(size_dist.items())),
         "core_signature_fiber_size_distribution": dict(sorted(core_size_dist.items())),
+        "core_signature_fiber_size_distribution_scope": "certified_rank_records_only",
+        "certified_rank_records": certified_rank_records,
+        "unresolved_rank_records": unresolved_rank_records,
+        "certified_core_signature_groups": len(core),
+        "certified_core_distribution_records_accounted_for": certified_core_distribution_records,
+        "core_signature_distribution_excluded_unresolved_rank_records": unresolved_rank_records,
+        "unresolved_rank_records_in_singleton_first_three_groups": unresolved_singleton_first_three,
+        "unresolved_rank_records_in_non_singleton_first_three_groups": unresolved_non_singleton_first_three,
         "rank_separated_split_distribution": dict(sorted(split_counts.items())),
     }
     return {
@@ -249,6 +272,17 @@ def analyze_snapshot(snapshot_path, manifest_path, audit_report_path):
     derived_pairs = {_pair_key(p) for p in result["collision_pairs"]}
     if source_pairs != derived_pairs:
         raise FiberAnalysisError("reconstructed collision pairs differ from pilot audit report")
+
+    expected_conclusion = (
+        "COLLISION_FOUND_IN_OBSERVED_COHORT"
+        if derived_pairs
+        else "NO_COLLISION_IN_DECLARED_COMPLETE_COHORT"
+    )
+    if audit.get("conclusion") != expected_conclusion:
+        raise FiberAnalysisError(
+            f"audit conclusion {audit.get('conclusion')!r} contradicts "
+            f"the reconstructed collision set; expected {expected_conclusion!r}"
+        )
     return result
 
 

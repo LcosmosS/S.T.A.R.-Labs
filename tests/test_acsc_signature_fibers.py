@@ -62,6 +62,57 @@ class SignatureFiberTests(unittest.TestCase):
         with self.assertRaisesRegex(FiberAnalysisError, "duplicate"):
             analyze_records([record("32.a1"), record("32.a1")])
 
+    def test_core_distribution_explicitly_excludes_unresolved_rank_records(self):
+        result = analyze_records([
+            record("32.a1", rank=0, j="1728"),
+            record("32.b1", rank_status="unresolved", j="8000"),
+        ])
+        summary = result["summary"]
+        self.assertEqual(summary["certified_rank_records"], 1)
+        self.assertEqual(summary["unresolved_rank_records"], 1)
+        self.assertEqual(summary["core_signature_fiber_size_distribution_scope"], "certified_rank_records_only")
+        self.assertEqual(summary["core_signature_fiber_size_distribution"], {"1": 1})
+        self.assertEqual(summary["certified_core_distribution_records_accounted_for"], 1)
+        self.assertEqual(summary["core_signature_distribution_excluded_unresolved_rank_records"], 1)
+        self.assertEqual(summary["unresolved_rank_records_in_singleton_first_three_groups"], 1)
+        self.assertEqual(summary["unresolved_rank_records_in_non_singleton_first_three_groups"], 0)
+
+    def test_no_collision_audit_conclusion_is_accepted_when_reconstruction_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshot = root / "curves.jsonl"
+            manifest_path = root / "manifest.json"
+            audit_path = root / "audit.json"
+            raw_records = [
+                {key: value for key, value in item.items() if key != "j"}
+                for item in (
+                    record("32.a1", j="1728"),
+                    record("32.b1", j="8000"),
+                )
+            ]
+            raw = b"".join(
+                (json.dumps(item, sort_keys=True) + "\n").encode()
+                for item in raw_records
+            )
+            snapshot.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            manifest_path.write_text(json.dumps({"sha256": digest, "record_count": 2}), encoding="utf-8")
+            audit = {
+                "protocol_id": "ACSC-EXP-COLLISION-001",
+                "experiment_status": "COMPLETED",
+                "conclusion": "NO_COLLISION_IN_DECLARED_COMPLETE_COHORT",
+                "dataset": {"sha256": digest, "record_count": 2},
+                "summary": {
+                    "records": 2, "distinct_first_three_coordinate_groups": 2,
+                    "candidate_groups": 0, "collision_pairs": 0,
+                    "unresolved_candidate_groups": 0,
+                },
+                "collision_pairs": [],
+            }
+            audit_path.write_text(json.dumps(audit), encoding="utf-8")
+            result = analyze_snapshot(snapshot, manifest_path, audit_path)
+            self.assertEqual(result["summary"]["collision_pairs"], 0)
+
     def test_snapshot_hash_and_audit_summary_are_cross_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -98,6 +149,12 @@ class SignatureFiberTests(unittest.TestCase):
             audit_path.write_text(json.dumps(audit), encoding="utf-8")
             result = analyze_snapshot(snapshot, manifest_path, audit_path)
             self.assertEqual(result["summary"]["collision_pairs"], 1)
+            audit["conclusion"] = "NO_COLLISION_IN_DECLARED_COMPLETE_COHORT"
+            audit_path.write_text(json.dumps(audit), encoding="utf-8")
+            with self.assertRaisesRegex(FiberAnalysisError, "contradicts the reconstructed collision set"):
+                analyze_snapshot(snapshot, manifest_path, audit_path)
+
+            audit["conclusion"] = "COLLISION_FOUND_IN_OBSERVED_COHORT"
             audit["summary"]["collision_pairs"] = 0
             audit_path.write_text(json.dumps(audit), encoding="utf-8")
             with self.assertRaisesRegex(FiberAnalysisError, "differs from audit report"):
