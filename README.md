@@ -51,6 +51,8 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
 - [ACSC LMFDB Pilot Collision Experiment v0.1](theories/ACSC/ACSC_LMFDB_PILOT_EXPERIMENT_v0.1.md)
 - [Verified LMFDB pilot experiment runner](tools/run_acsc_lmfdb_pilot.py)
+- [ACSC v0.1 signature fiber analysis](theories/ACSC/ACSC_V0.1_SIGNATURE_FIBER_ANALYSIS.md)
+- [Claim register](CLAIM_REGISTER.md)
 
 ## Current research status
 

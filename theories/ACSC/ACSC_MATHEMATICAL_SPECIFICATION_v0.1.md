@@ -452,7 +452,7 @@ The next formal developments are organized as proof obligations rather than pres
 | ID | Obligation | Required result | Status in v0.1 |
 |---|---|---|---|
 | ACSC-P01 | Arithmetic invariance | Prove all selected coordinates are invariant on the declared domain | Proved for the core signature |
-| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Open |
+| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Core injectivity refuted by exact witnesses; all observed non-singleton fibers classified; augmented-signature separation remains open |
 | ACSC-P03 | Signature completeness | Compare the core signature with known classification data and identify information loss | Open |
 | ACSC-P04 | Isogeny behavior | State and prove the behavior of each feature under rational isogeny | Boundary identified; no isogeny quotient claimed |
 | ACSC-P05 | Local-global structure | Relate local signatures to global features and specify any additional local data | Partially defined |
