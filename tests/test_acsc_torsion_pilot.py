@@ -1,7 +1,7 @@
 import unittest
 from fractions import Fraction
 from tools.run_acsc_torsion_pilot import (
-    TorsionPilotError, coefficients, structure_of, invariants, transform,
+    TorsionPilotError, coefficients, structure_of, invariants, transform, verify_frozen_sources,
     parse_pari, add, on_curve, order_of, subgroup_generated,
     cardinality_mod_p, reduction_certificate, bounded_point_search, independent_python
 )
@@ -49,6 +49,48 @@ class TorsionPilotTests(unittest.TestCase):
         cert=reduction_certificate(E,4,10)
         self.assertEqual(cert["status"],"CERTIFIED")
         self.assertTrue(all(x["p"]>16 for x in cert["reductions"]))
+
+    def test_frozen_source_hashes_and_cohort_records_are_verified(self):
+        import hashlib, json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snapshot_path = root / "data/ACSC-COLLISION-001/curves.jsonl"
+            fiber_path = root / "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
+            snapshot_path.parent.mkdir(parents=True)
+            fiber_path.parent.mkdir(parents=True)
+            rows = [
+                {"label":"32.a1","isogeny_class":"32.a","ainvs":[0,0,0,-4,0],"conductor":32,"abs_minimal_discriminant":512,"j_invariant":"1728","rank":0},
+                {"label":"32.a2","isogeny_class":"32.a","ainvs":[0,0,0,-4,0],"conductor":32,"abs_minimal_discriminant":512,"j_invariant":"1728","rank":0},
+            ]
+            snapshot_raw = ("".join(json.dumps(row,sort_keys=True)+"\n" for row in rows)).encode()
+            snapshot_path.write_bytes(snapshot_raw)
+            pair = {"left_label":"32.a1","right_label":"32.a2","signature":{"conductor":32,"abs_minimal_discriminant":512,"j_invariant":"1728","rank":0},"isogeny_relation":"same_isogeny_class"}
+            fiber = {"source_snapshot_sha256":hashlib.sha256(snapshot_raw).hexdigest(),"collision_pairs":[pair]}
+            fiber_raw = (json.dumps(fiber,sort_keys=True)+"\n").encode()
+            fiber_path.write_bytes(fiber_raw)
+            cohort = {
+                "protocol_id":"ACSC-TORSION-001",
+                "provenance":{
+                    "snapshot_path":"data/ACSC-COLLISION-001/curves.jsonl",
+                    "snapshot_sha256":hashlib.sha256(snapshot_raw).hexdigest(),
+                    "fiber_report_path":"reports/ACSC-COLLISION-001/signature_fiber_analysis.json",
+                    "fiber_report_sha256":hashlib.sha256(fiber_raw).hexdigest(),
+                    "source_record_count":2,"collision_pair_count":1,"unique_curve_count":2
+                },
+                "pairs":[{"pair_id":"ACSC-COLLISION-001","left_label":"32.a1","right_label":"32.a2","core_signature":pair["signature"],"isogeny_relation":"same_isogeny_class"}],
+                "curves":[{
+                    "label":row["label"],"isogeny_class":row["isogeny_class"],"ainvs":row["ainvs"],
+                    "core_signature":{"conductor":row["conductor"],"abs_minimal_discriminant":row["abs_minimal_discriminant"],"j_invariant":row["j_invariant"],"rank":row["rank"]}
+                } for row in rows]
+            }
+            verified = verify_frozen_sources(cohort,root)
+            self.assertEqual(verified["snapshot_records_verified"],2)
+            self.assertEqual(verified["collision_pairs_verified"],1)
+            self.assertTrue(verified["fiber_report_sha256_verified"])
+            snapshot_path.write_bytes(snapshot_raw+b" ")
+            with self.assertRaisesRegex(TorsionPilotError,"snapshot SHA-256"):
+                verify_frozen_sources(cohort,root)
 
     def test_transform_does_not_change_j(self):
         E=coefficients([0,1,0,-2,-2])

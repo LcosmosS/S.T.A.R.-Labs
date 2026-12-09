@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run ACSC-TORSION-001 using PARI/GP and an independent exact certificate path."""
 from __future__ import annotations
-import argparse, json, math, platform, re, shutil, subprocess
+import argparse, hashlib, json, math, platform, re, shutil, subprocess
 from fractions import Fraction
 from pathlib import Path
 
@@ -293,12 +293,92 @@ def make_models(cohort):
         by_label[curve["label"]]=ids
     return models,by_label
 
+def verify_frozen_sources(cohort, repo_root):
+    """Prove that the 222 pilot records reconstruct from the pinned source files."""
+    provenance = cohort.get("provenance")
+    if not isinstance(provenance, dict):
+        raise TorsionPilotError("cohort provenance block is missing")
+    try:
+        snapshot_raw = (repo_root / provenance["snapshot_path"]).read_bytes()
+        fiber_raw = (repo_root / provenance["fiber_report_path"]).read_bytes()
+        fiber = json.loads(fiber_raw.decode("utf-8"))
+    except (KeyError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise TorsionPilotError(f"cannot verify frozen source inputs: {exc}") from exc
+    snapshot_hash = hashlib.sha256(snapshot_raw).hexdigest()
+    fiber_hash = hashlib.sha256(fiber_raw).hexdigest()
+    if snapshot_hash != provenance.get("snapshot_sha256"):
+        raise TorsionPilotError("frozen snapshot SHA-256 differs from cohort provenance")
+    if fiber_hash != provenance.get("fiber_report_sha256"):
+        raise TorsionPilotError("fiber report SHA-256 differs from cohort provenance")
+    if fiber.get("source_snapshot_sha256") != snapshot_hash:
+        raise TorsionPilotError("fiber report does not identify the frozen source snapshot")
+    try:
+        source_rows = [json.loads(line) for line in snapshot_raw.decode("utf-8").splitlines() if line.strip()]
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise TorsionPilotError(f"cannot parse frozen snapshot rows: {exc}") from exc
+    if len(source_rows) != provenance.get("source_record_count"):
+        raise TorsionPilotError("snapshot row count differs from cohort provenance")
+    source_by_label = {row.get("label"): row for row in source_rows}
+    if len(source_by_label) != len(source_rows):
+        raise TorsionPilotError("frozen snapshot contains duplicate labels")
+    curves = cohort.get("curves")
+    if not isinstance(curves, list) or len(curves) != provenance.get("unique_curve_count"):
+        raise TorsionPilotError("cohort curve count differs from frozen provenance")
+    cohort_labels = set()
+    for curve in curves:
+        label = curve.get("label")
+        if not isinstance(label, str) or label in cohort_labels:
+            raise TorsionPilotError("cohort contains an invalid or duplicate curve label")
+        cohort_labels.add(label)
+        row = source_by_label.get(label)
+        if row is None:
+            raise TorsionPilotError(f"cohort label is absent from frozen snapshot: {label}")
+        expected_core = {
+            "conductor": row["conductor"],
+            "abs_minimal_discriminant": row["abs_minimal_discriminant"],
+            "j_invariant": row["j_invariant"],
+            "rank": row["rank"],
+        }
+        if curve.get("isogeny_class") != row["isogeny_class"] or curve.get("ainvs") != row["ainvs"]:
+            raise TorsionPilotError(f"{label}: source model differs from frozen snapshot")
+        if curve.get("core_signature") != expected_core:
+            raise TorsionPilotError(f"{label}: core signature differs from frozen snapshot")
+    collision_pairs = fiber.get("collision_pairs")
+    if not isinstance(collision_pairs, list) or len(collision_pairs) != provenance.get("collision_pair_count"):
+        raise TorsionPilotError("fiber report collision-pair count differs from cohort provenance")
+    expected_pairs = []
+    expected_labels = set()
+    for index, pair in enumerate(collision_pairs, 1):
+        left, right = pair["left_label"], pair["right_label"]
+        expected_labels.update((left, right))
+        expected_pairs.append({
+            "pair_id": f"ACSC-COLLISION-{index:03d}",
+            "left_label": left,
+            "right_label": right,
+            "core_signature": pair["signature"],
+            "isogeny_relation": pair["isogeny_relation"],
+        })
+    if cohort.get("pairs") != expected_pairs:
+        raise TorsionPilotError("cohort collision pairs do not reconstruct from fiber report")
+    if cohort_labels != expected_labels:
+        raise TorsionPilotError("cohort labels do not match fiber report collision labels")
+    return {
+        "snapshot_sha256_verified": True,
+        "fiber_report_sha256_verified": True,
+        "snapshot_records_verified": len(source_rows),
+        "collision_pairs_verified": len(expected_pairs),
+        "unique_curve_records_verified": len(curves),
+    }
+
 def run(cohort_path,output_path,gp="gp",search_num=200,search_den=20):
     try:
-        cohort=json.loads(cohort_path.read_text(encoding="utf-8"))
+        cohort_raw=cohort_path.read_bytes()
+        cohort=json.loads(cohort_raw.decode("utf-8"))
     except (OSError,UnicodeDecodeError,json.JSONDecodeError) as exc:
         raise TorsionPilotError(f"cannot read cohort: {exc}") from exc
     if cohort.get("protocol_id")!=PROTOCOL_ID: raise TorsionPilotError("cohort protocol mismatch")
+    source_verification=verify_frozen_sources(cohort,Path.cwd())
+    cohort_sha256=hashlib.sha256(cohort_raw).hexdigest()
     pairs,curves=cohort.get("pairs"),cohort.get("curves")
     if not isinstance(pairs,list) or len(pairs)!=111: raise TorsionPilotError("cohort must have 111 collision pairs")
     if not isinstance(curves,list) or len(curves)!=222: raise TorsionPilotError("cohort must have 222 curves")
@@ -361,7 +441,7 @@ def run(cohort_path,output_path,gp="gp",search_num=200,search_den=20):
         "torsion_separated_fraction_of_certified_pairs":counts["SEPARATED"]/denom if denom else None
     }
     report={
-        "protocol_id":PROTOCOL_ID,"runner_version":RUNNER_VERSION,"scope":cohort["scope"],"provenance":cohort["provenance"],
+        "protocol_id":PROTOCOL_ID,"runner_version":RUNNER_VERSION,"scope":cohort["scope"],"provenance":{**cohort["provenance"],"cohort_sha256":cohort_sha256},"source_verification":source_verification,
         "computation":{
             "primary":"PARI/GP elltors(E), called directly from gp",
             "independent_method":"Exact bounded rational-point search, independent general-Weierstrass group law, subgroup reconstruction and good-reduction upper-bound certificate; no PARI/Sage/database call.",
