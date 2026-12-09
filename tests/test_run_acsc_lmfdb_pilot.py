@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+import sys
 from unittest.mock import patch
 from decimal import Decimal
 from fractions import Fraction
@@ -15,6 +16,7 @@ from tools.run_acsc_lmfdb_pilot import (
     validate_cohort_declaration,
     weierstrass_invariants,
 )
+from tools.analyze_acsc_signature_fibers import main as analyze_signature_fibers_main
 
 
 def row(analytic_rank=0, rank=0, jinv=None):
@@ -231,6 +233,56 @@ class ReportSemanticsTests(unittest.TestCase):
             self.assertTrue(any("replication lag are not measured" in item for item in report["limitations"]))
             self.assertFalse(any("does not certify algebraic ranks or verify source invariants" in item for item in report["limitations"]))
             self.assertFalse(any("requires independent validation of the two labels" in item for item in report["limitations"]))
+
+class FullSnapshotSignatureFiberIntegrationTests(unittest.TestCase):
+    def test_full_snapshot_fiber_analysis_matches_pilot_report(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "signature_fiber_analysis.json"
+            argv = [
+                "analyze_acsc_signature_fibers.py",
+                "--snapshot", str(root / "data/ACSC-COLLISION-001/curves.jsonl"),
+                "--manifest", str(root / "data/ACSC-COLLISION-001/manifest.json"),
+                "--audit-report", str(root / "reports/ACSC-COLLISION-001/audit_report.json"),
+                "--output", str(output),
+            ]
+            with patch.object(sys, "argv", argv):
+                self.assertEqual(analyze_signature_fibers_main(), 0)
+            self.assertTrue(output.is_file())
+            analysis = json.loads(output.read_text(encoding="utf-8"))
+            summary = analysis["summary"]
+            self.assertEqual(analysis["protocol_id"], "ACSC-EXP-COLLISION-001")
+            self.assertRegex(analysis["source_snapshot_sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(summary["records"], 5113)
+            self.assertEqual(summary["certified_rank_records"], 5095)
+            self.assertEqual(summary["unresolved_rank_records"], 18)
+            self.assertEqual(summary["core_signature_fiber_size_distribution_scope"], "certified_rank_records_only")
+            self.assertEqual(summary["certified_core_distribution_records_accounted_for"], 5095)
+            self.assertEqual(summary["core_signature_distribution_excluded_unresolved_rank_records"], 18)
+            self.assertEqual(summary["unresolved_rank_records_in_singleton_first_three_groups"], 18)
+            self.assertEqual(summary["unresolved_rank_records_in_non_singleton_first_three_groups"], 0)
+            self.assertEqual(summary["distinct_first_three_coordinate_groups"], 4896)
+            self.assertEqual(summary["candidate_fibers"], 217)
+            self.assertEqual(summary["collision_fibers"], 111)
+            self.assertEqual(summary["rank_separated_fibers"], 106)
+            self.assertEqual(summary["unresolved_fibers"], 0)
+            self.assertEqual(summary["same_isogeny_class_collision_pairs"], 5)
+            self.assertEqual(summary["different_isogeny_class_collision_pairs"], 106)
+            self.assertEqual(summary["maximum_first_three_fiber_size"], 2)
+            self.assertEqual(summary["maximum_core_signature_fiber_size"], 2)
+            self.assertEqual(summary["first_three_fiber_size_distribution"], {"1": 4679, "2": 217})
+            self.assertEqual(summary["core_signature_fiber_size_distribution"], {"1": 4873, "2": 111})
+            self.assertEqual(summary["rank_separated_split_distribution"], {"0:1": 106})
+            self.assertFalse(analysis["local_refinement"]["separates_any_observed_candidate_fiber"])
+
+
+def load_tests(loader, standard_tests, pattern):
+    """Also run the dedicated fiber unit tests through the existing PR CI entry point."""
+    from test_acsc_signature_fibers import SignatureFiberTests
+    suite = unittest.TestSuite()
+    suite.addTests(standard_tests)
+    suite.addTests(loader.loadTestsFromTestCase(SignatureFiberTests))
+    return suite
 
 if __name__=="__main__":
     unittest.main()

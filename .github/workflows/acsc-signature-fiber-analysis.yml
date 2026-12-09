@@ -1,0 +1,57 @@
+name: ACSC Signature Fiber Analysis
+on:
+  pull_request:
+    branches:
+      - research/acsc-lmfdb-pilot-audit-v0.1
+      - main
+    paths:
+      - "tools/analyze_acsc_signature_fibers.py"
+      - "tests/test_acsc_signature_fibers.py"
+      - "theories/ACSC/ACSC_V0.1_SIGNATURE_FIBER_ANALYSIS.md"
+      - "theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md"
+      - "CLAIM_REGISTER.md"
+      - ".github/workflows/acsc-signature-fiber-analysis.yml"
+      - "reports/ACSC-COLLISION-001/audit_report.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  analyze:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test exact fiber reconstruction
+        run: python -m unittest discover -s tests -p 'test_acsc_signature_fibers.py' -v
+      - name: Reconstruct observed signature fibers
+        run: |
+          python tools/analyze_acsc_signature_fibers.py \
+            --snapshot data/ACSC-COLLISION-001/curves.jsonl \
+            --manifest data/ACSC-COLLISION-001/manifest.json \
+            --audit-report reports/ACSC-COLLISION-001/audit_report.json \
+            --output reports/ACSC-COLLISION-001/signature_fiber_analysis.json
+      - name: Commit reproducible fiber report
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ACSC-COLLISION-001/signature_fiber_analysis.json
+          if git diff --cached --quiet; then
+            echo "Signature fiber report unchanged."
+          else
+            git commit -m "Record ACSC signature fiber analysis"
+            git push origin "HEAD:$GITHUB_HEAD_REF"
+          fi
+      - name: Upload signature fiber analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-signature-fiber-analysis
+          path: reports/ACSC-COLLISION-001/signature_fiber_analysis.json
+          if-no-files-found: error
+          retention-days: 90

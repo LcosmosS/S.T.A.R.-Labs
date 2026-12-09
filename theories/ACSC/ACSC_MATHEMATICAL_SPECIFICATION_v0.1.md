@@ -375,9 +375,11 @@ The following are established by the definitions and propositions above:
 
 ### 9.2 Not established in v0.1
 
-The following are open:
+The injectivity question for the v0.1 core signature is resolved negatively under the exact witness premises documented in the finite-cohort counterexample lemma and the observed pilot analysis. It is therefore not an open question.
 
-- Injectivity of $`\mathcal A_0`$ on $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$.
+The following questions remain open:
+
+- Whether an augmented signature, with each additional coordinate first proved invariant under rational isomorphism, can separate the remaining classes and satisfy a stated completeness target.
 - Completeness of the selected arithmetic invariants as a classification system.
 - A preferred weighting vector $`\boldsymbol\lambda`$.
 - A canonical topology or smooth structure on the image.
@@ -452,7 +454,7 @@ The next formal developments are organized as proof obligations rather than pres
 | ID | Obligation | Required result | Status in v0.1 |
 |---|---|---|---|
 | ACSC-P01 | Arithmetic invariance | Prove all selected coordinates are invariant on the declared domain | Proved for the core signature |
-| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Open |
+| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Core injectivity refuted by exact witnesses; all observed non-singleton fibers classified; augmented-signature separation remains open |
 | ACSC-P03 | Signature completeness | Compare the core signature with known classification data and identify information loss | Open |
 | ACSC-P04 | Isogeny behavior | State and prove the behavior of each feature under rational isogeny | Boundary identified; no isogeny quotient claimed |
 | ACSC-P05 | Local-global structure | Relate local signatures to global features and specify any additional local data | Partially defined |
