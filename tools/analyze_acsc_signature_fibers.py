@@ -7,6 +7,8 @@ from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
 
+PROTOCOL_ID = "ACSC-EXP-COLLISION-001"
+
 
 class FiberAnalysisError(ValueError):
     pass
