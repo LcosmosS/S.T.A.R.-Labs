@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 LOWER, UPPER = 1, 1000
@@ -184,6 +185,19 @@ def download_ecdata(dest):
     return {"repository": EC_REPO, "commit": EC_COMMIT, "commit_url": f"https://github.com/{EC_REPO}/commit/{EC_COMMIT}",
         "license": "Artistic License 2.0; upstream LICENSE retained verbatim", "files": files}
 
+def source_url_from_connection(database):
+    """Return a credential-free PostgreSQL URL for the effective connection."""
+
+    host = str(database.get("host", "")).strip()
+    port = str(database.get("port", "")).strip()
+    dbname = str(database.get("database", "")).strip()
+    if not host or not port.isdigit() or not dbname:
+        raise FreezeError("connection metadata is missing a valid host, port, or database")
+    if ":" in host and not (host.startswith("[") and host.endswith("]")):
+        host = f"[{host}]"
+    return f"postgresql://{host}:{port}/{quote(dbname, safe='')}"
+
+
 def comparison_supports_completeness(comparison):
     """Require a full label and model match before declaring the cohort complete."""
 
@@ -192,6 +206,40 @@ def comparison_supports_completeness(comparison):
         and comparison.get("missing_from_ecdata") == []
         and comparison.get("extra_in_ecdata") == []
         and comparison.get("model_or_conductor_mismatches") == []
+    )
+
+
+def completeness_basis(comparison):
+    """Describe the actual secondary-comparison outcome without overstating it."""
+
+    count_export = (
+        "COUNT(*) and ordered row export ran in one read-only REPEATABLE READ "
+        "transaction and returned equal counts"
+    )
+    if comparison_supports_completeness(comparison):
+        comparison_result = (
+            "the pinned ecdata comparison reported PASS_FULL_LABEL_AND_MODEL_MATCH "
+            "with no missing/extra labels or model/conductor mismatches"
+        )
+    else:
+        def count_or_unknown(field):
+            value = comparison.get(field)
+            return len(value) if isinstance(value, list) else "unknown"
+
+        comparison_result = (
+            "the pinned ecdata comparison did not establish a full match "
+            f"(status={comparison.get('status', 'unknown')}; "
+            f"missing labels={count_or_unknown('missing_from_ecdata')}; "
+            f"extra labels={count_or_unknown('extra_in_ecdata')}; "
+            "model/conductor mismatches="
+            f"{count_or_unknown('model_or_conductor_mismatches')}); "
+            "cohort completeness is not established"
+        )
+    return (
+        f"{count_export}, and {comparison_result}. The ecdata comparison is a "
+        "shared-source ingestion cross-check, not an independent completeness "
+        "proof. Completeness remains conditional on mirror fidelity and the cited "
+        "LMFDB completeness statement; mirror replication lag is not measured."
     )
 
 
@@ -267,10 +315,10 @@ def freeze(outdir):
         write_json(stage/"ecdata/ecdata_manifest.json", ecmeta)
         manifest = {
             "dataset_name": "LMFDB ec_curvedata SQL mirror pilot, conductor 1 through 1000",
-            "protocol_id": "ACSC-EXP-COLLISION-001", "source_url": SOURCE_URL,
+            "protocol_id": "ACSC-EXP-COLLISION-001", "source_url": source_url_from_connection(db),
             "retrieved_utc": db["retrieved_utc"], "conductor_min": LOWER, "conductor_max": UPPER,
             "cohort_complete": comparison_supports_completeness(comparison),
-            "completeness_basis": "COUNT(*) and ordered row export ran in one read-only REPEATABLE READ transaction and returned equal counts, and the pinned ecdata comparison found no missing/extra labels or model/conductor mismatches. The ecdata comparison is a shared-source ingestion cross-check, not an independent completeness proof. Completeness remains conditional on mirror fidelity and the cited LMFDB completeness statement; mirror replication lag is not measured.",
+            "completeness_basis": completeness_basis(comparison),
             "completeness_source_url": COMPLETENESS_URL, "reliability_source_url": RELIABILITY_URL,
             "query_file": "query.sql", "query": SQL.strip(), "query_sha256": sha256(query_b),
             "query_parameters": {"conductor_min": LOWER, "conductor_max": UPPER},
