@@ -9408,12 +9408,17 @@
   "source_snapshot_sha256": "254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c",
   "summary": {
     "candidate_fibers": 217,
+    "certified_core_distribution_records_accounted_for": 5095,
+    "certified_core_signature_groups": 4984,
+    "certified_rank_records": 5095,
     "collision_fibers": 111,
     "collision_pairs": 111,
+    "core_signature_distribution_excluded_unresolved_rank_records": 18,
     "core_signature_fiber_size_distribution": {
       "1": 4873,
       "2": 111
     },
+    "core_signature_fiber_size_distribution_scope": "certified_rank_records_only",
     "different_isogeny_class_collision_pairs": 106,
     "distinct_first_three_coordinate_groups": 4896,
     "first_three_fiber_size_distribution": {
@@ -9421,6 +9426,7 @@
       "2": 217
     },
     "maximum_core_signature_fiber_size": 2,
+    "maximum_core_signature_fiber_size_scope": "certified_rank_records_only",
     "maximum_first_three_fiber_size": 2,
     "rank_separated_fibers": 106,
     "rank_separated_split_distribution": {
@@ -9429,6 +9435,9 @@
     "records": 5113,
     "same_isogeny_class_collision_pairs": 5,
     "singleton_first_three_coordinate_groups": 4679,
-    "unresolved_fibers": 0
+    "unresolved_fibers": 0,
+    "unresolved_rank_records": 18,
+    "unresolved_rank_records_in_non_singleton_first_three_groups": 0,
+    "unresolved_rank_records_in_singleton_first_three_groups": 18
   }
 }
