@@ -24,10 +24,10 @@ class TorsionPilotTests(unittest.TestCase):
 
     def test_inverse_and_identity(self):
         E=coefficients([0,0,0,-4,0]); P=(Fraction(0),Fraction(0))
-        self.assertIsNone(add(E,P,P)); self.assertEqual(add(E,None,P),P); self.assertIsNone(add(E,P,None))
+        self.assertIsNone(add(E,P,P)); self.assertEqual(add(E,None,P),P); self.assertEqual(add(E,P,None),P)
 
     def test_pari_output_parser(self):
-        out="TORSION_BEGIN|curve_1|4|[2, 2]|[[0, 0], [2, 0]]\\n"
+        out="TORSION_BEGIN|curve_1|4|[2, 2]|[[0, 0], [2, 0]]\n"
         result=parse_pari(out,["curve_1"])
         self.assertEqual(result["curve_1"]["order"],4)
         self.assertEqual(result["curve_1"]["structure"],[2,2])
