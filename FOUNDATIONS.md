@@ -17,16 +17,16 @@ The foundations below are a starting specification. Individual theory documents 
 
 An elliptic curve over the rational numbers, denoted by $E/\mathbb Q$, is a smooth projective curve of genus one equipped with a specified rational point. In characteristic zero it admits a Weierstrass model of the form
 
-\[
+$$
 y^2+a_1xy+a_3y=x^3+a_2x^2+a_4x+a_6,
 \qquad a_i\in\mathbb Q.
-\]
+$$
 
 A model is nonsingular precisely when its discriminant is nonzero.
 
 For integral Weierstrass coefficients, define
 
-\[
+$$
 \begin{aligned}
 b_2&=a_1^2+4a_2,\\
 b_4&=a_1a_3+2a_4,\\
@@ -36,7 +36,7 @@ c_4&=b_2^2-24b_4,\\
 \Delta&=-b_2^2b_8-8b_4^3-27b_6^2+9b_2b_4b_6,\\
 j&=\frac{c_4^3}{\Delta}.
 \end{aligned}
-\]
+$$
 
 These algebraic quantities must be computed exactly before any floating-point transformation is applied.
 
@@ -98,21 +98,21 @@ Any proposed symbolic or entropy curvature must be defined by its tensor type, t
 
 Let $X$ be a smooth manifold. The exterior derivative maps $k$-forms to $(k+1)$-forms:
 
-\[
+$$
 d:\Omega^k(X)\rightarrow\Omega^{k+1}(X),
 \qquad d^2=0.
-\]
+$$
 
 A form α is **closed** when $d\alpha=0$, and **exact** when there exists a form β such that $\alpha=d\beta$. Every exact form is closed, but a closed form need not be exact.
 
 The de Rham cohomology group is
 
-\[
+$$
 H^k_{\mathrm{dR}}(X)
 =
 \frac{\ker(d:\Omega^k\to\Omega^{k+1})}
 {\operatorname{im}(d:\Omega^{k-1}\to\Omega^k)}.
-\]
+$$
 
 A nontrivial cohomology claim requires a specified closed form and proof that it is not exact, or an equivalent nonzero class calculation.
 
@@ -120,21 +120,21 @@ A nontrivial cohomology claim requires a specified closed form and proof that it
 
 If $\mathcal M:X\to\mathbb R$ is a globally defined smooth scalar field and
 
-\[
+$$
 \theta=d\mathcal M,
-\]
+$$
 
 then
 
-\[
+$$
 d\theta=d^2\mathcal M=0
-\]
+$$
 
 and
 
-\[
+$$
 [\theta]=0\in H^1_{\mathrm{dR}}(X).
-\]
+$$
 
 Thus a globally defined scalar potential cannot, by itself, produce a nonzero de Rham class through its differential. Any alternative ECC construction must specify a mathematically different object, such as a closed non-exact form, local potentials with nontrivial transition data, or curvature of a nontrivial bundle.
 
@@ -161,14 +161,14 @@ Computational topology, abstract topology of a proposed space, and physical topo
 
 A field theory requires a defined configuration space and an action. In a spacetime formulation, a typical action has the structure
 
-\[
+$$
 S[\psi,g,\ldots]
 =
 \int_{\mathcal M}
 \mathscr L(\psi,\nabla\psi,g,\ldots)\,d\mu_g
 +
 S_{\partial\mathcal M},
-\]
+$$
 
 where $\mathscr L$ is a scalar Lagrangian, $d\mu_g$ is the metric volume measure (locally $\sqrt{|\det g|}\,d^dx$), and the field content and boundary contribution are explicitly specified. For Lorentzian metrics, the determinant and volume-measure convention must be stated consistently with the chosen signature.
 
