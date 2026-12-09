@@ -251,6 +251,8 @@ class FullSnapshotSignatureFiberIntegrationTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             analysis = json.loads(output.read_text(encoding="utf-8"))
             summary = analysis["summary"]
+            self.assertEqual(analysis["protocol_id"], "ACSC-EXP-COLLISION-001")
+            self.assertRegex(analysis["source_snapshot_sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(summary["records"], 5113)
             self.assertEqual(summary["distinct_first_three_coordinate_groups"], 4896)
             self.assertEqual(summary["candidate_fibers"], 217)
