@@ -47,6 +47,7 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Notation and Conventions](NOTATION_AND_CONVENTIONS.md)
 - [ACSC Mathematical Specification v0.1](theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md)
 - [ACSC arithmetic invariant-refinement protocol v0.1](theories/ACSC/ACSC_ARITHMETIC_INVARIANT_REFINEMENT_PROTOCOL_v0.1.md)
+- [ACSC torsion-subgroup pilot v0.1](theories/ACSC/ACSC_TORSION_SUBGROUP_PILOT_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
