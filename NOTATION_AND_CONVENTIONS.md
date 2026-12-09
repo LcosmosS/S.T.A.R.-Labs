@@ -40,9 +40,9 @@ Use different notation for analytic rank, rank bounds, numerical estimates, and 
 
 A candidate map is written
 
-\[
+$$
 \Phi:X\rightarrow Y,
-\]
+$$
 
 where the domain $X$, codomain $Y$, and object-level equivalence relation are defined.
 

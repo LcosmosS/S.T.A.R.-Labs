@@ -29,14 +29,14 @@ r_E
 }
 $$
 
-Here \(N_E\) and \(|\Delta_E^{\min}|\) are positive integers, \(j_E\in\mathbb Q\) is represented as a reduced rational number, and \(r_E\) is the exact algebraic Mordell–Weil rank.
+Here $`N_E`$ and $`|\Delta_E^{\min}|`$ are positive integers, $`j_E\in\mathbb Q`$ is represented as a reduced rational number, and $`r_E`$ is the exact algebraic Mordell–Weil rank.
 
-The primary estimand is the set of unordered pairs of distinct \(\mathbb Q\)-isomorphism classes in the cohort with identical exact signatures. The audit is a finite-cohort test; it does not claim global injectivity over all elliptic curves over \(\mathbb Q\).
+The primary estimand is the set of unordered pairs of distinct $`\mathbb Q`$-isomorphism classes in the cohort with identical exact signatures. The audit is a finite-cohort test; it does not claim global injectivity over all elliptic curves over $`\mathbb Q`$.
 
 ## 2. Hypotheses
 
-- **H0 (no collision in the declared cohort):** for all distinct rational-isomorphism classes \(E,E'\) in the complete cohort, \(S(E)\ne S(E')\).
-- **H1 (at least one collision):** there exist distinct rational-isomorphism classes \(E,E'\) in the cohort with \(S(E)=S(E')\).
+- **H0 (no collision in the declared cohort):** for all distinct rational-isomorphism classes $`E,E'`$ in the complete cohort, $`S(E)\ne S(E')`$.
+- **H1 (at least one collision):** there exist distinct rational-isomorphism classes $`E,E'`$ in the cohort with $`S(E)=S(E')`$.
 
 A third operational outcome is required:
 
@@ -58,7 +58,7 @@ $$
 \{[E]_{\mathbb Q}: E/\mathbb Q\text{ elliptic}, 1\le N_E\le1000\}.
 $$
 
-Use the LMFDB rational elliptic-curve collection `ec_curvedata` as the catalog source. The LMFDB's reviewed completeness statement says that its rational elliptic-curve database contains all curves of conductor less than \(500{,}000\). Therefore the proposed \(N_E\le1000\) cohort lies within the stated complete range. Record the actual source statement and retrieval date in the dataset manifest; do not rely on this protocol's prose as a substitute for the source record.
+Use the LMFDB rational elliptic-curve collection `ec_curvedata` as the catalog source. The LMFDB's reviewed completeness statement says that its rational elliptic-curve database contains all curves of conductor less than $`500{,}000`$. Therefore the proposed $`N_E\le1000`$ cohort lies within the stated complete range. Record the actual source statement and retrieval date in the dataset manifest; do not rely on this protocol's prose as a substitute for the source record.
 
 The pilot bound is fixed before inspecting collision outcomes. It is a tractable, reproducible first cohort, not a claim that conductor 1000 is mathematically privileged.
 
@@ -109,11 +109,11 @@ r_E
 \gcd(|a_E|,b_E)=1, b_E>0.
 $$
 
-Use arbitrary-precision integers and exact rational parsing. The JSON input stores \(j_E\) as a string such as `"-52893159101157376/11"` or `"1728"`. Never parse it through binary floating point.
+Use arbitrary-precision integers and exact rational parsing. The JSON input stores $`j_E`$ as a string such as `"-52893159101157376/11"` or `"1728"`. Never parse it through binary floating point.
 
 The audit implementation uses a two-stage grouping strategy:
 
-1. Group the entire cohort by the exact triple \((N_E,\lvert\Delta_E^{\min}\rvert,j_E)\).
+1. Group the entire cohort by the exact triple $`(N_E,\lvert\Delta_E^{\min}\rvert,j_E)`$.
 2. Only groups with at least two distinct rational-isomorphism labels can possibly collide. Resolve their exact rank values and compare the complete four-coordinate key.
 
 This is logically equivalent to grouping by the full signature, while making the rank-certification burden explicit. If all triple groups are singletons, no four-coordinate collision is possible regardless of rank.
@@ -194,18 +194,18 @@ A witnessed collision has positive-existence precedence: if at least one pair of
 
 | Outcome | Required condition | Interpretation |
 |---|---|---|
-| COLLISION FOUND | Two distinct rational-isomorphism labels have identical exact \(\left(N,\lvert\Delta^{\min}\rvert,j,r\right)\), with all four values independently verified | H0 is refuted for the observed pair; the signature is not injective on the observed cohort |
+| COLLISION FOUND | Two distinct rational-isomorphism labels have identical exact $`\left(N,\lvert\Delta^{\min}\rvert,j,r\right)`$, with all four values independently verified | H0 is refuted for the observed pair; the signature is not injective on the observed cohort |
 | NO COLLISION IN COHORT | Cohort completeness is supported; every record is present exactly once; all candidate groups have fully certified ranks; no full keys repeat | No collision was found in this finite cohort only |
 | INCONCLUSIVE | Incomplete cohort, integrity failure, unresolved candidate rank, or unverified candidate invariant | No injectivity conclusion |
 
 A collision does not invalidate the well-definedness or pseudometric propositions in ACSC v0.1. It establishes that the selected signature does not separate all rational-isomorphism classes in the cohort. The correct mathematical consequence is to characterize its fibers or consider a refined signature, not to hide or remove the collision.
 
-A no-collision result through \(N\le1000\) is not a proof of global injectivity and must not be reported as such.
+A no-collision result through $`N\le1000`$ is not a proof of global injectivity and must not be reported as such.
 
 ## 9. Controls and failure prevention
 
 - **Floating-point collision control:** all grouping uses exact integer and rational values. Decimal renderings are display-only.
-- **Rank substitution control:** analytic rank, rank lower bounds, and conjectural rank values are never substituted for \(r_E\).
+- **Rank substitution control:** analytic rank, rank lower bounds, and conjectural rank values are never substituted for $`r_E`$.
 - **Label control:** use individual curve labels, not isogeny-class labels, to distinguish rational-isomorphism classes.
 - **Model control:** compute the minimal discriminant, not the discriminant of an arbitrary input model.
 - **Duplicate control:** repeated source labels are a fatal data-integrity error, not additional observations.
@@ -239,7 +239,7 @@ The first execution is authorized only after a frozen normalized snapshot, compl
 
 ## 12. References
 
-1. LMFDB, [Database: `ec_curvedata`]\(https://www.lmfdb.org/api/ec_curvedata/\), schema and rational elliptic-curve records.
+1. LMFDB, [Database: `ec_curvedata`](https://www.lmfdb.org/api/ec_curvedata/), schema and rational elliptic-curve records.
 2. LMFDB, [Completeness of elliptic curve data over `Q`](https://www.lmfdb.org/knowledge/show/rcs.cande.ec.q), reviewed completeness statement.
 3. LMFDB, [Reliability of elliptic curve data over `Q`](https://www.lmfdb.org/knowledge/show/rcs.rigor.ec.q), rigor and rank-determination notes.
 4. LMFDB, [API documentation](https://www.lmfdb.org/api/), pagination, query limits, and export formats.
