@@ -2,7 +2,8 @@ import unittest
 from decimal import Decimal
 
 from tools.freeze_lmfdb_pilot import (
-    FreezeError, SQL, COUNT_SQL, exact_int, json_exact, normalize
+    FreezeError, SQL, COUNT_SQL, exact_int, json_exact, normalize,
+    comparison_supports_completeness
 )
 
 
@@ -17,6 +18,42 @@ def row(analytic_rank=0, rank=0, jinv=None):
         "analytic_rank": analytic_rank,
         "rank": rank,
     }
+
+
+class CohortCompletenessTests(unittest.TestCase):
+    def test_full_label_and_model_match_supports_completeness(self):
+        comparison = {
+            "status": "PASS_FULL_LABEL_AND_MODEL_MATCH",
+            "missing_from_ecdata": [],
+            "extra_in_ecdata": [],
+            "model_or_conductor_mismatches": [],
+        }
+        self.assertTrue(comparison_supports_completeness(comparison))
+
+    def test_any_reference_discrepancy_blocks_completeness(self):
+        cases = (
+            {
+                "status": "DISCREPANCY",
+                "missing_from_ecdata": ["11.a1"],
+                "extra_in_ecdata": [],
+                "model_or_conductor_mismatches": [],
+            },
+            {
+                "status": "DISCREPANCY",
+                "missing_from_ecdata": [],
+                "extra_in_ecdata": ["11.a2"],
+                "model_or_conductor_mismatches": [],
+            },
+            {
+                "status": "DISCREPANCY",
+                "missing_from_ecdata": [],
+                "extra_in_ecdata": [],
+                "model_or_conductor_mismatches": [{"label": "11.a1"}],
+            },
+        )
+        for comparison in cases:
+            with self.subTest(comparison=comparison):
+                self.assertFalse(comparison_supports_completeness(comparison))
 
 
 class SQLSnapshotNormalizationTests(unittest.TestCase):
