@@ -184,6 +184,17 @@ def download_ecdata(dest):
     return {"repository": EC_REPO, "commit": EC_COMMIT, "commit_url": f"https://github.com/{EC_REPO}/commit/{EC_COMMIT}",
         "license": "Artistic License 2.0; upstream LICENSE retained verbatim", "files": files}
 
+def comparison_supports_completeness(comparison):
+    """Require a full label and model match before declaring the cohort complete."""
+
+    return (
+        comparison.get("status") == "PASS_FULL_LABEL_AND_MODEL_MATCH"
+        and not comparison.get("missing_from_ecdata")
+        and not comparison.get("extra_in_ecdata")
+        and not comparison.get("model_or_conductor_mismatches")
+    )
+
+
 def compare_ecdata(rows, directory):
     label_map = {}
     for line_no, line in enumerate((directory / "alllabels/alllabels.00000-09999").read_text().splitlines(), 1):
@@ -258,8 +269,8 @@ def freeze(outdir):
             "dataset_name": "LMFDB ec_curvedata SQL mirror pilot, conductor 1 through 1000",
             "protocol_id": "ACSC-EXP-COLLISION-001", "source_url": SOURCE_URL,
             "retrieved_utc": db["retrieved_utc"], "conductor_min": LOWER, "conductor_max": UPPER,
-            "cohort_complete": True,
-            "completeness_basis": "COUNT(*) and ordered row export ran in one read-only REPEATABLE READ transaction and returned equal counts. Completeness remains conditional on mirror fidelity and the cited LMFDB completeness statement; mirror replication lag is not measured.",
+            "cohort_complete": comparison_supports_completeness(comparison),
+            "completeness_basis": "COUNT(*) and ordered row export ran in one read-only REPEATABLE READ transaction and returned equal counts, and the pinned ecdata comparison found no missing/extra labels or model/conductor mismatches. The ecdata comparison is a shared-source ingestion cross-check, not an independent completeness proof. Completeness remains conditional on mirror fidelity and the cited LMFDB completeness statement; mirror replication lag is not measured.",
             "completeness_source_url": COMPLETENESS_URL, "reliability_source_url": RELIABILITY_URL,
             "query_file": "query.sql", "query": SQL.strip(), "query_sha256": sha256(query_b),
             "query_parameters": {"conductor_min": LOWER, "conductor_max": UPPER},
