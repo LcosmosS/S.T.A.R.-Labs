@@ -262,6 +262,10 @@ class FullSnapshotSignatureFiberIntegrationTests(unittest.TestCase):
             self.assertEqual(summary["same_isogeny_class_collision_pairs"], 5)
             self.assertEqual(summary["different_isogeny_class_collision_pairs"], 106)
             self.assertEqual(summary["maximum_first_three_fiber_size"], 2)
+            self.assertEqual(summary["maximum_core_signature_fiber_size"], 2)
+            self.assertEqual(summary["first_three_fiber_size_distribution"], {"1": 4679, "2": 217})
+            self.assertEqual(summary["core_signature_fiber_size_distribution"], {"1": 4873, "2": 111})
+            self.assertEqual(summary["rank_separated_split_distribution"], {"0:1": 106})
             self.assertFalse(analysis["local_refinement"]["separates_any_observed_candidate_fiber"])
 
 
