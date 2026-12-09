@@ -1,0 +1,77 @@
+name: Freeze ACSC LMFDB SQL Pilot Snapshot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/freeze_lmfdb_pilot.py"
+      - "tests/test_freeze_lmfdb_pilot.py"
+      - "requirements-acsc-lmfdb.txt"
+      - ".github/workflows/lmfdb-pilot-freeze.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lmfdb-pilot-sql-freeze-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: false
+jobs:
+  freeze:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test SQL normalizer and fail-closed controls
+        run: python -m unittest discover -s tests -p 'test_freeze_lmfdb_pilot.py' -v
+      - name: Install pinned PostgreSQL driver
+        run: python -m pip install -r requirements-acsc-lmfdb.txt
+      - name: Verify GitHub-hosted runner can reach the LMFDB PostgreSQL mirror
+        env:
+          PGHOST: ${{ vars.PGHOST || 'devmirror.lmfdb.xyz' }}
+          PGPORT: ${{ vars.PGPORT || '5432' }}
+          PGDATABASE: ${{ vars.PGDATABASE || 'lmfdb' }}
+          PGUSER: ${{ vars.PGUSER || 'lmfdb' }}
+        run: python tools/freeze_lmfdb_pilot.py --check-connectivity
+      - name: Require configured mirror password
+        env:
+          LMFDB_PGPASSWORD: ${{ secrets.LMFDB_PGPASSWORD }}
+        run: |
+          if [ -z "$LMFDB_PGPASSWORD" ]; then
+            echo "::error::Configure repository Actions secret LMFDB_PGPASSWORD with the documented read-only LMFDB mirror password. No credential is stored in this repository."
+            exit 1
+          fi
+      - name: Freeze SQL snapshot and pinned ecdata cross-check
+        env:
+          LMFDB_PGPASSWORD: ${{ secrets.LMFDB_PGPASSWORD }}
+          PGHOST: ${{ vars.PGHOST || 'devmirror.lmfdb.xyz' }}
+          PGPORT: ${{ vars.PGPORT || '5432' }}
+          PGDATABASE: ${{ vars.PGDATABASE || 'lmfdb' }}
+          PGUSER: ${{ vars.PGUSER || 'lmfdb' }}
+          PGSSLMODE: require
+        run: python tools/freeze_lmfdb_pilot.py --output-dir data/ACSC-COLLISION-001
+      - name: Upload immutable snapshot artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-lmfdb-sql-pilot-snapshot
+          path: data/ACSC-COLLISION-001/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit frozen snapshot to the PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ACSC-COLLISION-001
+          if git diff --cached --quiet; then
+            echo "Snapshot already matches the branch."
+          else
+            git commit -m "Freeze LMFDB SQL ACSC conductor-1-1000 pilot snapshot"
+            git push origin "HEAD:$PR_BRANCH"
+          fi

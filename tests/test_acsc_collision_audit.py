@@ -144,16 +144,6 @@ class ExactCollisionAuditTests(unittest.TestCase):
             load_manifest_from_dict_for_test(raw, manifest)
 
 
-def load_manifest_from_dict_for_test(raw, manifest):
-    # Exercise the production manifest loader without writing temporary files.
-    import tempfile
-    from pathlib import Path
-
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "manifest.json"
-        path.write_text(json.dumps(manifest), encoding="utf-8")
-        return load_manifest(path, raw)
-
 
     def test_collision_in_incomplete_cohort_takes_precedence(self):
         raw, manifest = snapshot([
@@ -246,6 +236,17 @@ def load_manifest_from_dict_for_test(raw, manifest):
                 report["conclusion"], "NO_COLLISION_IN_DECLARED_COMPLETE_COHORT"
             )
             self.assertTrue(report_path.is_file())
+
+def load_manifest_from_dict_for_test(raw, manifest):
+    # Exercise the production manifest loader without writing temporary files.
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "manifest.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        return load_manifest(path, raw)
+
 
 
 if __name__ == "__main__":
