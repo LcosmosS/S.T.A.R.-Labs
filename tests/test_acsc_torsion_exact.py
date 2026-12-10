@@ -1,4 +1,12 @@
 import unittest
+
+try:
+    import sympy  # noqa: F401
+except ImportError as exc:
+    raise unittest.SkipTest(
+        "Exact torsion tests require SymPy; the dedicated ACSC-TORSION-002 workflow installs the pinned dependency."
+    ) from exc
+
 from fractions import Fraction
 
 from tools.run_acsc_torsion_pilot import coefficients, transform, bounded_point_search
