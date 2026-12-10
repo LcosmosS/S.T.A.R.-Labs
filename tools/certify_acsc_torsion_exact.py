@@ -510,7 +510,9 @@ def classify_target_pairs(scope, exact_curve_results):
 
 
 def run(target_scope_path, output_path, repo_root=Path(".")):
-    validate_output_destination(target_scope_path, output_path, repo_root)
+    # Retain the validated resolved path. Re-resolving the caller's alias later
+    # would allow a concurrently retargeted symlink to bypass this check.
+    output_path = validate_output_destination(target_scope_path, output_path, repo_root)
     if sympy.__version__ != REQUIRED_SYMPY_VERSION:
         raise TorsionPilotError(
             f"SymPy {REQUIRED_SYMPY_VERSION} is required, found {sympy.__version__}"
