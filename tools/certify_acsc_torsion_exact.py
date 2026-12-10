@@ -7,12 +7,19 @@ import hashlib
 import json
 import math
 import platform
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 import sympy
 from sympy import Poly, Rational, cancel, expand, symbols
 from sympy.polys.domains import QQ
+
+# When invoked as `python tools/certify_acsc_torsion_exact.py`, Python puts
+# tools/ rather than the repository root on sys.path. Add the root explicitly.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from tools.run_acsc_torsion_pilot import (
     TorsionPilotError,
