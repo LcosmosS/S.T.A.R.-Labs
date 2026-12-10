@@ -1,7 +1,7 @@
 import unittest
 from fractions import Fraction
 from tools.run_acsc_torsion_pilot import (
-    TorsionPilotError, coefficients, structure_of, invariants, transform, verify_frozen_sources,
+    TorsionPilotError, coefficients, structure_of, invariants, transform, verify_frozen_sources, verify_generator_orders,
     parse_pari, add, on_curve, order_of, subgroup_generated,
     cardinality_mod_p, reduction_certificate, bounded_point_search, independent_python
 )
@@ -25,6 +25,18 @@ class TorsionPilotTests(unittest.TestCase):
     def test_inverse_and_identity(self):
         E=coefficients([0,0,0,-4,0]); P=(Fraction(0),Fraction(0))
         self.assertIsNone(add(E,P,P)); self.assertEqual(add(E,None,P),P); self.assertEqual(add(E,P,None),P)
+
+    def test_pari_generator_orders_match_paired_invariant_factors(self):
+        E=coefficients([0,5,0,4,0])  # E: y^2 = x(x+1)(x+4), with C2 x C4 torsion
+        order_four=(Fraction(2),Fraction(6))
+        order_two=(Fraction(-1),Fraction(0))
+        self.assertEqual(order_of(E,order_four),4)
+        self.assertEqual(order_of(E,order_two),2)
+        # These points still generate an eight-element subgroup when supplied in the wrong order.
+        self.assertEqual(len(subgroup_generated(E,[order_four,order_two])),8)
+        with self.assertRaisesRegex(TorsionPilotError,"expected paired invariant factor 2"):
+            verify_generator_orders(E,[2,4],[order_four,order_two],model_id="deliberately-swapped")
+        self.assertEqual(verify_generator_orders(E,[2,4],[order_two,order_four]),[2,4])
 
     def test_pari_output_parser(self):
         out="TORSION_BEGIN|curve_1|4|[2, 2]|[[0, 0], [2, 0]]\n"

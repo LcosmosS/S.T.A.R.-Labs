@@ -279,6 +279,27 @@ def run_pari(models,gp="gp"):
 def model_id(label,tid):
     return re.sub(r"[^A-Za-z0-9_]","_",label)+"__"+tid
 
+
+def verify_generator_orders(A, structure, generators, model_id="PARI model"):
+    """Check that each PARI generator has the order of its paired invariant factor."""
+    if len(structure) != len(generators):
+        raise TorsionPilotError(
+            f"{model_id}: structure/generator count mismatch "
+            f"({len(structure)} factors, {len(generators)} generators)"
+        )
+    actual_orders = []
+    for index, (factor, point) in enumerate(zip(structure, generators), start=1):
+        if not on_curve(A, point):
+            raise TorsionPilotError(f"{model_id}: generator {index} is not on the curve")
+        actual_order = order_of(A, point)
+        actual_orders.append(actual_order)
+        if actual_order != factor:
+            raise TorsionPilotError(
+                f"{model_id}: generator {index} has order {actual_order}, "
+                f"expected paired invariant factor {factor}"
+            )
+    return actual_orders
+
 def make_models(cohort):
     models=[]; by_label={}
     for curve in cohort["curves"]:
@@ -395,16 +416,16 @@ def run(cohort_path,output_path,gp="gp",search_num=200,search_den=20):
         label=curve["label"]; reps=[]
         for mid in by_label[label]:
             m=model_by_id[mid]; r=pari[mid]
-            for P in r["generators"]:
-                if not on_curve(m["ainvs"],P) or order_of(m["ainvs"],P) is None:
-                    raise TorsionPilotError(f"{mid}: PARI generator certificate failed")
+            actual_generator_orders=verify_generator_orders(
+                m["ainvs"],r["structure"],r["generators"],model_id=mid
+            )
             G=subgroup_generated(m["ainvs"],r["generators"])
             if len(G)!=r["order"]: raise TorsionPilotError(f"{mid}: PARI generators do not generate reported order")
             reps.append({
                 "representative_id":m["transform_id"],"model_id":mid,"ainvs":m["ainvs_text"],
                 "pari_order":r["order"],"pari_structure":r["structure"],
                 "pari_generators":[[qtext(x),qtext(y)] for x,y in r["generators"]],
-                "generator_certificate":{"on_curve":True,"generated_subgroup_order":len(G),"matches_pari_order":True}
+                "generator_certificate":{"claimed_orders_match_structure":True,"generator_orders":actual_generator_orders,"generated_subgroup_order":len(G),"matches_pari_order":True}
             })
         base=next(x for x in reps if x["representative_id"]=="identity")
         inv_status="PASS" if all(x["pari_structure"]==base["pari_structure"] for x in reps) else "MISMATCH"

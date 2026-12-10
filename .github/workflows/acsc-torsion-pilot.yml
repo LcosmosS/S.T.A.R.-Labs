@@ -50,6 +50,13 @@ jobs:
           assert summary["representative_models_computed"] == 666
           assert sum(summary["pair_status_counts"].values()) == 111
           PY
+      - name: Upload torsion pilot report
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-torsion-pilot-report
+          path: reports/ACSC-TORSION-001/torsion_pilot_report.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Commit reproducible result artifact
         if: github.event_name == 'pull_request'
         run: |
@@ -62,10 +69,4 @@ jobs:
             git commit -m "Record ACSC torsion subgroup pilot results"
             git push origin "HEAD:$GITHUB_HEAD_REF"
           fi
-      - name: Upload torsion pilot report
-        uses: actions/upload-artifact@v4
-        with:
-          name: acsc-torsion-pilot-report
-          path: reports/ACSC-TORSION-001/torsion_pilot_report.json
-          if-no-files-found: error
-          retention-days: 90
+
