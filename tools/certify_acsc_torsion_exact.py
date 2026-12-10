@@ -8,6 +8,7 @@ import json
 import math
 import os
 import platform
+import stat
 import subprocess
 import sys
 import tempfile
@@ -279,7 +280,8 @@ def exact_rational_torsion(model):
     return {
         "method": "exact rational roots of classical division polynomials over QQ",
         "completeness_basis": (
-            "Mazur's theorem bounds every rational torsion element order by the enumerated set. "
+            "Mazur's theorem bounds the order of every nonidentity rational torsion element "
+            "by the enumerated set. "
             "The recorded univariate root lists are for X^3+A*X+B when n=2, psi_n(X) "
             "when n is odd, and psi_n(X,Y)/(2Y) when n is even and at least 4. "
             "The Y=0 2-torsion points omitted from the even-order quotient are recovered "
@@ -313,6 +315,37 @@ def _read_json(path):
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise TorsionPilotError(f"cannot read JSON source {path}: {exc}") from exc
     return raw, value
+
+
+def validate_output_destination(target_scope_path, output_path, repo_root=Path(".")):
+    """Reject outputs that resolve to any frozen input consumed by this experiment."""
+    repo_root = Path(repo_root).expanduser().resolve()
+    target_scope_path = Path(target_scope_path).expanduser().resolve(strict=False)
+    _, target_scope = _read_json(target_scope_path)
+    source = target_scope.get("source", {})
+
+    protected_paths = {target_scope_path}
+    for key in ("report_path", "cohort_path"):
+        value = source.get(key)
+        if not isinstance(value, str) or not value:
+            raise TorsionPilotError(f"target scope is missing its frozen source {key}")
+        protected_paths.add((repo_root / value).resolve(strict=False))
+
+    cohort_path = (repo_root / source["cohort_path"]).resolve(strict=False)
+    _, cohort = _read_json(cohort_path)
+    provenance = cohort.get("provenance", {})
+    for key in ("snapshot_path", "fiber_report_path"):
+        value = provenance.get(key)
+        if not isinstance(value, str) or not value:
+            raise TorsionPilotError(f"frozen cohort is missing its {key}")
+        protected_paths.add((repo_root / value).resolve(strict=False))
+
+    resolved_output = Path(output_path).expanduser().resolve(strict=False)
+    if resolved_output in protected_paths:
+        raise TorsionPilotError(
+            f"--output resolves to a frozen input and cannot be overwritten: {resolved_output}"
+        )
+    return resolved_output
 
 
 def _git_blob_oid(raw: bytes) -> str:
@@ -477,6 +510,7 @@ def classify_target_pairs(scope, exact_curve_results):
 
 
 def run(target_scope_path, output_path, repo_root=Path(".")):
+    validate_output_destination(target_scope_path, output_path, repo_root)
     if sympy.__version__ != REQUIRED_SYMPY_VERSION:
         raise TorsionPilotError(
             f"SymPy {REQUIRED_SYMPY_VERSION} is required, found {sympy.__version__}"
@@ -533,8 +567,9 @@ def run(target_scope_path, output_path, repo_root=Path(".")):
             "The runner records exact rational roots of the univariate X-only reductions: "
             "X^3+A*X+B for n=2, psi_n(X) for odd n, and psi_n(X,Y)/(2Y) for even n>=4. "
             "The Y=0 2-torsion points omitted from the even-order quotient are covered "
-            "separately by the n=2 cubic. Mazur's theorem places every rational torsion "
-            "point order in the enumerated set. Complete rational root sets of each "
+            "separately by the n=2 cubic. Mazur's theorem places the order of every "
+            "nonidentity rational torsion point in the enumerated set. Complete rational "
+            "root sets of each "
             "recorded reduction are obtained by exact factorization over QQ; rational "
             "Y-coordinates are recovered by exact square-root tests and checked on the "
             "original model. The exact input-model group law then generates the subgroup, "
@@ -573,9 +608,23 @@ def run(target_scope_path, output_path, repo_root=Path(".")):
 
 
 def _write_json_atomically(output_path, report):
-    """Write a JSON report without risking truncation of an existing result."""
-    output_path = Path(output_path)
+    """Atomically publish JSON, following output symlinks and preserving existing modes."""
+    output_path = Path(output_path).expanduser()
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    # Resolve before staging so a symlink destination updates its target rather
+    # than replacing the link itself. The temporary file stays beside that target.
+    output_path = output_path.resolve(strict=False)
+    try:
+        existing_stat = output_path.stat()
+    except FileNotFoundError:
+        existing_mode = None
+    else:
+        existing_mode = (
+            stat.S_IMODE(existing_stat.st_mode)
+            if stat.S_ISREG(existing_stat.st_mode)
+            else None
+        )
+
     payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
     temporary_path = None
     try:
@@ -583,7 +632,7 @@ def _write_json_atomically(output_path, report):
             mode="w",
             encoding="utf-8",
             dir=output_path.parent,
-            prefix=f".{output_path.name}.",
+            prefix=".acsc-torsion-",
             suffix=".tmp",
             delete=False,
         ) as stream:
@@ -591,14 +640,22 @@ def _write_json_atomically(output_path, report):
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
+        if existing_mode is not None:
+            os.chmod(temporary_path, existing_mode)
         os.replace(temporary_path, output_path)
         temporary_path = None
-    finally:
+    except BaseException as publication_error:
         if temporary_path is not None:
             try:
                 temporary_path.unlink()
             except FileNotFoundError:
                 pass
+            except OSError as cleanup_error:
+                raise OSError(
+                    f"{publication_error}; additionally, cleanup failed for temporary "
+                    f"file {temporary_path}: {cleanup_error}"
+                ) from publication_error
+        raise
 
 
 def main(argv=None):
