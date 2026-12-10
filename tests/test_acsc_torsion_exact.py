@@ -28,6 +28,7 @@ from tools.certify_acsc_torsion_exact import (
     _git_blob_oid,
     _write_json_atomically,
     validate_output_destination,
+    run as run_certification,
     X,
 )
 
@@ -262,26 +263,67 @@ class ExactTorsionCertificationTests(unittest.TestCase):
                 "report_path": "reports/ACSC-TORSION-001/frozen-report.json",
                 "cohort_path": "data/ACSC-TORSION-001/cohort.json",
             }}), encoding="utf-8")
-            first_target = root / "reports" / "safe-report.json"
-            second_target = report_path
-            first_target.parent.mkdir(parents=True, exist_ok=True)
-            first_target.write_text("old safe report", encoding="utf-8")
+
+            safe_target = root / "reports" / "safe-report.json"
+            safe_target.write_text("old safe report", encoding="utf-8")
             alias = root / "reports" / "report-alias.json"
             try:
-                alias.symlink_to(first_target)
+                alias.symlink_to(safe_target)
             except (OSError, NotImplementedError) as exc:
                 self.skipTest(f"symlinks are unavailable: {exc}")
 
-            validated_destination = validate_output_destination(scope_path, alias, root)
-            alias.unlink()
-            alias.symlink_to(second_target)
+            fake_scope = {
+                "target_scope": {
+                    "counts": {},
+                    "source": {},
+                    "unresolved_curve_labels": ["test.curve"],
+                },
+                "source_report": {},
+                "source_verification": {},
+                "target_scope_raw": b"{}",
+                "unresolved_pairs": [],
+                "curve_by_label": {
+                    "test.curve": {
+                        "isogeny_class": "test.class",
+                        "representatives": [{"ainvs": [0, 0, 0, -1, 0]}],
+                        "pari_base_structure": [2],
+                        "pari_base_order": 2,
+                    }
+                },
+            }
 
-            _write_json_atomically(validated_destination, {"status": "published"})
+            def calculate_after_retargeting(_model):
+                # Simulate a local process retargeting the caller's alias after
+                # run() has validated and captured its canonical destination.
+                alias.unlink()
+                alias.symlink_to(report_path)
+                return {
+                    "candidate_invariant_factors": [2],
+                    "candidate_group_order": 2,
+                    "division_polynomials": [],
+                    "rational_torsion_points": [],
+                    "possible_element_orders": list(POSSIBLE_ELEMENT_ORDERS),
+                    "full_group_certified": True,
+                }
+
+            with patch(
+                "tools.certify_acsc_torsion_exact.verify_target_scope",
+                return_value=fake_scope,
+            ):
+                with patch(
+                    "tools.certify_acsc_torsion_exact.exact_rational_torsion",
+                    side_effect=calculate_after_retargeting,
+                ):
+                    report = run_certification(scope_path, alias, root)
+
+            self.assertEqual(report["summary"]["unresolved_curves_targeted"], 1)
             self.assertEqual(
-                json.loads(first_target.read_text(encoding="utf-8")),
-                {"status": "published"},
+                json.loads(safe_target.read_text(encoding="utf-8"))["protocol_id"],
+                "ACSC-TORSION-002",
             )
-            self.assertEqual(second_target.read_text(encoding="utf-8"), "frozen input")
+            self.assertTrue(alias.is_symlink())
+            self.assertEqual(alias.resolve(), report_path.resolve())
+            self.assertEqual(report_path.read_text(encoding="utf-8"), "frozen input")
 
 
 if __name__ == "__main__":
