@@ -247,13 +247,25 @@ class ExactTorsionCertificationTests(unittest.TestCase):
             root = Path(directory)
             scope_path = root / "data" / "ACSC-TORSION-002" / "target_scope.json"
             scope_path.parent.mkdir(parents=True)
-            scope_path.write_text("{}", encoding="utf-8")
+            report_path = root / "reports" / "ACSC-TORSION-001" / "frozen-report.json"
+            cohort_path = root / "data" / "ACSC-TORSION-001" / "cohort.json"
+            snapshot_path = root / "data" / "ACSC-COLLISION-001" / "snapshot.jsonl"
+            fiber_path = root / "reports" / "ACSC-COLLISION-001" / "fiber.json"
+            for frozen_path in (report_path, cohort_path, snapshot_path, fiber_path):
+                frozen_path.parent.mkdir(parents=True, exist_ok=True)
+                frozen_path.write_text("frozen input", encoding="utf-8")
+            cohort_path.write_text(json.dumps({"provenance": {
+                "snapshot_path": "data/ACSC-COLLISION-001/snapshot.jsonl",
+                "fiber_report_path": "reports/ACSC-COLLISION-001/fiber.json",
+            }}), encoding="utf-8")
+            scope_path.write_text(json.dumps({"source": {
+                "report_path": "reports/ACSC-TORSION-001/frozen-report.json",
+                "cohort_path": "data/ACSC-TORSION-001/cohort.json",
+            }}), encoding="utf-8")
             first_target = root / "reports" / "safe-report.json"
-            second_target = root / "data" / "ACSC-TORSION-001" / "frozen-report.json"
-            first_target.parent.mkdir(parents=True)
-            second_target.parent.mkdir(parents=True)
+            second_target = report_path
+            first_target.parent.mkdir(parents=True, exist_ok=True)
             first_target.write_text("old safe report", encoding="utf-8")
-            second_target.write_text("frozen input", encoding="utf-8")
             alias = root / "reports" / "report-alias.json"
             try:
                 alias.symlink_to(first_target)
