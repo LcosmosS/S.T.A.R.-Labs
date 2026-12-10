@@ -3,7 +3,7 @@
 **Research track:** Arithmetic–Cosmic Structure Conjecture (ACSC)  
 **Protocol:** ACSC-EXP-COLLISION-001  
 **Analysis version:** 0.1  
-**Status:** Reproducible classification of the observed pilot snapshot
+**Status:** Author-executed; full-snapshot re-analysis completed and report committed by PR #7 CI
 
 ## 1. Purpose
 
@@ -20,13 +20,13 @@ T(E)=(N_E,D_E,j_E),
 \qquad D_E=|\Delta_E^{\min}|.
 $$
 
-The fourth coordinate is the algebraic Mordell–Weil rank r_E. The exact core key is therefore
+The fourth coordinate is the algebraic Mordell–Weil rank $r_E$. The exact core key is therefore
 
 $$
 K(E)=(N_E,D_E,j_E,r_E).
 $$
 
-The program reads the normalized JSONL snapshot and verifies its SHA-256 and record count against both the snapshot manifest and completed pilot report. It groups by the exact tuple (N_E,D_E,j_E), using rational arithmetic for j_E. Each non-singleton group is then partitioned by certified rank. It independently reconstructs the complete collision-pair set and requires exact agreement with the pilot report before writing the analysis artifact.
+The program reads the normalized JSONL snapshot and verifies its SHA-256 and record count against both the snapshot manifest and completed pilot report. It groups by the exact tuple $(N_E,D_E,j_E)$, using rational arithmetic for $j_E$. Each non-singleton group is then partitioned by certified rank. It independently reconstructs the complete collision-pair set and requires exact agreement with the pilot report before writing the analysis artifact.
 
 Rank values are used only where the snapshot marks them certified under the pilot's stated LMFDB reliability policy. Unresolved values are never substituted.
 
@@ -48,7 +48,7 @@ The analyzed snapshot contains 5,113 rational-isomorphism classes.
 | Maximum first-three-coordinate fiber size | 2 |
 | Maximum observed core-signature fiber size | 2 |
 
-Every non-singleton candidate fiber contains exactly two classes. In 111 fibers both classes have the same certified algebraic rank, and therefore the same exact four-coordinate core signature. In the remaining 106 fibers the rank pair is (0,1), so the fourth coordinate separates those two classes. No candidate fiber contains an unresolved rank in this snapshot.
+Every non-singleton candidate fiber contains exactly two classes. In 111 fibers both classes have the same certified algebraic rank, and therefore the same exact four-coordinate core signature. In the remaining 106 fibers the rank pair is $(0,1)$, so the fourth coordinate separates those two classes. No candidate fiber contains an unresolved rank in this snapshot.
 
 The JSON field core_signature_fiber_size_distribution is restricted to the certified-rank subset: 5,095 of the 5,113 records, comprising 4,873 singleton core-signature groups and 111 two-record groups. The other 18 records have unresolved ranks and are excluded from that distribution rather than assigned a rank. All 18 occur in singleton first-three-coordinate groups; none belongs to a non-singleton candidate fiber. The artifact records both the distribution scope and these excluded-record counts explicitly.
 
@@ -73,7 +73,7 @@ p\longmapsto
 \left(v_p(N_E),v_p(D_E)\right).
 $$
 
-It is a prime-by-prime decomposition of the conductor and absolute minimal discriminant. Every candidate fiber in this analysis fixes both N_E and D_E. Therefore all members of each candidate fiber have identical local-refinement values at every prime.
+It is a prime-by-prime decomposition of the conductor and absolute minimal discriminant. Every candidate fiber in this analysis fixes both $N_E$ and $D_E$. Therefore all members of each candidate fiber have identical local-refinement values at every prime.
 
 Consequently, appending the existing local refinement cannot separate any of the 217 observed candidate fibers. It cannot repair the 111 full core-signature collisions, and it also does not add separation to the 106 groups that are already separated by rank.
 
@@ -97,7 +97,7 @@ Regulators, periods, Tamagawa numbers, torsion, and local reduction data remain 
 ## 7. Non-claims and limitations
 
 This analysis does not establish:
-- Global fiber cardinalities over all elliptic curves over Q.
+- Global fiber cardinalities over all elliptic curves over $\mathbb Q$.
 - Production-catalog completeness or mirror synchronization.
 - Independent descent certificates for the ranks.
 - Injectivity of any augmented signature.
@@ -119,4 +119,4 @@ python tools/analyze_acsc_signature_fibers.py \
   --output reports/ACSC-COLLISION-001/signature_fiber_analysis.json
 ```
 
-The generated JSON records every non-singleton first-three-coordinate fiber, its classification, member labels, rank information, and every exact collision pair. The script verifies that its independently reconstructed collision-pair set agrees exactly with the completed pilot report.
+The generated JSON records every non-singleton first-three-coordinate fiber, its classification, member labels, rank information, and every exact collision pair. The script verifies that its independently reconstructed collision-pair set agrees exactly with the completed pilot report. The committed artifact is [`reports/ACSC-COLLISION-001/signature_fiber_analysis.json`](https://github.com/LcosmosS/S.T.A.R.-Labs/blob/research/acsc-signature-fiber-analysis-v0.1/reports/ACSC-COLLISION-001/signature_fiber_analysis.json). The full-snapshot execution, report commit, and artifact upload completed successfully in [PR #7 workflow run 48264854175](https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/48264854175).
