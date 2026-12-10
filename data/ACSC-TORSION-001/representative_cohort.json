@@ -1,0 +1,5147 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-TORSION-001",
+  "scope": "The 222 labeled curve representatives participating in the 111 exact four-coordinate collision pairs from the frozen ACSC-EXP-COLLISION-001 pilot.",
+  "provenance": {
+    "snapshot_path": "data/ACSC-COLLISION-001/curves.jsonl",
+    "snapshot_sha256": "254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c",
+    "fiber_report_path": "reports/ACSC-COLLISION-001/signature_fiber_analysis.json",
+    "fiber_report_sha256": "ec10a2c254c4cbd7de496ab23a676fd922d1921c6d73720f1c93db42b5a6489e",
+    "source_record_count": 5113,
+    "collision_pair_count": 111,
+    "unique_curve_count": 222
+  },
+  "transformations": [
+    {
+      "id": "identity",
+      "u": "1",
+      "r": "0",
+      "s": "0",
+      "t": "0"
+    },
+    {
+      "id": "integral_translation",
+      "u": "1",
+      "r": "1",
+      "s": "0",
+      "t": "0"
+    },
+    {
+      "id": "rational_affine",
+      "u": "2",
+      "r": "1/3",
+      "s": "-1/2",
+      "t": "2/5"
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "ACSC-COLLISION-001",
+      "left_label": "32.a1",
+      "right_label": "32.a2",
+      "core_signature": {
+        "abs_minimal_discriminant": 512,
+        "conductor": 32,
+        "j_invariant": "287496",
+        "rank": 0
+      },
+      "isogeny_relation": "same_isogeny_class"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-002",
+      "left_label": "64.a1",
+      "right_label": "64.a2",
+      "core_signature": {
+        "abs_minimal_discriminant": 32768,
+        "conductor": 64,
+        "j_invariant": "287496",
+        "rank": 0
+      },
+      "isogeny_relation": "same_isogeny_class"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-003",
+      "left_label": "96.a3",
+      "right_label": "96.b3",
+      "core_signature": {
+        "abs_minimal_discriminant": 576,
+        "conductor": 96,
+        "j_invariant": "21952/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-004",
+      "left_label": "96.a1",
+      "right_label": "96.b1",
+      "core_signature": {
+        "abs_minimal_discriminant": 1536,
+        "conductor": 96,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-005",
+      "left_label": "96.a2",
+      "right_label": "96.b2",
+      "core_signature": {
+        "abs_minimal_discriminant": 12288,
+        "conductor": 96,
+        "j_invariant": "140608/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-006",
+      "left_label": "96.a4",
+      "right_label": "96.b4",
+      "core_signature": {
+        "abs_minimal_discriminant": 41472,
+        "conductor": 96,
+        "j_invariant": "97336/81",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-007",
+      "left_label": "128.b1",
+      "right_label": "128.d1",
+      "core_signature": {
+        "abs_minimal_discriminant": 128,
+        "conductor": 128,
+        "j_invariant": "10976",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-008",
+      "left_label": "128.b2",
+      "right_label": "128.d2",
+      "core_signature": {
+        "abs_minimal_discriminant": 16384,
+        "conductor": 128,
+        "j_invariant": "128",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-009",
+      "left_label": "192.b5",
+      "right_label": "192.d5",
+      "core_signature": {
+        "abs_minimal_discriminant": 3072,
+        "conductor": 192,
+        "j_invariant": "2048/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-010",
+      "left_label": "192.b4",
+      "right_label": "192.d4",
+      "core_signature": {
+        "abs_minimal_discriminant": 147456,
+        "conductor": 192,
+        "j_invariant": "35152/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-011",
+      "left_label": "192.b2",
+      "right_label": "192.d2",
+      "core_signature": {
+        "abs_minimal_discriminant": 196608,
+        "conductor": 192,
+        "j_invariant": "28756228/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-012",
+      "left_label": "192.b1",
+      "right_label": "192.d1",
+      "core_signature": {
+        "abs_minimal_discriminant": 1179648,
+        "conductor": 192,
+        "j_invariant": "3065617154/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-013",
+      "left_label": "192.b3",
+      "right_label": "192.d3",
+      "core_signature": {
+        "abs_minimal_discriminant": 5308416,
+        "conductor": 192,
+        "j_invariant": "1556068/81",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-014",
+      "left_label": "192.b6",
+      "right_label": "192.d6",
+      "core_signature": {
+        "abs_minimal_discriminant": 859963392,
+        "conductor": 192,
+        "j_invariant": "207646/6561",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-015",
+      "left_label": "288.d1",
+      "right_label": "288.d2",
+      "core_signature": {
+        "abs_minimal_discriminant": 373248,
+        "conductor": 288,
+        "j_invariant": "287496",
+        "rank": 0
+      },
+      "isogeny_relation": "same_isogeny_class"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-016",
+      "left_label": "320.b2",
+      "right_label": "320.e2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1600,
+        "conductor": 320,
+        "j_invariant": "-64/25",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-017",
+      "left_label": "320.b1",
+      "right_label": "320.e1",
+      "core_signature": {
+        "abs_minimal_discriminant": 20480,
+        "conductor": 320,
+        "j_invariant": "438976/5",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-018",
+      "left_label": "352.b1",
+      "right_label": "352.d1",
+      "core_signature": {
+        "abs_minimal_discriminant": 45056,
+        "conductor": 352,
+        "j_invariant": "512/11",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-019",
+      "left_label": "384.c2",
+      "right_label": "384.f2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1152,
+        "conductor": 384,
+        "j_invariant": "4000/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-020",
+      "left_label": "384.c1",
+      "right_label": "384.f1",
+      "core_signature": {
+        "abs_minimal_discriminant": 49152,
+        "conductor": 384,
+        "j_invariant": "16000/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-021",
+      "left_label": "384.d2",
+      "right_label": "384.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 93312,
+        "conductor": 384,
+        "j_invariant": "-219488/729",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-022",
+      "left_label": "384.d1",
+      "right_label": "384.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 442368,
+        "conductor": 384,
+        "j_invariant": "19056256/27",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-023",
+      "left_label": "448.d4",
+      "right_label": "448.e4",
+      "core_signature": {
+        "abs_minimal_discriminant": 114688,
+        "conductor": 448,
+        "j_invariant": "432/7",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-024",
+      "left_label": "448.c2",
+      "right_label": "448.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 458752,
+        "conductor": 448,
+        "j_invariant": "-4/7",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-025",
+      "left_label": "448.d1",
+      "right_label": "448.e1",
+      "core_signature": {
+        "abs_minimal_discriminant": 917504,
+        "conductor": 448,
+        "j_invariant": "1443468546/7",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-026",
+      "left_label": "448.d3",
+      "right_label": "448.e3",
+      "core_signature": {
+        "abs_minimal_discriminant": 3211264,
+        "conductor": 448,
+        "j_invariant": "740772/49",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-027",
+      "left_label": "448.c1",
+      "right_label": "448.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 6422528,
+        "conductor": 448,
+        "j_invariant": "3543122/49",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-028",
+      "left_label": "448.a5",
+      "right_label": "448.g5",
+      "core_signature": {
+        "abs_minimal_discriminant": 7340032,
+        "conductor": 448,
+        "j_invariant": "-15625/28",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-029",
+      "left_label": "448.a4",
+      "right_label": "448.g4",
+      "core_signature": {
+        "abs_minimal_discriminant": 25690112,
+        "conductor": 448,
+        "j_invariant": "128787625/98",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-030",
+      "left_label": "448.d2",
+      "right_label": "448.e2",
+      "core_signature": {
+        "abs_minimal_discriminant": 314703872,
+        "conductor": 448,
+        "j_invariant": "11090466/2401",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-031",
+      "left_label": "448.a6",
+      "right_label": "448.g6",
+      "core_signature": {
+        "abs_minimal_discriminant": 5754585088,
+        "conductor": 448,
+        "j_invariant": "9938375/21952",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-032",
+      "left_label": "448.a1",
+      "right_label": "448.g1",
+      "core_signature": {
+        "abs_minimal_discriminant": 6576668672,
+        "conductor": 448,
+        "j_invariant": "2251439055699625/25088",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-033",
+      "left_label": "448.a3",
+      "right_label": "448.g3",
+      "core_signature": {
+        "abs_minimal_discriminant": 246727835648,
+        "conductor": 448,
+        "j_invariant": "4956477625/941192",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-034",
+      "left_label": "448.a2",
+      "right_label": "448.g2",
+      "core_signature": {
+        "abs_minimal_discriminant": 481036337152,
+        "conductor": 448,
+        "j_invariant": "-548347731625/1835008",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-035",
+      "left_label": "480.d1",
+      "right_label": "480.g1",
+      "core_signature": {
+        "abs_minimal_discriminant": 7680,
+        "conductor": 480,
+        "j_invariant": "890277128/15",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-036",
+      "left_label": "480.d3",
+      "right_label": "480.g3",
+      "core_signature": {
+        "abs_minimal_discriminant": 14400,
+        "conductor": 480,
+        "j_invariant": "1906624/225",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-037",
+      "left_label": "480.d2",
+      "right_label": "480.g2",
+      "core_signature": {
+        "abs_minimal_discriminant": 960000,
+        "conductor": 480,
+        "j_invariant": "14172488/1875",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-038",
+      "left_label": "480.d4",
+      "right_label": "480.g4",
+      "core_signature": {
+        "abs_minimal_discriminant": 1658880,
+        "conductor": 480,
+        "j_invariant": "85184/405",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-039",
+      "left_label": "480.a1",
+      "right_label": "480.f1",
+      "core_signature": {
+        "abs_minimal_discriminant": 2764800,
+        "conductor": 480,
+        "j_invariant": "1261112198464/675",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-040",
+      "left_label": "480.a3",
+      "right_label": "480.f3",
+      "core_signature": {
+        "abs_minimal_discriminant": 29160000,
+        "conductor": 480,
+        "j_invariant": "20034997696/455625",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-041",
+      "left_label": "480.a2",
+      "right_label": "480.f2",
+      "core_signature": {
+        "abs_minimal_discriminant": 5400000000,
+        "conductor": 480,
+        "j_invariant": "26410345352/10546875",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-042",
+      "left_label": "480.a4",
+      "right_label": "480.f4",
+      "core_signature": {
+        "abs_minimal_discriminant": 6802444800,
+        "conductor": 480,
+        "j_invariant": "2863288/13286025",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-043",
+      "left_label": "544.b2",
+      "right_label": "544.f2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1088,
+        "conductor": 544,
+        "j_invariant": "438976/17",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-044",
+      "left_label": "544.a1",
+      "right_label": "544.e1",
+      "core_signature": {
+        "abs_minimal_discriminant": 1088,
+        "conductor": 544,
+        "j_invariant": "19248832/17",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-045",
+      "left_label": "544.b1",
+      "right_label": "544.f1",
+      "core_signature": {
+        "abs_minimal_discriminant": 147968,
+        "conductor": 544,
+        "j_invariant": "941192/289",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-046",
+      "left_label": "544.a2",
+      "right_label": "544.e2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1183744,
+        "conductor": 544,
+        "j_invariant": "-140608/289",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-047",
+      "left_label": "576.g3",
+      "right_label": "576.h3",
+      "core_signature": {
+        "abs_minimal_discriminant": 139968,
+        "conductor": 576,
+        "j_invariant": "140608/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-048",
+      "left_label": "576.c1",
+      "right_label": "576.c2",
+      "core_signature": {
+        "abs_minimal_discriminant": 23887872,
+        "conductor": 576,
+        "j_invariant": "287496",
+        "rank": 1
+      },
+      "isogeny_relation": "same_isogeny_class"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-049",
+      "left_label": "576.g2",
+      "right_label": "576.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 26873856,
+        "conductor": 576,
+        "j_invariant": "21952/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-050",
+      "left_label": "576.g1",
+      "right_label": "576.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 71663616,
+        "conductor": 576,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-051",
+      "left_label": "576.g4",
+      "right_label": "576.h4",
+      "core_signature": {
+        "abs_minimal_discriminant": 1934917632,
+        "conductor": 576,
+        "j_invariant": "97336/81",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-052",
+      "left_label": "608.b1",
+      "right_label": "608.c1",
+      "core_signature": {
+        "abs_minimal_discriminant": 77824,
+        "conductor": 608,
+        "j_invariant": "-13824/19",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-053",
+      "left_label": "640.c1",
+      "right_label": "640.d1",
+      "core_signature": {
+        "abs_minimal_discriminant": 640,
+        "conductor": 640,
+        "j_invariant": "1898208/5",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-054",
+      "left_label": "640.a1",
+      "right_label": "640.g1",
+      "core_signature": {
+        "abs_minimal_discriminant": 3200,
+        "conductor": 640,
+        "j_invariant": "252179168/25",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-055",
+      "left_label": "640.c2",
+      "right_label": "640.d2",
+      "core_signature": {
+        "abs_minimal_discriminant": 409600,
+        "conductor": 640,
+        "j_invariant": "-3456/25",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-056",
+      "left_label": "640.a2",
+      "right_label": "640.g2",
+      "core_signature": {
+        "abs_minimal_discriminant": 10240000,
+        "conductor": 640,
+        "j_invariant": "-1557376/625",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-057",
+      "left_label": "672.b1",
+      "right_label": "672.f1",
+      "core_signature": {
+        "abs_minimal_discriminant": 10752,
+        "conductor": 672,
+        "j_invariant": "2438569736/21",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-058",
+      "left_label": "672.b3",
+      "right_label": "672.f3",
+      "core_signature": {
+        "abs_minimal_discriminant": 28224,
+        "conductor": 672,
+        "j_invariant": "5088448/441",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-059",
+      "left_label": "672.d3",
+      "right_label": "672.h3",
+      "core_signature": {
+        "abs_minimal_discriminant": 254016,
+        "conductor": 672,
+        "j_invariant": "19248832/3969",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-060",
+      "left_label": "672.d1",
+      "right_label": "672.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 258048,
+        "conductor": 672,
+        "j_invariant": "1036433728/63",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-061",
+      "left_label": "672.b2",
+      "right_label": "672.f2",
+      "core_signature": {
+        "abs_minimal_discriminant": 2322432,
+        "conductor": 672,
+        "j_invariant": "3241792/567",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-062",
+      "left_label": "672.b4",
+      "right_label": "672.f4",
+      "core_signature": {
+        "abs_minimal_discriminant": 3687936,
+        "conductor": 672,
+        "j_invariant": "830584/7203",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-063",
+      "left_label": "672.d2",
+      "right_label": "672.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 11063808,
+        "conductor": 672,
+        "j_invariant": "306182024/21609",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-064",
+      "left_label": "672.d4",
+      "right_label": "672.h4",
+      "core_signature": {
+        "abs_minimal_discriminant": 23514624,
+        "conductor": 672,
+        "j_invariant": "23393656/45927",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-065",
+      "left_label": "704.c1",
+      "right_label": "704.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 704,
+        "conductor": 704,
+        "j_invariant": "-52893159101157376/11",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-066",
+      "left_label": "704.c3",
+      "right_label": "704.h3",
+      "core_signature": {
+        "abs_minimal_discriminant": 704,
+        "conductor": 704,
+        "j_invariant": "-4096/11",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-067",
+      "left_label": "704.b1",
+      "right_label": "704.l1",
+      "core_signature": {
+        "abs_minimal_discriminant": 180224,
+        "conductor": 704,
+        "j_invariant": "-27648/11",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-068",
+      "left_label": "704.f2",
+      "right_label": "704.i2",
+      "core_signature": {
+        "abs_minimal_discriminant": 180224,
+        "conductor": 704,
+        "j_invariant": "8192/11",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-069",
+      "left_label": "704.c2",
+      "right_label": "704.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 10307264,
+        "conductor": 704,
+        "j_invariant": "-122023936/161051",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-070",
+      "left_label": "704.f1",
+      "right_label": "704.i1",
+      "core_signature": {
+        "abs_minimal_discriminant": 21807104,
+        "conductor": 704,
+        "j_invariant": "-199794688/1331",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-071",
+      "left_label": "768.d3",
+      "right_label": "768.h3",
+      "core_signature": {
+        "abs_minimal_discriminant": 1536,
+        "conductor": 768,
+        "j_invariant": "85184/3",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-072",
+      "left_label": "768.a4",
+      "right_label": "768.e4",
+      "core_signature": {
+        "abs_minimal_discriminant": 4608,
+        "conductor": 768,
+        "j_invariant": "64/9",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-073",
+      "left_label": "768.a3",
+      "right_label": "768.e3",
+      "core_signature": {
+        "abs_minimal_discriminant": 98304,
+        "conductor": 768,
+        "j_invariant": "85184/3",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-074",
+      "left_label": "768.d1",
+      "right_label": "768.h1",
+      "core_signature": {
+        "abs_minimal_discriminant": 124416,
+        "conductor": 768,
+        "j_invariant": "58591911104/243",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-075",
+      "left_label": "768.d4",
+      "right_label": "768.h4",
+      "core_signature": {
+        "abs_minimal_discriminant": 294912,
+        "conductor": 768,
+        "j_invariant": "64/9",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-076",
+      "left_label": "768.a1",
+      "right_label": "768.e1",
+      "core_signature": {
+        "abs_minimal_discriminant": 7962624,
+        "conductor": 768,
+        "j_invariant": "58591911104/243",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-077",
+      "left_label": "768.a2",
+      "right_label": "768.e2",
+      "core_signature": {
+        "abs_minimal_discriminant": 30233088,
+        "conductor": 768,
+        "j_invariant": "-873722816/59049",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-078",
+      "left_label": "768.d2",
+      "right_label": "768.h2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1934917632,
+        "conductor": 768,
+        "j_invariant": "-873722816/59049",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-079",
+      "left_label": "800.d1",
+      "right_label": "800.d2",
+      "core_signature": {
+        "abs_minimal_discriminant": 8000000,
+        "conductor": 800,
+        "j_invariant": "287496",
+        "rank": 1
+      },
+      "isogeny_relation": "same_isogeny_class"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-080",
+      "left_label": "832.b1",
+      "right_label": "832.g1",
+      "core_signature": {
+        "abs_minimal_discriminant": 425984,
+        "conductor": 832,
+        "j_invariant": "-8/13",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-081",
+      "left_label": "864.b1",
+      "right_label": "864.c1",
+      "core_signature": {
+        "abs_minimal_discriminant": 995328,
+        "conductor": 864,
+        "j_invariant": "1536",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-082",
+      "left_label": "864.j1",
+      "right_label": "864.k1",
+      "core_signature": {
+        "abs_minimal_discriminant": 725594112,
+        "conductor": 864,
+        "j_invariant": "1536",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-083",
+      "left_label": "896.b2",
+      "right_label": "896.c2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1792,
+        "conductor": 896,
+        "j_invariant": "432000/7",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-084",
+      "left_label": "896.b1",
+      "right_label": "896.c1",
+      "core_signature": {
+        "abs_minimal_discriminant": 401408,
+        "conductor": 896,
+        "j_invariant": "108000/49",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-085",
+      "left_label": "928.a1",
+      "right_label": "928.b1",
+      "core_signature": {
+        "abs_minimal_discriminant": 118784,
+        "conductor": 928,
+        "j_invariant": "-64/29",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-086",
+      "left_label": "960.c5",
+      "right_label": "960.j5",
+      "core_signature": {
+        "abs_minimal_discriminant": 46080,
+        "conductor": 960,
+        "j_invariant": "24918016/45",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-087",
+      "left_label": "960.g4",
+      "right_label": "960.n4",
+      "core_signature": {
+        "abs_minimal_discriminant": 245760,
+        "conductor": 960,
+        "j_invariant": "21296/15",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-088",
+      "left_label": "960.a7",
+      "right_label": "960.l7",
+      "core_signature": {
+        "abs_minimal_discriminant": 3932160,
+        "conductor": 960,
+        "j_invariant": "-1/15",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-089",
+      "left_label": "960.a4",
+      "right_label": "960.l4",
+      "core_signature": {
+        "abs_minimal_discriminant": 3932160,
+        "conductor": 960,
+        "j_invariant": "56667352321/15",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-090",
+      "left_label": "960.c1",
+      "right_label": "960.j1",
+      "core_signature": {
+        "abs_minimal_discriminant": 9830400,
+        "conductor": 960,
+        "j_invariant": "1770025017602/75",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-091",
+      "left_label": "960.g3",
+      "right_label": "960.n3",
+      "core_signature": {
+        "abs_minimal_discriminant": 14745600,
+        "conductor": 960,
+        "j_invariant": "470596/225",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-092",
+      "left_label": "960.c4",
+      "right_label": "960.j4",
+      "core_signature": {
+        "abs_minimal_discriminant": 33177600,
+        "conductor": 960,
+        "j_invariant": "3631696/2025",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-093",
+      "left_label": "960.g1",
+      "right_label": "960.n1",
+      "core_signature": {
+        "abs_minimal_discriminant": 53084160,
+        "conductor": 960,
+        "j_invariant": "546718898/405",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-094",
+      "left_label": "960.a6",
+      "right_label": "960.l6",
+      "core_signature": {
+        "abs_minimal_discriminant": 58982400,
+        "conductor": 960,
+        "j_invariant": "13997521/225",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-095",
+      "left_label": "960.a1",
+      "right_label": "960.l1",
+      "core_signature": {
+        "abs_minimal_discriminant": 106168320,
+        "conductor": 960,
+        "j_invariant": "1114544804970241/405",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-096",
+      "left_label": "960.g2",
+      "right_label": "960.n2",
+      "core_signature": {
+        "abs_minimal_discriminant": 245760000,
+        "conductor": 960,
+        "j_invariant": "136835858/1875",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-097",
+      "left_label": "960.c2",
+      "right_label": "960.j2",
+      "core_signature": {
+        "abs_minimal_discriminant": 368640000,
+        "conductor": 960,
+        "j_invariant": "868327204/5625",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-098",
+      "left_label": "960.e8",
+      "right_label": "960.p8",
+      "core_signature": {
+        "abs_minimal_discriminant": 566231040,
+        "conductor": 960,
+        "j_invariant": "357911/2160",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-099",
+      "left_label": "960.c6",
+      "right_label": "960.j6",
+      "core_signature": {
+        "abs_minimal_discriminant": 2149908480,
+        "conductor": 960,
+        "j_invariant": "54607676/32805",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-100",
+      "left_label": "960.e4",
+      "right_label": "960.p4",
+      "core_signature": {
+        "abs_minimal_discriminant": 8847360000,
+        "conductor": 960,
+        "j_invariant": "2656166199049/33750",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-101",
+      "left_label": "960.a5",
+      "right_label": "960.l5",
+      "core_signature": {
+        "abs_minimal_discriminant": 13271040000,
+        "conductor": 960,
+        "j_invariant": "111284641/50625",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-102",
+      "left_label": "960.e6",
+      "right_label": "960.p6",
+      "core_signature": {
+        "abs_minimal_discriminant": 19110297600,
+        "conductor": 960,
+        "j_invariant": "702595369/72900",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-103",
+      "left_label": "960.e1",
+      "right_label": "960.p1",
+      "core_signature": {
+        "abs_minimal_discriminant": 21233664000,
+        "conductor": 960,
+        "j_invariant": "16778985534208729/81000",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-104",
+      "left_label": "960.a2",
+      "right_label": "960.l2",
+      "core_signature": {
+        "abs_minimal_discriminant": 42998169600,
+        "conductor": 960,
+        "j_invariant": "272223782641/164025",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-105",
+      "left_label": "960.c3",
+      "right_label": "960.j3",
+      "core_signature": {
+        "abs_minimal_discriminant": 153600000000,
+        "conductor": 960,
+        "j_invariant": "-27995042/1171875",
+        "rank": 1
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-106",
+      "left_label": "960.e7",
+      "right_label": "960.p7",
+      "core_signature": {
+        "abs_minimal_discriminant": 402653184000,
+        "conductor": 960,
+        "j_invariant": "-273359449/1536000",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-107",
+      "left_label": "960.a8",
+      "right_label": "960.l8",
+      "core_signature": {
+        "abs_minimal_discriminant": 921600000000,
+        "conductor": 960,
+        "j_invariant": "4733169839/3515625",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-108",
+      "left_label": "960.e5",
+      "right_label": "960.p5",
+      "core_signature": {
+        "abs_minimal_discriminant": 1393140695040,
+        "conductor": 960,
+        "j_invariant": "35578826569/5314410",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-109",
+      "left_label": "960.e3",
+      "right_label": "960.p3",
+      "core_signature": {
+        "abs_minimal_discriminant": 2359296000000,
+        "conductor": 960,
+        "j_invariant": "4102915888729/9000000",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-110",
+      "left_label": "960.a3",
+      "right_label": "960.l3",
+      "core_signature": {
+        "abs_minimal_discriminant": 56422198149120,
+        "conductor": 960,
+        "j_invariant": "-147281603041/215233605",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    },
+    {
+      "pair_id": "ACSC-COLLISION-111",
+      "left_label": "960.e2",
+      "right_label": "960.p2",
+      "core_signature": {
+        "abs_minimal_discriminant": 1536000000000000,
+        "conductor": 960,
+        "j_invariant": "10316097499609/5859375000",
+        "rank": 0
+      },
+      "isogeny_relation": "different_isogeny_classes"
+    }
+  ],
+  "curves": [
+    {
+      "label": "128.b1",
+      "isogeny_class": "128.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -2,
+        -2
+      ],
+      "core_signature": {
+        "conductor": 128,
+        "abs_minimal_discriminant": 128,
+        "j_invariant": "10976",
+        "rank": 0
+      }
+    },
+    {
+      "label": "128.b2",
+      "isogeny_class": "128.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        3,
+        -5
+      ],
+      "core_signature": {
+        "conductor": 128,
+        "abs_minimal_discriminant": 16384,
+        "j_invariant": "128",
+        "rank": 0
+      }
+    },
+    {
+      "label": "128.d1",
+      "isogeny_class": "128.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -2,
+        2
+      ],
+      "core_signature": {
+        "conductor": 128,
+        "abs_minimal_discriminant": 128,
+        "j_invariant": "10976",
+        "rank": 0
+      }
+    },
+    {
+      "label": "128.d2",
+      "isogeny_class": "128.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        3,
+        5
+      ],
+      "core_signature": {
+        "conductor": 128,
+        "abs_minimal_discriminant": 16384,
+        "j_invariant": "128",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b1",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1537,
+        23713
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 1179648,
+        "j_invariant": "3065617154/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b2",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -257,
+        -1503
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 196608,
+        "j_invariant": "28756228/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b3",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -97,
+        385
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 5308416,
+        "j_invariant": "1556068/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b4",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -17,
+        -15
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 147456,
+        "j_invariant": "35152/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b5",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        3,
+        -3
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 3072,
+        "j_invariant": "2048/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.b6",
+      "isogeny_class": "192.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        63,
+        1377
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 859963392,
+        "j_invariant": "207646/6561",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d1",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1537,
+        -23713
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 1179648,
+        "j_invariant": "3065617154/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d2",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -257,
+        1503
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 196608,
+        "j_invariant": "28756228/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d3",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -97,
+        -385
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 5308416,
+        "j_invariant": "1556068/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d4",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -17,
+        15
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 147456,
+        "j_invariant": "35152/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d5",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        3,
+        3
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 3072,
+        "j_invariant": "2048/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "192.d6",
+      "isogeny_class": "192.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        63,
+        -1377
+      ],
+      "core_signature": {
+        "conductor": 192,
+        "abs_minimal_discriminant": 859963392,
+        "j_invariant": "207646/6561",
+        "rank": 0
+      }
+    },
+    {
+      "label": "288.d1",
+      "isogeny_class": "288.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -99,
+        -378
+      ],
+      "core_signature": {
+        "conductor": 288,
+        "abs_minimal_discriminant": 373248,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "288.d2",
+      "isogeny_class": "288.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -99,
+        378
+      ],
+      "core_signature": {
+        "conductor": 288,
+        "abs_minimal_discriminant": 373248,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "32.a1",
+      "isogeny_class": "32.a",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -11,
+        -14
+      ],
+      "core_signature": {
+        "conductor": 32,
+        "abs_minimal_discriminant": 512,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "32.a2",
+      "isogeny_class": "32.a",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -11,
+        14
+      ],
+      "core_signature": {
+        "conductor": 32,
+        "abs_minimal_discriminant": 512,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "320.b1",
+      "isogeny_class": "320.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -25,
+        -57
+      ],
+      "core_signature": {
+        "conductor": 320,
+        "abs_minimal_discriminant": 20480,
+        "j_invariant": "438976/5",
+        "rank": 0
+      }
+    },
+    {
+      "label": "320.b2",
+      "isogeny_class": "320.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        0,
+        -2
+      ],
+      "core_signature": {
+        "conductor": 320,
+        "abs_minimal_discriminant": 1600,
+        "j_invariant": "-64/25",
+        "rank": 0
+      }
+    },
+    {
+      "label": "320.e1",
+      "isogeny_class": "320.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -25,
+        57
+      ],
+      "core_signature": {
+        "conductor": 320,
+        "abs_minimal_discriminant": 20480,
+        "j_invariant": "438976/5",
+        "rank": 0
+      }
+    },
+    {
+      "label": "320.e2",
+      "isogeny_class": "320.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        0,
+        2
+      ],
+      "core_signature": {
+        "conductor": 320,
+        "abs_minimal_discriminant": 1600,
+        "j_invariant": "-64/25",
+        "rank": 0
+      }
+    },
+    {
+      "label": "352.b1",
+      "isogeny_class": "352.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        3,
+        -11
+      ],
+      "core_signature": {
+        "conductor": 352,
+        "abs_minimal_discriminant": 45056,
+        "j_invariant": "512/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "352.d1",
+      "isogeny_class": "352.d",
+      "ainvs": [
+        0,
+        1,
+        0,
+        3,
+        11
+      ],
+      "core_signature": {
+        "conductor": 352,
+        "abs_minimal_discriminant": 45056,
+        "j_invariant": "512/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "384.c1",
+      "isogeny_class": "384.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -13,
+        -11
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 49152,
+        "j_invariant": "16000/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.c2",
+      "isogeny_class": "384.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        2,
+        -2
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 1152,
+        "j_invariant": "4000/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.d1",
+      "isogeny_class": "384.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -141,
+        693
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 442368,
+        "j_invariant": "19056256/27",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.d2",
+      "isogeny_class": "384.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -6,
+        18
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 93312,
+        "j_invariant": "-219488/729",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.f1",
+      "isogeny_class": "384.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -13,
+        11
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 49152,
+        "j_invariant": "16000/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.f2",
+      "isogeny_class": "384.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        2,
+        2
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 1152,
+        "j_invariant": "4000/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.h1",
+      "isogeny_class": "384.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -141,
+        -693
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 442368,
+        "j_invariant": "19056256/27",
+        "rank": 0
+      }
+    },
+    {
+      "label": "384.h2",
+      "isogeny_class": "384.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -6,
+        -18
+      ],
+      "core_signature": {
+        "conductor": 384,
+        "abs_minimal_discriminant": 93312,
+        "j_invariant": "-219488/729",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a1",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -174753,
+        28059871
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 6576668672,
+        "j_invariant": "2251439055699625/25088",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a2",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -10913,
+        436447
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 481036337152,
+        "j_invariant": "-548347731625/1835008",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a3",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -2273,
+        33439
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 246727835648,
+        "j_invariant": "4956477625/941192",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a4",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -673,
+        -6945
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 25690112,
+        "j_invariant": "128787625/98",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a5",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -33,
+        -161
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 7340032,
+        "j_invariant": "-15625/28",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.a6",
+      "isogeny_class": "448.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        287,
+        3231
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 5754585088,
+        "j_invariant": "9938375/21952",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.c1",
+      "isogeny_class": "448.c",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -161,
+        -833
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 6422528,
+        "j_invariant": "3543122/49",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.c2",
+      "isogeny_class": "448.c",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1,
+        -33
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 458752,
+        "j_invariant": "-4/7",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.d1",
+      "isogeny_class": "448.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -1196,
+        15920
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 917504,
+        "j_invariant": "1443468546/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.d2",
+      "isogeny_class": "448.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -236,
+        -1104
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 314703872,
+        "j_invariant": "11090466/2401",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.d3",
+      "isogeny_class": "448.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -76,
+        240
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 3211264,
+        "j_invariant": "740772/49",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.d4",
+      "isogeny_class": "448.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        4,
+        16
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 114688,
+        "j_invariant": "432/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.e1",
+      "isogeny_class": "448.e",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -1196,
+        -15920
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 917504,
+        "j_invariant": "1443468546/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.e2",
+      "isogeny_class": "448.e",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -236,
+        1104
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 314703872,
+        "j_invariant": "11090466/2401",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.e3",
+      "isogeny_class": "448.e",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -76,
+        -240
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 3211264,
+        "j_invariant": "740772/49",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.e4",
+      "isogeny_class": "448.e",
+      "ainvs": [
+        0,
+        0,
+        0,
+        4,
+        -16
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 114688,
+        "j_invariant": "432/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "448.g1",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -174753,
+        -28059871
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 6576668672,
+        "j_invariant": "2251439055699625/25088",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.g2",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -10913,
+        -436447
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 481036337152,
+        "j_invariant": "-548347731625/1835008",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.g3",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -2273,
+        -33439
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 246727835648,
+        "j_invariant": "4956477625/941192",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.g4",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -673,
+        6945
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 25690112,
+        "j_invariant": "128787625/98",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.g5",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -33,
+        161
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 7340032,
+        "j_invariant": "-15625/28",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.g6",
+      "isogeny_class": "448.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        287,
+        -3231
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 5754585088,
+        "j_invariant": "9938375/21952",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.h1",
+      "isogeny_class": "448.h",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -161,
+        833
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 6422528,
+        "j_invariant": "3543122/49",
+        "rank": 0
+      }
+    },
+    {
+      "label": "448.h2",
+      "isogeny_class": "448.h",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1,
+        33
+      ],
+      "core_signature": {
+        "conductor": 448,
+        "abs_minimal_discriminant": 458752,
+        "j_invariant": "-4/7",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.a1",
+      "isogeny_class": "480.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -3601,
+        84385
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 2764800,
+        "j_invariant": "1261112198464/675",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.a2",
+      "isogeny_class": "480.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -496,
+        -2204
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 5400000000,
+        "j_invariant": "26410345352/10546875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.a3",
+      "isogeny_class": "480.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -226,
+        1360
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 29160000,
+        "j_invariant": "20034997696/455625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.a4",
+      "isogeny_class": "480.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        24,
+        3960
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 6802444800,
+        "j_invariant": "2863288/13286025",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.d1",
+      "isogeny_class": "480.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -160,
+        -728
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 7680,
+        "j_invariant": "890277128/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.d2",
+      "isogeny_class": "480.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -40,
+        100
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 960000,
+        "j_invariant": "14172488/1875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.d3",
+      "isogeny_class": "480.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -10,
+        -8
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 14400,
+        "j_invariant": "1906624/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.d4",
+      "isogeny_class": "480.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        15,
+        -63
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 1658880,
+        "j_invariant": "85184/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.f1",
+      "isogeny_class": "480.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -3601,
+        -84385
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 2764800,
+        "j_invariant": "1261112198464/675",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.f2",
+      "isogeny_class": "480.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -496,
+        2204
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 5400000000,
+        "j_invariant": "26410345352/10546875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.f3",
+      "isogeny_class": "480.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -226,
+        -1360
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 29160000,
+        "j_invariant": "20034997696/455625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.f4",
+      "isogeny_class": "480.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        24,
+        -3960
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 6802444800,
+        "j_invariant": "2863288/13286025",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.g1",
+      "isogeny_class": "480.g",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -160,
+        728
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 7680,
+        "j_invariant": "890277128/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.g2",
+      "isogeny_class": "480.g",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -40,
+        -100
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 960000,
+        "j_invariant": "14172488/1875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.g3",
+      "isogeny_class": "480.g",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -10,
+        8
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 14400,
+        "j_invariant": "1906624/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "480.g4",
+      "isogeny_class": "480.g",
+      "ainvs": [
+        0,
+        1,
+        0,
+        15,
+        63
+      ],
+      "core_signature": {
+        "conductor": 480,
+        "abs_minimal_discriminant": 1658880,
+        "j_invariant": "85184/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.a1",
+      "isogeny_class": "544.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -22,
+        -48
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1088,
+        "j_invariant": "19248832/17",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.a2",
+      "isogeny_class": "544.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -17,
+        -65
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1183744,
+        "j_invariant": "-140608/289",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.b1",
+      "isogeny_class": "544.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -16,
+        12
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 147968,
+        "j_invariant": "941192/289",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.b2",
+      "isogeny_class": "544.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -6,
+        -8
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1088,
+        "j_invariant": "438976/17",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.e1",
+      "isogeny_class": "544.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -22,
+        48
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1088,
+        "j_invariant": "19248832/17",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.e2",
+      "isogeny_class": "544.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -17,
+        65
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1183744,
+        "j_invariant": "-140608/289",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.f1",
+      "isogeny_class": "544.f",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -16,
+        -12
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 147968,
+        "j_invariant": "941192/289",
+        "rank": 0
+      }
+    },
+    {
+      "label": "544.f2",
+      "isogeny_class": "544.f",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -6,
+        8
+      ],
+      "core_signature": {
+        "conductor": 544,
+        "abs_minimal_discriminant": 1088,
+        "j_invariant": "438976/17",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.c1",
+      "isogeny_class": "576.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -396,
+        -3024
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 23887872,
+        "j_invariant": "287496",
+        "rank": 1
+      }
+    },
+    {
+      "label": "576.c2",
+      "isogeny_class": "576.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -396,
+        3024
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 23887872,
+        "j_invariant": "287496",
+        "rank": 1
+      }
+    },
+    {
+      "label": "576.g1",
+      "isogeny_class": "576.g",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -1164,
+        -15280
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 71663616,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.g2",
+      "isogeny_class": "576.g",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -84,
+        -160
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 26873856,
+        "j_invariant": "21952/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.g3",
+      "isogeny_class": "576.g",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -39,
+        92
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 139968,
+        "j_invariant": "140608/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.g4",
+      "isogeny_class": "576.g",
+      "ainvs": [
+        0,
+        0,
+        0,
+        276,
+        -1168
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 1934917632,
+        "j_invariant": "97336/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.h1",
+      "isogeny_class": "576.h",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -1164,
+        15280
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 71663616,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.h2",
+      "isogeny_class": "576.h",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -84,
+        160
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 26873856,
+        "j_invariant": "21952/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.h3",
+      "isogeny_class": "576.h",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -39,
+        -92
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 139968,
+        "j_invariant": "140608/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "576.h4",
+      "isogeny_class": "576.h",
+      "ainvs": [
+        0,
+        0,
+        0,
+        276,
+        1168
+      ],
+      "core_signature": {
+        "conductor": 576,
+        "abs_minimal_discriminant": 1934917632,
+        "j_invariant": "97336/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "608.b1",
+      "isogeny_class": "608.b",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -8,
+        16
+      ],
+      "core_signature": {
+        "conductor": 608,
+        "abs_minimal_discriminant": 77824,
+        "j_invariant": "-13824/19",
+        "rank": 1
+      }
+    },
+    {
+      "label": "608.c1",
+      "isogeny_class": "608.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -8,
+        -16
+      ],
+      "core_signature": {
+        "conductor": 608,
+        "abs_minimal_discriminant": 77824,
+        "j_invariant": "-13824/19",
+        "rank": 1
+      }
+    },
+    {
+      "label": "64.a1",
+      "isogeny_class": "64.a",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -44,
+        -112
+      ],
+      "core_signature": {
+        "conductor": 64,
+        "abs_minimal_discriminant": 32768,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "64.a2",
+      "isogeny_class": "64.a",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -44,
+        112
+      ],
+      "core_signature": {
+        "conductor": 64,
+        "abs_minimal_discriminant": 32768,
+        "j_invariant": "287496",
+        "rank": 0
+      }
+    },
+    {
+      "label": "640.a1",
+      "isogeny_class": "640.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -66,
+        -230
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 3200,
+        "j_invariant": "252179168/25",
+        "rank": 0
+      }
+    },
+    {
+      "label": "640.a2",
+      "isogeny_class": "640.a",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -61,
+        -261
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 10240000,
+        "j_invariant": "-1557376/625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "640.c1",
+      "isogeny_class": "640.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -13,
+        18
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 640,
+        "j_invariant": "1898208/5",
+        "rank": 1
+      }
+    },
+    {
+      "label": "640.c2",
+      "isogeny_class": "640.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -8,
+        32
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 409600,
+        "j_invariant": "-3456/25",
+        "rank": 1
+      }
+    },
+    {
+      "label": "640.d1",
+      "isogeny_class": "640.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -13,
+        -18
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 640,
+        "j_invariant": "1898208/5",
+        "rank": 1
+      }
+    },
+    {
+      "label": "640.d2",
+      "isogeny_class": "640.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -8,
+        -32
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 409600,
+        "j_invariant": "-3456/25",
+        "rank": 1
+      }
+    },
+    {
+      "label": "640.g1",
+      "isogeny_class": "640.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -66,
+        230
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 3200,
+        "j_invariant": "252179168/25",
+        "rank": 0
+      }
+    },
+    {
+      "label": "640.g2",
+      "isogeny_class": "640.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -61,
+        261
+      ],
+      "core_signature": {
+        "conductor": 640,
+        "abs_minimal_discriminant": 10240000,
+        "j_invariant": "-1557376/625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.b1",
+      "isogeny_class": "672.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -224,
+        1368
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 10752,
+        "j_invariant": "2438569736/21",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.b2",
+      "isogeny_class": "672.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -49,
+        -95
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 2322432,
+        "j_invariant": "3241792/567",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.b3",
+      "isogeny_class": "672.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -14,
+        24
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 28224,
+        "j_invariant": "5088448/441",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.b4",
+      "isogeny_class": "672.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        16,
+        84
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 3687936,
+        "j_invariant": "830584/7203",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.d1",
+      "isogeny_class": "672.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -337,
+        2497
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 258048,
+        "j_invariant": "1036433728/63",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.d2",
+      "isogeny_class": "672.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -112,
+        -392
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 11063808,
+        "j_invariant": "306182024/21609",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.d3",
+      "isogeny_class": "672.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -22,
+        40
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 254016,
+        "j_invariant": "19248832/3969",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.d4",
+      "isogeny_class": "672.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        48,
+        180
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 23514624,
+        "j_invariant": "23393656/45927",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.f1",
+      "isogeny_class": "672.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -224,
+        -1368
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 10752,
+        "j_invariant": "2438569736/21",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.f2",
+      "isogeny_class": "672.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -49,
+        95
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 2322432,
+        "j_invariant": "3241792/567",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.f3",
+      "isogeny_class": "672.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -14,
+        -24
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 28224,
+        "j_invariant": "5088448/441",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.f4",
+      "isogeny_class": "672.f",
+      "ainvs": [
+        0,
+        1,
+        0,
+        16,
+        -84
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 3687936,
+        "j_invariant": "830584/7203",
+        "rank": 1
+      }
+    },
+    {
+      "label": "672.h1",
+      "isogeny_class": "672.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -337,
+        -2497
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 258048,
+        "j_invariant": "1036433728/63",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.h2",
+      "isogeny_class": "672.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -112,
+        392
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 11063808,
+        "j_invariant": "306182024/21609",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.h3",
+      "isogeny_class": "672.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -22,
+        -40
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 254016,
+        "j_invariant": "19248832/3969",
+        "rank": 0
+      }
+    },
+    {
+      "label": "672.h4",
+      "isogeny_class": "672.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        48,
+        -180
+      ],
+      "core_signature": {
+        "conductor": 672,
+        "abs_minimal_discriminant": 23514624,
+        "j_invariant": "23393656/45927",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.b1",
+      "isogeny_class": "704.b",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -16,
+        -32
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 180224,
+        "j_invariant": "-27648/11",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.c1",
+      "isogeny_class": "704.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -31281,
+        2139919
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 704,
+        "j_invariant": "-52893159101157376/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.c2",
+      "isogeny_class": "704.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -41,
+        199
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 10307264,
+        "j_invariant": "-122023936/161051",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.c3",
+      "isogeny_class": "704.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1,
+        -1
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 704,
+        "j_invariant": "-4096/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.f1",
+      "isogeny_class": "704.f",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -309,
+        -2003
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 21807104,
+        "j_invariant": "-199794688/1331",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.f2",
+      "isogeny_class": "704.f",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        11,
+        -19
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 180224,
+        "j_invariant": "8192/11",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.h1",
+      "isogeny_class": "704.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -31281,
+        -2139919
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 704,
+        "j_invariant": "-52893159101157376/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.h2",
+      "isogeny_class": "704.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -41,
+        -199
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 10307264,
+        "j_invariant": "-122023936/161051",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.h3",
+      "isogeny_class": "704.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1,
+        1
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 704,
+        "j_invariant": "-4096/11",
+        "rank": 1
+      }
+    },
+    {
+      "label": "704.i1",
+      "isogeny_class": "704.i",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -309,
+        2003
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 21807104,
+        "j_invariant": "-199794688/1331",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.i2",
+      "isogeny_class": "704.i",
+      "ainvs": [
+        0,
+        1,
+        0,
+        11,
+        19
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 180224,
+        "j_invariant": "8192/11",
+        "rank": 0
+      }
+    },
+    {
+      "label": "704.l1",
+      "isogeny_class": "704.l",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -16,
+        32
+      ],
+      "core_signature": {
+        "conductor": 704,
+        "abs_minimal_discriminant": 180224,
+        "j_invariant": "-27648/11",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.a1",
+      "isogeny_class": "768.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -2589,
+        -49851
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 7962624,
+        "j_invariant": "58591911104/243",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.a2",
+      "isogeny_class": "768.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -159,
+        -765
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 30233088,
+        "j_invariant": "-873722816/59049",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.a3",
+      "isogeny_class": "768.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -29,
+        69
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 98304,
+        "j_invariant": "85184/3",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.a4",
+      "isogeny_class": "768.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        1,
+        3
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 4608,
+        "j_invariant": "64/9",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.d1",
+      "isogeny_class": "768.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -647,
+        6555
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 124416,
+        "j_invariant": "58591911104/243",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.d2",
+      "isogeny_class": "768.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -637,
+        6757
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 1934917632,
+        "j_invariant": "-873722816/59049",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.d3",
+      "isogeny_class": "768.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -7,
+        -5
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 1536,
+        "j_invariant": "85184/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.d4",
+      "isogeny_class": "768.d",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        3,
+        -27
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 294912,
+        "j_invariant": "64/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.e1",
+      "isogeny_class": "768.e",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -2589,
+        49851
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 7962624,
+        "j_invariant": "58591911104/243",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.e2",
+      "isogeny_class": "768.e",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -159,
+        765
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 30233088,
+        "j_invariant": "-873722816/59049",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.e3",
+      "isogeny_class": "768.e",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -29,
+        -69
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 98304,
+        "j_invariant": "85184/3",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.e4",
+      "isogeny_class": "768.e",
+      "ainvs": [
+        0,
+        1,
+        0,
+        1,
+        -3
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 4608,
+        "j_invariant": "64/9",
+        "rank": 1
+      }
+    },
+    {
+      "label": "768.h1",
+      "isogeny_class": "768.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -647,
+        -6555
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 124416,
+        "j_invariant": "58591911104/243",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.h2",
+      "isogeny_class": "768.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -637,
+        -6757
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 1934917632,
+        "j_invariant": "-873722816/59049",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.h3",
+      "isogeny_class": "768.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -7,
+        5
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 1536,
+        "j_invariant": "85184/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "768.h4",
+      "isogeny_class": "768.h",
+      "ainvs": [
+        0,
+        1,
+        0,
+        3,
+        27
+      ],
+      "core_signature": {
+        "conductor": 768,
+        "abs_minimal_discriminant": 294912,
+        "j_invariant": "64/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "800.d1",
+      "isogeny_class": "800.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -275,
+        -1750
+      ],
+      "core_signature": {
+        "conductor": 800,
+        "abs_minimal_discriminant": 8000000,
+        "j_invariant": "287496",
+        "rank": 1
+      }
+    },
+    {
+      "label": "800.d2",
+      "isogeny_class": "800.d",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -275,
+        1750
+      ],
+      "core_signature": {
+        "conductor": 800,
+        "abs_minimal_discriminant": 8000000,
+        "j_invariant": "287496",
+        "rank": 1
+      }
+    },
+    {
+      "label": "832.b1",
+      "isogeny_class": "832.b",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1,
+        -31
+      ],
+      "core_signature": {
+        "conductor": 832,
+        "abs_minimal_discriminant": 425984,
+        "j_invariant": "-8/13",
+        "rank": 1
+      }
+    },
+    {
+      "label": "832.g1",
+      "isogeny_class": "832.g",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1,
+        31
+      ],
+      "core_signature": {
+        "conductor": 832,
+        "abs_minimal_discriminant": 425984,
+        "j_invariant": "-8/13",
+        "rank": 1
+      }
+    },
+    {
+      "label": "864.b1",
+      "isogeny_class": "864.b",
+      "ainvs": [
+        0,
+        0,
+        0,
+        24,
+        16
+      ],
+      "core_signature": {
+        "conductor": 864,
+        "abs_minimal_discriminant": 995328,
+        "j_invariant": "1536",
+        "rank": 1
+      }
+    },
+    {
+      "label": "864.c1",
+      "isogeny_class": "864.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        24,
+        -16
+      ],
+      "core_signature": {
+        "conductor": 864,
+        "abs_minimal_discriminant": 995328,
+        "j_invariant": "1536",
+        "rank": 1
+      }
+    },
+    {
+      "label": "864.j1",
+      "isogeny_class": "864.j",
+      "ainvs": [
+        0,
+        0,
+        0,
+        216,
+        -432
+      ],
+      "core_signature": {
+        "conductor": 864,
+        "abs_minimal_discriminant": 725594112,
+        "j_invariant": "1536",
+        "rank": 0
+      }
+    },
+    {
+      "label": "864.k1",
+      "isogeny_class": "864.k",
+      "ainvs": [
+        0,
+        0,
+        0,
+        216,
+        432
+      ],
+      "core_signature": {
+        "conductor": 864,
+        "abs_minimal_discriminant": 725594112,
+        "j_invariant": "1536",
+        "rank": 0
+      }
+    },
+    {
+      "label": "896.b1",
+      "isogeny_class": "896.b",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -20,
+        16
+      ],
+      "core_signature": {
+        "conductor": 896,
+        "abs_minimal_discriminant": 401408,
+        "j_invariant": "108000/49",
+        "rank": 1
+      }
+    },
+    {
+      "label": "896.b2",
+      "isogeny_class": "896.b",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -10,
+        -12
+      ],
+      "core_signature": {
+        "conductor": 896,
+        "abs_minimal_discriminant": 1792,
+        "j_invariant": "432000/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "896.c1",
+      "isogeny_class": "896.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -20,
+        -16
+      ],
+      "core_signature": {
+        "conductor": 896,
+        "abs_minimal_discriminant": 401408,
+        "j_invariant": "108000/49",
+        "rank": 1
+      }
+    },
+    {
+      "label": "896.c2",
+      "isogeny_class": "896.c",
+      "ainvs": [
+        0,
+        0,
+        0,
+        -10,
+        12
+      ],
+      "core_signature": {
+        "conductor": 896,
+        "abs_minimal_discriminant": 1792,
+        "j_invariant": "432000/7",
+        "rank": 1
+      }
+    },
+    {
+      "label": "928.a1",
+      "isogeny_class": "928.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1,
+        17
+      ],
+      "core_signature": {
+        "conductor": 928,
+        "abs_minimal_discriminant": 118784,
+        "j_invariant": "-64/29",
+        "rank": 1
+      }
+    },
+    {
+      "label": "928.b1",
+      "isogeny_class": "928.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1,
+        -17
+      ],
+      "core_signature": {
+        "conductor": 928,
+        "abs_minimal_discriminant": 118784,
+        "j_invariant": "-64/29",
+        "rank": 1
+      }
+    },
+    {
+      "label": "96.a1",
+      "isogeny_class": "96.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -32,
+        -60
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 1536,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.a2",
+      "isogeny_class": "96.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -17,
+        33
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 12288,
+        "j_invariant": "140608/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.a3",
+      "isogeny_class": "96.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -2,
+        0
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 576,
+        "j_invariant": "21952/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.a4",
+      "isogeny_class": "96.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        8,
+        -8
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 41472,
+        "j_invariant": "97336/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.b1",
+      "isogeny_class": "96.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -32,
+        60
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 1536,
+        "j_invariant": "7301384/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.b2",
+      "isogeny_class": "96.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -17,
+        -33
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 12288,
+        "j_invariant": "140608/3",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.b3",
+      "isogeny_class": "96.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -2,
+        0
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 576,
+        "j_invariant": "21952/9",
+        "rank": 0
+      }
+    },
+    {
+      "label": "96.b4",
+      "isogeny_class": "96.b",
+      "ainvs": [
+        0,
+        1,
+        0,
+        8,
+        8
+      ],
+      "core_signature": {
+        "conductor": 96,
+        "abs_minimal_discriminant": 41472,
+        "j_invariant": "97336/81",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a1",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -138241,
+        19829665
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 106168320,
+        "j_invariant": "1114544804970241/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a2",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -8641,
+        311905
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 42998169600,
+        "j_invariant": "272223782641/164025",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a3",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -7041,
+        429345
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 56422198149120,
+        "j_invariant": "-147281603041/215233605",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a4",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -5121,
+        -139359
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 3932160,
+        "j_invariant": "56667352321/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a5",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -641,
+        3105
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 13271040000,
+        "j_invariant": "111284641/50625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a6",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -321,
+        -2079
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 58982400,
+        "j_invariant": "13997521/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a7",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1,
+        -95
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 3932160,
+        "j_invariant": "-1/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.a8",
+      "isogeny_class": "960.a",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        2239,
+        20961
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 921600000000,
+        "j_invariant": "4733169839/3515625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.c1",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -12801,
+        -553215
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 9830400,
+        "j_invariant": "1770025017602/75",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.c2",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -801,
+        -8415
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 368640000,
+        "j_invariant": "868327204/5625",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.c3",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -321,
+        -18879
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 153600000000,
+        "j_invariant": "-27995042/1171875",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.c4",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -81,
+        81
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 33177600,
+        "j_invariant": "3631696/2025",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.c5",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -61,
+        205
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 46080,
+        "j_invariant": "24918016/45",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.c6",
+      "isogeny_class": "960.c",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        319,
+        321
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 2149908480,
+        "j_invariant": "54607676/32805",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.e1",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -341345,
+        -76646943
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 21233664000,
+        "j_invariant": "16778985534208729/81000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e2",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -29025,
+        -249375
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 1536000000000000,
+        "j_invariant": "10316097499609/5859375000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e3",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -21345,
+        -1190943
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 2359296000000,
+        "j_invariant": "4102915888729/9000000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e4",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -18465,
+        971937
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 8847360000,
+        "j_invariant": "2656166199049/33750",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e5",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -4385,
+        -94815
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 1393140695040,
+        "j_invariant": "35578826569/5314410",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e6",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -1185,
+        14625
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 19110297600,
+        "j_invariant": "702595369/72900",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e7",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -865,
+        -31775
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 402653184000,
+        "j_invariant": "-273359449/1536000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.e8",
+      "isogeny_class": "960.e",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        95,
+        1057
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 566231040,
+        "j_invariant": "357911/2160",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.g1",
+      "isogeny_class": "960.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -865,
+        -9503
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 53084160,
+        "j_invariant": "546718898/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.g2",
+      "isogeny_class": "960.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -545,
+        5025
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 245760000,
+        "j_invariant": "136835858/1875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.g3",
+      "isogeny_class": "960.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        -65,
+        -63
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 14745600,
+        "j_invariant": "470596/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.g4",
+      "isogeny_class": "960.g",
+      "ainvs": [
+        0,
+        -1,
+        0,
+        15,
+        -15
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 245760,
+        "j_invariant": "21296/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.j1",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -12801,
+        553215
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 9830400,
+        "j_invariant": "1770025017602/75",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.j2",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -801,
+        8415
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 368640000,
+        "j_invariant": "868327204/5625",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.j3",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -321,
+        18879
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 153600000000,
+        "j_invariant": "-27995042/1171875",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.j4",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -81,
+        -81
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 33177600,
+        "j_invariant": "3631696/2025",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.j5",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -61,
+        -205
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 46080,
+        "j_invariant": "24918016/45",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.j6",
+      "isogeny_class": "960.j",
+      "ainvs": [
+        0,
+        1,
+        0,
+        319,
+        -321
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 2149908480,
+        "j_invariant": "54607676/32805",
+        "rank": 1
+      }
+    },
+    {
+      "label": "960.l1",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -138241,
+        -19829665
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 106168320,
+        "j_invariant": "1114544804970241/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l2",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -8641,
+        -311905
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 42998169600,
+        "j_invariant": "272223782641/164025",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l3",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -7041,
+        -429345
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 56422198149120,
+        "j_invariant": "-147281603041/215233605",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l4",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -5121,
+        139359
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 3932160,
+        "j_invariant": "56667352321/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l5",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -641,
+        -3105
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 13271040000,
+        "j_invariant": "111284641/50625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l6",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -321,
+        2079
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 58982400,
+        "j_invariant": "13997521/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l7",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1,
+        95
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 3932160,
+        "j_invariant": "-1/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.l8",
+      "isogeny_class": "960.l",
+      "ainvs": [
+        0,
+        1,
+        0,
+        2239,
+        -20961
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 921600000000,
+        "j_invariant": "4733169839/3515625",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.n1",
+      "isogeny_class": "960.n",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -865,
+        9503
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 53084160,
+        "j_invariant": "546718898/405",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.n2",
+      "isogeny_class": "960.n",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -545,
+        -5025
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 245760000,
+        "j_invariant": "136835858/1875",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.n3",
+      "isogeny_class": "960.n",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -65,
+        63
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 14745600,
+        "j_invariant": "470596/225",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.n4",
+      "isogeny_class": "960.n",
+      "ainvs": [
+        0,
+        1,
+        0,
+        15,
+        15
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 245760,
+        "j_invariant": "21296/15",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p1",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -341345,
+        76646943
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 21233664000,
+        "j_invariant": "16778985534208729/81000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p2",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -29025,
+        249375
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 1536000000000000,
+        "j_invariant": "10316097499609/5859375000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p3",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -21345,
+        1190943
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 2359296000000,
+        "j_invariant": "4102915888729/9000000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p4",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -18465,
+        -971937
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 8847360000,
+        "j_invariant": "2656166199049/33750",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p5",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -4385,
+        94815
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 1393140695040,
+        "j_invariant": "35578826569/5314410",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p6",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -1185,
+        -14625
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 19110297600,
+        "j_invariant": "702595369/72900",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p7",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        -865,
+        31775
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 402653184000,
+        "j_invariant": "-273359449/1536000",
+        "rank": 0
+      }
+    },
+    {
+      "label": "960.p8",
+      "isogeny_class": "960.p",
+      "ainvs": [
+        0,
+        1,
+        0,
+        95,
+        -1057
+      ],
+      "core_signature": {
+        "conductor": 960,
+        "abs_minimal_discriminant": 566231040,
+        "j_invariant": "357911/2160",
+        "rank": 0
+      }
+    }
+  ]
+}

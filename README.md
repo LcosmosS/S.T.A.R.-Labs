@@ -3,6 +3,51 @@
 **Symbolic–Topological–Arithmetic–Relativity**  
 *An independent research program in mathematical structures and theoretical physics*
 
+```
+                                                     ..
+                                                    ...
+                                                    .:.
+                                                    .:.
+                                                   ..-:.
+                                                  ..:=-..
+                                                  ..:+=...
+                                                 ...-*+...
+                                   ..         ......=#*......         .
+                                    .....  .........+##:.........  ....
+                                      .--:.........:*##:.........:--:.
+                                      ..-**=.....:::##%-:.:....-+*=..
+                                      ...:*%#+::::::##%-:-:::=#%#-....
+                                    .......+%%%*--+=##%===-+#%%*:......                                       ..
+                                    ........-#%%%*+*#*%+++%%%#-.........                                      ..
+                              ............::--=###%**=#*#%#%+--::............                                 ..
+               ....................::::::::---=+*#++=:==+#*+=--:::::::::....................                   .
+     ........::::----===++++****#####%%%%%%%%%%##+-:....-+*##%%%%%%%%%######****++++===---:::::.......
+   ..........::::---==++***######%%%%%%@@@@@@%%#*+-.....-+*#%%@@@@@@@@%%%%%%#####***++==---::::..........      .
+                .................:::::::-----==+*#+=-:-==*++==------::::::.................                   ..
+                         .................::--=#%#%**=**###%+--::................                             ..
+                                    ........:*%%%*+*#*%*+*%%%#-.........                                      ..
+                                    .......=%%%*=-+-##%=+--+%%%+.......                                       ..
+                                     ....:*%%+-::---##%---::-=#%*-....                                         .
+                                      ..-**=:::.::::*%%-::..:.:-**-..
+                                      .:=-.........:*##:.........:--.
+                                     ...  ..........+#*:......... ..:..
+                                    ..       .......=#+........      ...
+                                                 ...-*=...
+                                                  ..:+-...
+                                                  ..:=:..
+                                                   ..-:.
+                                                    .:.
+                                                    .:.
+                                                    ...
+                                                    ...
+                                                     .
+                          ____ _____    _      ____         _          _         
+                         / ___|_   _|  / \    |  _ \       | |    __ _| |__  ___ 
+                         \___ \ | |   / _ \   | |_) | _____| |   / _` | '_ \/ __| 
+                          ___) || |_ / ___ \ _|  _ < |_____| |__| (_| | |_) \__ \ 
+                         |____(_)_(_)_/   \_(_)_| \_(_)    |_____\__,_|_.__/|___/
+```
+
 ## Purpose
 
 S.T.A.R. Labs investigates mathematically precise relationships among arithmetic geometry, geometric representation, topology, cohomological structures, thermodynamics, relativity, and physical observations.
@@ -47,6 +92,7 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [Notation and Conventions](NOTATION_AND_CONVENTIONS.md)
 - [ACSC Mathematical Specification v0.1](theories/ACSC/ACSC_MATHEMATICAL_SPECIFICATION_v0.1.md)
 - [ACSC arithmetic invariant-refinement protocol v0.1](theories/ACSC/ACSC_ARITHMETIC_INVARIANT_REFINEMENT_PROTOCOL_v0.1.md)
+- [ACSC torsion-subgroup pilot v0.1](theories/ACSC/ACSC_TORSION_SUBGROUP_PILOT_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
