@@ -13,7 +13,12 @@ except ImportError as exc:
 
 from fractions import Fraction
 
-from tools.run_acsc_torsion_pilot import coefficients, transform, bounded_point_search
+from tools.run_acsc_torsion_pilot import (
+    TorsionPilotError,
+    coefficients,
+    transform,
+    bounded_point_search,
+)
 from tools.certify_acsc_torsion_exact import (
     POSSIBLE_ELEMENT_ORDERS,
     division_polynomials,
@@ -21,6 +26,7 @@ from tools.certify_acsc_torsion_exact import (
     short_weierstrass_model,
     _git_blob_oid,
     _write_json_atomically,
+    validate_output_destination,
     X,
 )
 
@@ -122,6 +128,117 @@ class ExactTorsionCertificationTests(unittest.TestCase):
         self.assertEqual(exact["candidate_invariant_factors"], [2])
         self.assertEqual(exact["candidate_group_order"], 2)
 
+
+
+    def test_output_cannot_overwrite_any_frozen_input_or_its_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scope_path = root / "data" / "ACSC-TORSION-002" / "target_scope.json"
+            scope_path.parent.mkdir(parents=True)
+            report_path = root / "reports" / "ACSC-TORSION-001" / "report.json"
+            cohort_path = root / "data" / "ACSC-TORSION-001" / "cohort.json"
+            snapshot_path = root / "data" / "ACSC-COLLISION-001" / "curves.jsonl"
+            fiber_path = root / "reports" / "ACSC-COLLISION-001" / "fiber.json"
+            for path in (report_path, cohort_path, snapshot_path, fiber_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}", encoding="utf-8")
+            cohort_path.write_text(
+                json.dumps({
+                    "provenance": {
+                        "snapshot_path": "data/ACSC-COLLISION-001/curves.jsonl",
+                        "fiber_report_path": "reports/ACSC-COLLISION-001/fiber.json",
+                    }
+                }),
+                encoding="utf-8",
+            )
+            scope_path.write_text(
+                json.dumps({
+                    "source": {
+                        "report_path": "reports/ACSC-TORSION-001/report.json",
+                        "cohort_path": "data/ACSC-TORSION-001/cohort.json",
+                    }
+                }),
+                encoding="utf-8",
+            )
+            protected = (scope_path, report_path, cohort_path, snapshot_path, fiber_path)
+            for frozen_input in protected:
+                with self.subTest(frozen_input=frozen_input):
+                    with self.assertRaisesRegex(TorsionPilotError, "frozen input"):
+                        validate_output_destination(scope_path, frozen_input, root)
+
+            output_link = root / "reports" / "output-alias.json"
+            output_link.symlink_to(report_path)
+            with self.assertRaisesRegex(TorsionPilotError, "frozen input"):
+                validate_output_destination(scope_path, output_link, root)
+
+            safe_output = root / "reports" / "ACSC-TORSION-002" / "report.json"
+            self.assertEqual(
+                validate_output_destination(scope_path, safe_output, root),
+                safe_output.resolve(strict=False),
+            )
+
+    def test_atomic_report_write_preserves_existing_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "report.json"
+            destination.write_text("previous report\n", encoding="utf-8")
+            destination.chmod(0o644)
+            _write_json_atomically(destination, {"status": "updated"})
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(
+                json.loads(destination.read_text(encoding="utf-8")),
+                {"status": "updated"},
+            )
+
+    def test_atomic_report_write_updates_symlink_target_without_replacing_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "report.json"
+            alias = Path(directory) / "report-alias.json"
+            destination.write_text("previous report\n", encoding="utf-8")
+            try:
+                alias.symlink_to(destination)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"symlinks are unavailable: {exc}")
+            _write_json_atomically(alias, {"status": "updated"})
+            self.assertTrue(alias.is_symlink())
+            self.assertEqual(
+                json.loads(destination.read_text(encoding="utf-8")),
+                {"status": "updated"},
+            )
+
+    def test_atomic_report_write_uses_short_temp_prefix_for_long_output_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / ("r" * 250)
+            _write_json_atomically(destination, {"status": "written"})
+            self.assertEqual(
+                json.loads(destination.read_text(encoding="utf-8")),
+                {"status": "written"},
+            )
+
+    def test_atomic_report_write_keeps_publication_error_when_cleanup_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "report.json"
+            original_unlink = Path.unlink
+
+            def fail_temporary_cleanup(path, *args, **kwargs):
+                if path.name.startswith(".acsc-torsion-"):
+                    raise OSError("simulated cleanup failure")
+                return original_unlink(path, *args, **kwargs)
+
+            with patch(
+                "tools.certify_acsc_torsion_exact.os.replace",
+                side_effect=OSError("simulated atomic-replace failure"),
+            ):
+                with patch.object(Path, "unlink", new=fail_temporary_cleanup):
+                    with self.assertRaises(OSError) as raised:
+                        _write_json_atomically(destination, {"new": "report"})
+
+            message = str(raised.exception)
+            self.assertIn("simulated atomic-replace failure", message)
+            self.assertIn("simulated cleanup failure", message)
+            self.assertIn("temporary file", message)
+            leftovers = [path for path in Path(directory).iterdir() if path != destination]
+            self.assertEqual(len(leftovers), 1)
+            leftovers[0].unlink()
 
 if __name__ == "__main__":
     unittest.main()
