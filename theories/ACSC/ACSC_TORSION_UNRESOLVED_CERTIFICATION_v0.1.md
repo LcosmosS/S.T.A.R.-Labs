@@ -69,7 +69,7 @@ Y^2=X^3+AX+B
 $
 with an exact rational-square test, mapping the point back to the original model, and verifying the original Weierstrass equation and exact point order.
 
-Mazur's theorem restricts the order of every element of $E(\mathbb Q)_{\rm tors}$ to
+Mazur's theorem restricts the order of every nonidentity element of $E(\mathbb Q)_{\rm tors}$ to
 $
 \{2,3,4,5,6,7,8,9,10,12\}.
 $
