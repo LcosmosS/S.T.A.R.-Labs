@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "data/ACSC-TORSION-002/**"
+      - "reports/ACSC-TORSION-001/torsion_pilot_report.json"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "tools/run_acsc_torsion_pilot.py"
+      - "data/ACSC-COLLISION-001/curves.jsonl"
+      - "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
       - "tools/certify_acsc_torsion_exact.py"
       - "tests/test_acsc_torsion_exact.py"
       - "requirements/acsc_torsion_certification.txt"

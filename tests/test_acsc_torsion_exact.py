@@ -1,4 +1,8 @@
 import unittest
+import hashlib
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
 try:
     import sympy  # noqa: F401
@@ -15,6 +19,8 @@ from tools.certify_acsc_torsion_exact import (
     division_polynomials,
     exact_rational_torsion,
     short_weierstrass_model,
+    _git_blob_oid,
+    _write_json_atomically,
     X,
 )
 
@@ -74,6 +80,41 @@ class ExactTorsionCertificationTests(unittest.TestCase):
             ["425", "8000"],
             [point["point"] for point in exact["rational_torsion_points"]],
         )
+
+    def test_reduced_polynomial_certificate_describes_even_order_roots(self):
+        model = coefficients([0, 0, 0, -11, -14])
+        exact = exact_rational_torsion(model)
+        records = {item["element_order_test"]: item for item in exact["division_polynomials"]}
+        self.assertEqual(records[2]["polynomial_form"], "X^3 + A*X + B (2-division x-polynomial)")
+        self.assertEqual(records[4]["polynomial_form"], "psi_4(X,Y)/(2Y)")
+        self.assertIn("covered separately by n=2", records[4]["rational_root_scope"])
+        self.assertIn("reduced quotient", records[4]["rational_root_scope"])
+
+    def test_git_blob_oid_hashes_the_exact_captured_bytes(self):
+        raw = b"frozen report bytes\n"
+        expected = hashlib.sha256(
+            b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+        ).hexdigest()
+        self.assertEqual(_git_blob_oid(raw), expected)
+
+    def test_atomic_report_write_preserves_previous_file_on_replace_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "report.json"
+            destination.write_text("previous valid report\n", encoding="utf-8")
+            with patch(
+                "tools.certify_acsc_torsion_exact.os.replace",
+                side_effect=OSError("simulated atomic-replace failure"),
+            ):
+                with self.assertRaisesRegex(OSError, "simulated atomic-replace failure"):
+                    _write_json_atomically(destination, {"new": "report"})
+            self.assertEqual(
+                destination.read_text(encoding="utf-8"),
+                "previous valid report\n",
+            )
+            self.assertEqual(
+                sorted(item.name for item in Path(directory).iterdir()),
+                ["report.json"],
+            )
 
     def test_exact_root_enumeration_on_prior_unresolved_curve(self):
         model = coefficients([0, 0, 0, -11, -14])

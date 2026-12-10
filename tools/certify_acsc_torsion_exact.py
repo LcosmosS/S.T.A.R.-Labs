@@ -6,9 +6,11 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import platform
 import subprocess
 import sys
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -207,13 +209,25 @@ def exact_rational_torsion(model):
     for n in POSSIBLE_ELEMENT_ORDERS:
         if n == 2:
             expression = cubic
+            polynomial_form = "X^3 + A*X + B (2-division x-polynomial)"
+            root_scope = "X-coordinates of nonidentity 2-torsion points with Y=0"
         elif n % 2:
             expression = division[n][0]
+            polynomial_form = f"psi_{n}(X)"
+            root_scope = f"rational X-roots of psi_{n}(X); rational Y is recovered and checked separately"
         else:
-            # For even n, psi_n=2*y*f_n(x); y=0 points are handled at n=2.
+            # psi_n=2*Y*f_n(X); roots of f_n are recorded here,
+            # while Y=0 2-torsion points are covered by the n=2 cubic.
             expression = expand(division[n][1] / 2)
+            polynomial_form = f"psi_{n}(X,Y)/(2Y)"
+            root_scope = (
+                f"rational X-roots of the reduced quotient psi_{n}/(2Y); "
+                "Y=0 2-torsion points are covered separately by n=2"
+            )
         record, roots = _polynomial_record(expression)
         record["element_order_test"] = n
+        record["polynomial_form"] = polynomial_form
+        record["rational_root_scope"] = root_scope
         polynomial_records.append(record)
         for root in roots:
             roots_by_x.setdefault(root, set()).add(n)
@@ -265,9 +279,13 @@ def exact_rational_torsion(model):
     return {
         "method": "exact rational roots of classical division polynomials over QQ",
         "completeness_basis": (
-            "Mazur's theorem bounds every rational torsion element order by the enumerated set; "
-            "for each permitted n, the complete QQ-rational root set of psi_n is computed exactly. "
-            "Every resulting rational point is recovered and checked on the original model."
+            "Mazur's theorem bounds every rational torsion element order by the enumerated set. "
+            "The recorded univariate root lists are for X^3+A*X+B when n=2, psi_n(X) "
+            "when n is odd, and psi_n(X,Y)/(2Y) when n is even and at least 4. "
+            "The Y=0 2-torsion points omitted from the even-order quotient are recovered "
+            "separately from the n=2 cubic. Complete rational root sets of these reduced "
+            "polynomials are computed exactly over QQ; rational Y-coordinates are recovered "
+            "and checked on the original model."
         ),
         "short_model": {
             "equation": "Y^2 = X^3 + A*X + B",
@@ -297,6 +315,12 @@ def _read_json(path):
     return raw, value
 
 
+def _git_blob_oid(raw: bytes) -> str:
+    """Return the repository's SHA-256 Git blob object ID for captured bytes."""
+    header = f"blob {len(raw)}\0".encode("ascii")
+    return hashlib.sha256(header + raw).hexdigest()
+
+
 def verify_target_scope(target_scope_path, repo_root):
     target_raw, target = _read_json(target_scope_path)
     if target.get("protocol_id") != PROTOCOL_ID:
@@ -310,11 +334,8 @@ def verify_target_scope(target_scope_path, repo_root):
     cohort_raw, cohort = _read_json(cohort_path)
 
     report_relative = Path(source.get("report_path", ""))
+    working_blob = _git_blob_oid(report_raw)
     try:
-        working_blob = subprocess.run(
-            ["git", "hash-object", "--", str(report_relative)],
-            cwd=repo_root, check=True, capture_output=True, text=True,
-        ).stdout.strip()
         committed_blob = subprocess.run(
             ["git", "rev-parse", f"HEAD:{report_relative.as_posix()}"],
             cwd=repo_root, check=True, capture_output=True, text=True,
@@ -509,14 +530,15 @@ def run(target_scope_path, output_path, repo_root=Path(".")):
         },
         "mathematical_completeness_argument": (
             "The short-Weierstrass model is Q-isomorphic to the frozen input model. "
-            "For every possible rational torsion element order in Mazur's list, the "
-            "corresponding division polynomial is formed exactly over QQ and all "
-            "rational x-roots are obtained by exact rational factorization. Rational "
-            "y-coordinates are recovered by exact square-root tests. The exact input "
-            "model group law then generates the subgroup. Every Q-rational torsion "
-            "point has an order in the enumerated list and must be a root of the "
-            "corresponding division polynomial, so no height cutoff or finite-prime "
-            "search bound is used for this certification."
+            "The runner records exact rational roots of the univariate X-only reductions: "
+            "X^3+A*X+B for n=2, psi_n(X) for odd n, and psi_n(X,Y)/(2Y) for even n>=4. "
+            "The Y=0 2-torsion points omitted from the even-order quotient are covered "
+            "separately by the n=2 cubic. Mazur's theorem places every rational torsion "
+            "point order in the enumerated set. Complete rational root sets of each "
+            "recorded reduction are obtained by exact factorization over QQ; rational "
+            "Y-coordinates are recovered by exact square-root tests and checked on the "
+            "original model. The exact input-model group law then generates the subgroup, "
+            "without a height cutoff or finite-prime search bound."
         ),
         "independent_method": {
             "name": "Exact rational division-polynomial root enumeration over QQ",
@@ -546,9 +568,37 @@ def run(target_scope_path, output_path, repo_root=Path(".")):
             "No arithmetic-to-physical or cosmological correspondence is tested.",
         ],
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _write_json_atomically(output_path, report)
     return report
+
+
+def _write_json_atomically(output_path, report):
+    """Write a JSON report without risking truncation of an existing result."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=output_path.parent,
+            prefix=f".{output_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary_path = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, output_path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
 
 
 def main(argv=None):
