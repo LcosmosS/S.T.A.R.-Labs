@@ -14,7 +14,7 @@ Expected outputs after a successful freeze:
 
 The SQL mirror is read-only but may lag production. A repeatable-read transaction makes the count and row extraction internally consistent; it does not prove that the mirror is synchronized with the production database.
 
-The ecdata files are source data for LMFDB elliptic-curve pages. They are a pinned secondary comparison for label and Weierstrass-model ingestion, not an independent algebraic-rank certification source. Its allbsd file is retained and hash-verified but not used to certify ranks.
+The ecdata files are source data for LMFDB elliptic-curve pages. They are a pinned secondary comparison for label and Weierstrass-model ingestion, not an independent algebraic-rank certification source. The `allbsd` file is retained and hash-verified but is not used to certify ranks.
 
 Rank policy: promote only analytic rank 0 or 1 when the displayed rank agrees under the cited LMFDB reliability statement. Other ranks remain JSON null and unresolved pending individual descent evidence.
 

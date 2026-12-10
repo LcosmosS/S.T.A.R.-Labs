@@ -117,3 +117,17 @@ Use precise language:
 - **Empirical result:** an analysis result with its sample, method, controls, and uncertainty stated.
 
 Describe verification scope explicitly. For example, “the identity passed the listed symbolic checks” is preferable to “the theory is mathematically validated.”
+
+
+## 9. Markdown mathematics
+
+For mathematical expressions in repository Markdown, use the GitHub-compatible delimiters consistently:
+
+- Use `$...$` for inline mathematics.
+- Use `$$...$$` on separate lines for display mathematics.
+- Do not wrap LaTeX in Markdown code backticks inside dollar delimiters.
+- Do not use `\(...\)` or `\[...\]` as math delimiters in GitHub Markdown documents.
+- Do not place an equality operator on a line by itself inside a display-math block. Markdown may parse that line as a heading before the math renderer processes it. Keep the equality with its left-hand side, or use an `aligned` environment with `&=` and explicit row separators.
+- Keep each display-math block balanced and check that every `\begin{...}` has a matching `\end{...}`.
+
+These are rendering conventions; they do not relax the mathematical requirements for definitions, assumptions, domains, hypotheses, or proofs.
