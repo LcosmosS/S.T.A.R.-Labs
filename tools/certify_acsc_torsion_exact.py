@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import platform
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -308,11 +309,27 @@ def verify_target_scope(target_scope_path, repo_root):
     report_raw, source_report = _read_json(report_path)
     cohort_raw, cohort = _read_json(cohort_path)
 
-    if hashlib.sha256(report_raw).hexdigest() != source.get("report_sha256"):
-        raise TorsionPilotError("PR #10 report SHA-256 differs from the frozen target scope")
+    report_relative = Path(source.get("report_path", ""))
+    try:
+        working_blob = subprocess.run(
+            ["git", "hash-object", "--", str(report_relative)],
+            cwd=repo_root, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        committed_blob = subprocess.run(
+            ["git", "rev-parse", f"HEAD:{report_relative.as_posix()}"],
+            cwd=repo_root, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise TorsionPilotError(f"cannot verify PR #10 report Git blob object: {exc}") from exc
+    expected_blob = source.get("report_git_blob_oid")
+    if working_blob != expected_blob or committed_blob != expected_blob:
+        raise TorsionPilotError(
+            "PR #10 report Git blob object differs from frozen target scope "
+            f"(working={working_blob}, committed={committed_blob}, expected={expected_blob})"
+        )
     cohort_sha = hashlib.sha256(cohort_raw).hexdigest()
     if cohort_sha != source.get("cohort_sha256"):
-        raise TorsionPilotError("PR #10 cohort SHA-256 differs from the frozen target scope")
+        raise TorsionPilotError("PR #10 cohort raw SHA-256 differs from the frozen target scope")
     if cohort_sha != source_report.get("provenance", {}).get("cohort_sha256"):
         raise TorsionPilotError("PR #10 report does not identify the checked cohort bytes")
     for key in ("snapshot_sha256", "fiber_report_sha256"):

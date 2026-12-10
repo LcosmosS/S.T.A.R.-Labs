@@ -9,8 +9,8 @@
 
 This experiment applies a different exact algorithm to the 78 curves whose prior Python computation did not prove that its discovered subgroup was the full rational torsion subgroup. Those 78 curves occur in the 49 unresolved collision pairs. The 49 pairs have 98 distinct endpoints; 20 endpoints already have a prior independent certificate and are carried forward with their original evidence.
 
-The target is frozen in \`data/ACSC-TORSION-002/target_scope.json\`. It pins the raw SHA-256 of the PR #10 report, its cohort, the originating snapshot, and the PR #7 fiber report. Before calculation, the runner:
-- checks those hashes against the actual files;
+The target is frozen in \`data/ACSC-TORSION-002/target_scope.json\`. It pins the SHA-256 Git blob object ID of the PR #10 result report, the raw SHA-256 of its cohort, and the originating snapshot and PR #7 fiber report. Before calculation, the runner:
+- checks the report's Git blob object against both the working file and checked-out tree, checks the cohort's raw SHA-256 against the recorded PR #10 provenance, and verifies the upstream snapshot/fiber hashes;
 - reruns the PR #10 frozen-cohort source verification;
 - reconstructs the 78 unresolved curve labels and 49 pair IDs from the committed result report; and
 - verifies the 20 reused counterpart certificates.
