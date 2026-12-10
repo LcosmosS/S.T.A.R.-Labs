@@ -23,8 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: \${{ github.head_ref || github.ref }}
-          token: \${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref || github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
