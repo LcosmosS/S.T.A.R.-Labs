@@ -136,7 +136,7 @@ This pilot does not claim:
 - independent Magma replication; or
 - any physical, cosmological, or geometric correspondence.
 
-Negative and unresolved results are first-class outputs. The next candidate family remains Tamagawa numbers and local reduction data, after this torsion pilot is reviewed.
+Negative and unresolved results are first-class outputs. The PR #10 torsion pilot and PR #11 exact follow-up are now complete. PR #10 independently certified 144 of the 222 classes and left 49 pairs unresolved; PR #11 exactly certified the remaining 78 curves, agreeing with all 78 prior PARI results and leaving no method disagreements. Across all 111 original pairs, 22 are SEPARATED, 89 are NOT_SEPARATED, and zero are UNRESOLVED. This is a finite-cohort result only. The next candidate family is the prospective Tamagawa/local-reduction screen defined in theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md.
 
 ## 8. References
 

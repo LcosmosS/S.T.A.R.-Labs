@@ -94,6 +94,7 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [ACSC arithmetic invariant-refinement protocol v0.1](theories/ACSC/ACSC_ARITHMETIC_INVARIANT_REFINEMENT_PROTOCOL_v0.1.md)
 - [ACSC torsion-subgroup pilot v0.1](theories/ACSC/ACSC_TORSION_SUBGROUP_PILOT_v0.1.md)
 - [ACSC exact torsion certification for unresolved curves v0.1](theories/ACSC/ACSC_TORSION_UNRESOLVED_CERTIFICATION_v0.1.md)
+- [ACSC-TAMAGAWA-001 local reduction and Tamagawa protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
@@ -104,7 +105,11 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 
 ## Current research status
 
-ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a local arithmetic refinement, and the pseudometric induced by a weighted feature representation. The completed PR #5 pilot audit found 111 exact pair entries with repeated four-coordinate keys in the observed 5,113-class conductor-1-through-1,000 cohort. Under the stated witness and rank premises, this disproves injectivity of the v0.1 core signature on the full rational-isomorphism domain; see the [finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md). This does not establish a canonical geometric structure or a physical/cosmological correspondence. The result remains subject to the mirror-fidelity and minimal-model source qualifications recorded in the lemma. A blocked preflight is not an experiment result.
+ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a valuation-based local refinement, and the pseudometric induced by a weighted feature representation. The completed PR #5 pilot audit found 111 exact pair entries with repeated four-coordinate keys in the observed 5,113-class conductor-1-through-1,000 cohort. Under the stated witness and rank premises, this disproves injectivity of the v0.1 core signature on the full rational-isomorphism domain; see the [finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md).
+
+The PR #10 and PR #11 torsion experiments completed the fixed 222-class screen: 22 of the 111 original collision pairs are separated by rational torsion structure, 89 remain unseparated by torsion, and zero remain unresolved. The reports do not establish global injectivity or independent Magma replication. The next candidate is the prospective [ACSC-TAMAGAWA-001 local reduction and Tamagawa screen](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md), which reuses the pinned cohort and does not change the ACSC signature. No Tamagawa/local computation has yet been run.
+
+These arithmetic results do not establish a canonical geometric structure or a physical/cosmological correspondence. The original collision result remains subject to the mirror-fidelity and minimal-model source qualifications recorded in the counterexample lemma. A blocked preflight is not an experiment result.
 
 The repository has no asserted unified S.T.A.R. physical theory. The immediate priority is mathematical specification, proof, and counterexample analysis before expanding observational or application work.
 
