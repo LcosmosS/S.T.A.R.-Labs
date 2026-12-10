@@ -108,9 +108,7 @@ A form α is **closed** when $d\alpha=0$, and **exact** when there exists a form
 The de Rham cohomology group is
 
 $$
-H^k_{\mathrm{dR}}(X)
-=
-\frac{\ker(d:\Omega^k\to\Omega^{k+1})}
+H^k_{\mathrm{dR}}(X) = \frac{\ker(d:\Omega^k\to\Omega^{k+1})}
 {\operatorname{im}(d:\Omega^{k-1}\to\Omega^k)}.
 $$
 
@@ -162,9 +160,7 @@ Computational topology, abstract topology of a proposed space, and physical topo
 A field theory requires a defined configuration space and an action. In a spacetime formulation, a typical action has the structure
 
 $$
-S[\psi,g,\ldots]
-=
-\int_{\mathcal M}
+S[\psi,g,\ldots] = \int_{\mathcal M}
 \mathscr L(\psi,\nabla\psi,g,\ldots)\,d\mu_g
 +
 S_{\partial\mathcal M},

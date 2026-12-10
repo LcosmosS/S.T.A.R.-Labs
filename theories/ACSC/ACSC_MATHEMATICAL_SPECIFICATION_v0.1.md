@@ -3,7 +3,7 @@
 **Version:** 0.1  
 **Status:** Formal mathematical specification in development  
 **Research track:** Arithmetic–Cosmic Structure Conjecture (ACSC)  
-**Scope of this version:** Arithmetic signatures of elliptic curves over $`\mathbb Q`$, invariant feature representations, and the proof obligations for any subsequent geometric or physical correspondence
+**Scope of this version:** Arithmetic signatures of elliptic curves over $\mathbb Q$, invariant feature representations, and the proof obligations for any subsequent geometric or physical correspondence
 
 ## 1. Executive statement
 
@@ -15,7 +15,7 @@ Version 0.1 deliberately separates three questions:
 2. **Geometric structure:** Does a specified feature representation carry a useful topology, metric, or other structure whose properties can be proved rather than selected to obtain a desired result?
 3. **Cosmic correspondence:** Is there a map from the arithmetic representation to an independently defined physical or cosmological state space that yields a falsifiable consequence?
 
-The first question is formalized below. A candidate arithmetic feature map and its induced pseudometric are defined. The injectivity and completeness of the feature signature are not assumed. The second question is only partially answered by defining a representation space and identifying the noncanonical choices involved. The third question remains open: no cosmological target space, physical mechanism, or empirical prediction is asserted in this version.
+The first question is formalized below. A candidate arithmetic feature map and its induced pseudometric are defined. The injectivity and completeness of the feature signature are not assumed. The second question is only partially answered by defining a representation space and identifying the noncanonical choices involved. The third question remains open: no cosmological target space, physical mechanism, or empirical prediction is asserted in this version. Subsequent PR #5 pilot results refute injectivity of this specific v0.1 core signature under the stated witness and rank premises; see the finite-cohort counterexample lemma. The full fiber structure over the mathematical domain remains open.
 
 **Central limitation:** a map from arithmetic invariants to a vector of real numbers is a representation, not by itself a discovery of cosmic structure. A physical interpretation requires additional mathematics and independent evidence.
 
@@ -31,7 +31,7 @@ $$
 \mathscr E_{\mathbb Q}^{\mathrm{iso}}
 $$
 
-denote the set of $`\mathbb Q`$-isomorphism classes of elliptic curves over $`\mathbb Q`$. An element is written $`[E]`$.
+denote the set of $\mathbb Q$-isomorphism classes of elliptic curves over $\mathbb Q$. An element is written $[E]$.
 
 The restriction to elliptic curves is a research choice, not a claim that elliptic curves exhaust arithmetic geometry or that the proposed correspondence extends automatically to higher-genus curves, abelian varieties, modular forms, or other arithmetic objects.
 
@@ -42,7 +42,7 @@ This specification does not:
 - Assume the Birch–Swinnerton-Dyer conjecture or use its conjectural formula as a premise.
 - Identify algebraic rank with analytic rank.
 - Treat a numerical rank estimate or rank bound as a proven algebraic rank.
-- Treat the (j)-invariant as a complete classifier of elliptic curves over $`\mathbb Q`$.
+- Treat the (j)-invariant as a complete classifier of elliptic curves over $\mathbb Q$.
 - Treat a Weierstrass equation as an invariant object independent of its admissible coordinate changes.
 - Assert that a feature vector is an embedding in the topological or differential-geometric sense.
 - Assign physical units, cosmological meanings, or observational interpretations to arithmetic invariants.
@@ -58,18 +58,16 @@ The BSD conjecture may be discussed as a separate item of mathematical context. 
 - **Conjecture / research hypothesis:** an unproved statement retained as a target of investigation.
 - **Computational status:** the degree to which an invariant or calculation has actually been determined for a particular record.
 
-Mathematical existence and computational knowledge are different. The algebraic rank $`r_E`$ is a well-defined invariant even when a database records only a lower bound or an unresolved value.
+Mathematical existence and computational knowledge are different. The algebraic rank $r_E$ is a well-defined invariant even when a database records only a lower bound or an unresolved value.
 
 ## 3. Arithmetic objects and equivalence
 
-### Definition 3.1 — Elliptic curve over $`\mathbb Q`$
+### Definition 3.1 — Elliptic curve over $\mathbb Q$
 
-An elliptic curve $`E/\mathbb Q`$ is a smooth, projective, geometrically integral curve of genus one, together with a specified rational point. It admits a Weierstrass equation
+An elliptic curve $E/\mathbb Q$ is a smooth, projective, geometrically integral curve of genus one, together with a specified rational point. It admits a Weierstrass equation
 
 $$
-y^2+a_1xy+a_3y
-=
-x^3+a_2x^2+a_4x+a_6,
+y^2+a_1xy+a_3y = x^3+a_2x^2+a_4x+a_6,
 \qquad a_i\in\mathbb Q,
 $$
 
@@ -77,7 +75,7 @@ with nonzero discriminant.
 
 ### Definition 3.2 — Rational isomorphism
 
-Two elliptic curves $`E,E'/\mathbb Q`$ are rationally isomorphic if there is an isomorphism of elliptic curves defined over $`\mathbb Q`$ that preserves the identity point. The initial domain $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$ identifies precisely curves related by this equivalence.
+Two elliptic curves $E,E'/\mathbb Q$ are rationally isomorphic if there is an isomorphism of elliptic curves defined over $\mathbb Q$ that preserves the identity point. The initial domain $\mathscr E_{\mathbb Q}^{\mathrm{iso}}$ identifies precisely curves related by this equivalence.
 
 A change of Weierstrass coordinates of the admissible form
 
@@ -87,13 +85,13 @@ x=u^2x'+r,
 y=u^3y'+u^2sx'+t,
 $$
 
-with $`u\in\mathbb Q^\times`$ and $`r,s,t\in\mathbb Q`$, gives a rationally isomorphic Weierstrass model when the transformed coefficients are defined over $`\mathbb Q`$.
+with $u\in\mathbb Q^\times$ and $r,s,t\in\mathbb Q$, gives a rationally isomorphic Weierstrass model when the transformed coefficients are defined over $\mathbb Q$.
 
-A map on $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$ must be unchanged under replacement of a curve by any rationally isomorphic model.
+A map on $\mathscr E_{\mathbb Q}^{\mathrm{iso}}$ must be unchanged under replacement of a curve by any rationally isomorphic model.
 
 ### 3.3 Why the equivalence relation is fixed first
 
-Isomorphism over $`\mathbb Q`$, isomorphism over an algebraic closure, and isogeny over $`\mathbb Q`$ are different relations.
+Isomorphism over $\mathbb Q$, isomorphism over an algebraic closure, and isogeny over $\mathbb Q$ are different relations.
 
 The (j)-invariant classifies elliptic curves over an algebraically closed field of characteristic zero up to isomorphism. It does not by itself classify rational isomorphism classes: distinct rational forms, including suitable twists, can share a (j)-invariant.
 
@@ -101,11 +99,11 @@ An isogeny is a surjective morphism of elliptic curves with finite kernel. Ratio
 
 ## 4. Core arithmetic invariants
 
-For $`[E]\in\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$, define the following.
+For $[E]\in\mathscr E_{\mathbb Q}^{\mathrm{iso}}$, define the following.
 
 ### Definition 4.1 — Conductor
 
-$`N_E\in\mathbb Z_{>0}`$ is the conductor of $`E/\mathbb Q`$. It is an isomorphism invariant and records the arithmetic bad-reduction exponents at the finite primes.
+$N_E\in\mathbb Z_{>0}$ is the conductor of $E/\mathbb Q$. It is an isomorphism invariant and records the arithmetic bad-reduction exponents at the finite primes.
 
 Write
 
@@ -113,11 +111,11 @@ $$
 N_E=\prod_p p^{f_p(E)},
 $$
 
-where all but finitely many exponents $`f_p(E)`$ vanish.
+where all but finitely many exponents $f_p(E)$ vanish.
 
 ### Definition 4.2 — Absolute minimal discriminant
 
-Let $`\Delta_E^{\min}`$ denote the discriminant of a global minimal Weierstrass model over $`\mathbb Q`$. In this specification, the feature is
+Let $\Delta_E^{\min}$ denote the discriminant of a global minimal Weierstrass model over $\mathbb Q$. In this specification, the feature is
 
 $$
 D_E=|\Delta_E^{\min}|\in\mathbb Z_{>0}.
@@ -135,13 +133,13 @@ $$
 
 ### Definition 4.3 — (j)-invariant
 
-The invariant $`j_E\in\mathbb Q`$ is the usual rational (j)-invariant of the elliptic curve. For a nonsingular Weierstrass model,
+The invariant $j_E\in\mathbb Q$ is the usual rational (j)-invariant of the elliptic curve. For a nonsingular Weierstrass model,
 
 $$
 j_E=\frac{c_4^3}{\Delta},
 $$
 
-where the discriminant and $`c_4`$ refer to the same model. The ratio is unchanged by admissible Weierstrass changes of variables.
+where the discriminant and $c_4$ refer to the same model. The ratio is unchanged by admissible Weierstrass changes of variables.
 
 ### Definition 4.4 — Algebraic Mordell–Weil rank
 
@@ -151,7 +149,7 @@ $$
 E(\mathbb Q)\cong \mathbb Z^{r_E}\oplus E(\mathbb Q)_{\mathrm{tors}}.
 $$
 
-The integer $`r_E\geq 0`$ is the algebraic Mordell–Weil rank. It is an isomorphism invariant. It is not interchangeable with the analytic rank, a numerical estimate, or a lower bound produced by a computation.
+The integer $r_E\geq 0$ is the algebraic Mordell–Weil rank. It is an isomorphism invariant. It is not interchangeable with the analytic rank, a numerical estimate, or a lower bound produced by a computation.
 
 ### 4.5 Additional quantities deliberately excluded from the core signature
 
@@ -176,9 +174,7 @@ by
 
 $$
 \boxed{
-\mathcal A_0([E])
-=
-\left(
+\mathcal A_0([E]) = \left(
 \log N_E,
 \log D_E,
 \arctan(j_E),
@@ -187,9 +183,9 @@ r_E
 }
 $$
 
-The logarithms are natural logarithms. Since $`N_E,D_E`$ are positive integers, their logarithms are defined. Since $`j_E\in\mathbb Q\subset\mathbb R`$, the principal real $`\arctan`$ is defined and injective on its domain.
+The logarithms are natural logarithms. Since $N_E,D_E$ are positive integers, their logarithms are defined. Since $j_E\in\mathbb Q\subset\mathbb R$, the principal real $\arctan$ is defined and injective on its domain.
 
-The $`\arctan`$ coordinate is a convenient one-to-one bounded encoding of the real rational value $`j_E`$. It is not claimed to be a canonical arithmetic normalization. It avoids treating positive and negative values of $`j_E`$ as if a logarithm of $`j_E`$ were defined.
+The $\arctan$ coordinate is a convenient one-to-one bounded encoding of the real rational value $j_E$. It is not claimed to be a canonical arithmetic normalization. It avoids treating positive and negative values of $j_E$ as if a logarithm of $j_E$ were defined.
 
 Every coordinate is dimensionless. This is a mathematical feature representation, not a physical coordinate system.
 
@@ -202,20 +198,16 @@ $$
 \qquad \lambda_i>0,
 $$
 
-let $`D_{\boldsymbol\lambda}`$ be the diagonal matrix with diagonal entries $`\lambda_i`$. Define
+let $D_{\boldsymbol\lambda}$ be the diagonal matrix with diagonal entries $\lambda_i$. Define
 
 $$
-\Phi_{\boldsymbol\lambda}
-=
-D_{\boldsymbol\lambda}\circ\mathcal A_0.
+\Phi_{\boldsymbol\lambda} = D_{\boldsymbol\lambda}\circ\mathcal A_0.
 $$
 
 Thus
 
 $$
-\Phi_{\boldsymbol\lambda}([E])
-=
-\left(
+\Phi_{\boldsymbol\lambda}([E]) = \left(
 \lambda_1\log N_E,
 \lambda_2\log D_E,
 \lambda_3\arctan(j_E),
@@ -244,14 +236,10 @@ A record with unresolved algebraic rank must not silently substitute analytic ra
 
 ### Definition 6.1 — Finite-support local signature
 
-For each rational prime $`p`$, define
+For each rational prime $p$, define
 
 $$
-\mathcal L_E(p)
-=
-\big(f_p(E),\delta_p(E)\big)
-=
-\big(v_p(N_E),v_p(D_E)\big).
+\mathcal L_E(p) = \big(f_p(E),\delta_p(E)\big) = \big(v_p(N_E),v_p(D_E)\big).
 $$
 
 The local refinement is the function
@@ -263,7 +251,7 @@ $$
 
 which has finite support: only finitely many primes have a nonzero pair.
 
-This refinement records the prime-by-prime distribution of the conductor and minimal discriminant exponents. It is more informative than the two global logarithmic coordinates alone, but it is not asserted to encode the complete local isomorphism class of $`E/\mathbb Q_p`$.
+This refinement records the prime-by-prime distribution of the conductor and minimal discriminant exponents. It is more informative than the two global logarithmic coordinates alone, but it is not asserted to encode the complete local isomorphism class of $E/\mathbb Q_p$.
 
 The global quantities are recovered from the local exponents:
 
@@ -279,55 +267,47 @@ The local refinement is therefore an arithmetic decomposition of two coordinates
 
 ### Proposition 7.1 — Well-definedness on rational isomorphism classes
 
-The core signature $`\mathcal A_0([E])`$ is independent of the chosen rational Weierstrass model representing $`[E]`$.
+The core signature $\mathcal A_0([E])$ is independent of the chosen rational Weierstrass model representing $[E]$.
 
-**Proof.** Rationally isomorphic elliptic curves have the same conductor, the same rational (j)-invariant, and isomorphic Mordell–Weil groups over $`\mathbb Q`$, hence the same algebraic rank. The absolute minimal discriminant is an invariant of the rational isomorphism class. The functions $`\log`$ on positive reals and $`\arctan`$ on real numbers are well-defined. Each coordinate is therefore independent of the chosen representative. $`\square`$
+**Proof.** Rationally isomorphic elliptic curves have the same conductor, the same rational (j)-invariant, and isomorphic Mordell–Weil groups over $\mathbb Q$, hence the same algebraic rank. The absolute minimal discriminant is an invariant of the rational isomorphism class. The functions $\log$ on positive reals and $\arctan$ on real numbers are well-defined. Each coordinate is therefore independent of the chosen representative. $\square$
 
 ### Proposition 7.2 — Well-definedness of the local refinement
 
-For rationally isomorphic elliptic curves $`E`$ and $`E'`$,
+For rationally isomorphic elliptic curves $E$ and $E'$,
 
 $$
-\mathcal A_{\mathrm{loc}}(E)
-=
-\mathcal A_{\mathrm{loc}}(E').
+\mathcal A_{\mathrm{loc}}(E) = \mathcal A_{\mathrm{loc}}(E').
 $$
 
-**Proof.** The conductor and minimal discriminant are invariants of the rational isomorphism class. Their prime valuations are consequently equal for every prime. $`\square`$
+**Proof.** The conductor and minimal discriminant are invariants of the rational isomorphism class. Their prime valuations are consequently equal for every prime. $\square$
 
 ### Proposition 7.3 — Weighted signature equality
 
-For any fixed $`\boldsymbol\lambda`$ with strictly positive entries,
+For any fixed $\boldsymbol\lambda$ with strictly positive entries,
 
 $$
-\Phi_{\boldsymbol\lambda}([E])
-=
-\Phi_{\boldsymbol\lambda}([E'])
+\Phi_{\boldsymbol\lambda}([E]) = \Phi_{\boldsymbol\lambda}([E'])
 \quad\Longleftrightarrow\quad
-\mathcal A_0([E])
-=
-\mathcal A_0([E']).
+\mathcal A_0([E]) = \mathcal A_0([E']).
 $$
 
-**Proof.** The diagonal linear map $`D_{\boldsymbol\lambda}`$ is invertible because every $`\lambda_i`$ is nonzero. Applying its inverse proves the reverse implication; the forward implication follows directly from composition. $`\square`$
+**Proof.** The diagonal linear map $D_{\boldsymbol\lambda}$ is invertible because every $\lambda_i$ is nonzero. Applying its inverse proves the reverse implication; the forward implication follows directly from composition. $\square$
 
 ### Proposition 7.4 — Induced pseudometric
 
 For fixed positive weights, define
 
 $$
-d_{\boldsymbol\lambda}([E],[E'])
-=
-\left\|
+d_{\boldsymbol\lambda}([E],[E']) = \left\|
 \Phi_{\boldsymbol\lambda}([E])
 -
 \Phi_{\boldsymbol\lambda}([E'])
 \right\|_2.
 $$
 
-Then $`d_{\boldsymbol\lambda}`$ is a pseudometric on $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$.
+Then $d_{\boldsymbol\lambda}$ is a pseudometric on $\mathscr E_{\mathbb Q}^{\mathrm{iso}}$.
 
-**Proof.** Non-negativity, symmetry, and the triangle inequality follow from the Euclidean norm on $`\mathbb R^4`$. It is possible for distinct rational isomorphism classes to have the same signature; until injectivity is established, zero distance does not imply equality of classes. Thus the identity-of-indiscernibles axiom for a metric is not established. $`\square`$
+**Proof.** Non-negativity, symmetry, and the triangle inequality follow from the Euclidean norm on $\mathbb R^4$. The finite-cohort counterexample lemma gives distinct rational-isomorphism classes with identical v0.1 signatures under its stated witness and rank premises. Therefore zero distance occurs for distinct classes, and the identity-of-indiscernibles axiom fails on the original rational-isomorphism domain. The induced distance is a pseudometric, not a metric, on that domain. $\square$
 
 ### Corollary 7.5 — Metric on the signature quotient
 
@@ -347,7 +327,7 @@ $$
 
 is a metric.
 
-**Proof.** The pseudometric is constant on equivalence classes. By the definition of the quotient relation, zero quotient distance occurs precisely when the quotient classes coincide. The remaining metric axioms descend from the pseudometric axioms. $`\square`$
+**Proof.** The pseudometric is constant on equivalence classes. By the definition of the quotient relation, zero quotient distance occurs precisely when the quotient classes coincide. The remaining metric axioms descend from the pseudometric axioms. $\square$
 
 This quotient metric distinguishes arithmetic signatures, not necessarily elliptic curves. It must not be described as a metric that separates all rational isomorphism classes unless injectivity is proved.
 
@@ -357,7 +337,7 @@ This quotient metric distinguishes arithmetic signatures, not necessarily ellipt
 
 The domain in v0.1 is the set of rational isomorphism classes, not the set of rational isogeny classes.
 
-**Explanation.** Rationally isogenous elliptic curves have the same conductor and the same Mordell–Weil rank. However, isogenous curves can have different (j)-invariants and different minimal discriminants. The last two pieces of information in $`\mathcal A_0`$ can therefore change within an isogeny class. The map is not asserted to descend to the isogeny-class quotient.
+**Explanation.** Rationally isogenous elliptic curves have the same conductor and the same Mordell–Weil rank. However, isogenous curves can have different (j)-invariants and different minimal discriminants. The last two pieces of information in $\mathcal A_0$ can therefore change within an isogeny class. The map is not asserted to descend to the isogeny-class quotient.
 
 A future isogeny-invariant signature would need to retain only features proved invariant under rational isogeny or replace the non-invariant features with appropriately defined isogeny-class data. It would be a separate specification.
 
@@ -373,7 +353,7 @@ The following are established by the definitions and propositions above:
 4. The Euclidean distance induced by the representation is a pseudometric on rational isomorphism classes.
 5. A metric is obtained on the quotient by equality of the selected signature.
 
-### 9.2 Not established in v0.1
+### 9.2 Refuted and open obligations following the pilot
 
 The injectivity question for the v0.1 core signature is resolved negatively under the exact witness premises documented in the finite-cohort counterexample lemma and the observed pilot analysis. It is therefore not an open question.
 
@@ -381,7 +361,7 @@ The following questions remain open:
 
 - Whether an augmented signature, with each additional coordinate first proved invariant under rational isomorphism, can separate the remaining classes and satisfy a stated completeness target.
 - Completeness of the selected arithmetic invariants as a classification system.
-- A preferred weighting vector $`\boldsymbol\lambda`$.
+- A preferred weighting vector $\boldsymbol\lambda$.
 - A canonical topology or smooth structure on the image.
 - A canonical metric on elliptic curves induced by arithmetic alone.
 - Preservation of arithmetic operations, isogenies, local-global relations, or other morphisms by the representation.
@@ -391,7 +371,7 @@ A feature map can be mathematically well-defined and still be non-injective, non
 
 ## 10. Geometric interpretation: required conditions
 
-The image of $`\Phi_{\boldsymbol\lambda}`$ lies in $`\mathbb R^4`$, which has its standard Euclidean topology and metric. This fact does not make the arithmetic domain a smooth manifold and does not establish a natural geometric structure on the set of elliptic curves.
+The image of $\Phi_{\boldsymbol\lambda}$ lies in $\mathbb R^4$, which has its standard Euclidean topology and metric. This fact does not make the arithmetic domain a smooth manifold and does not establish a natural geometric structure on the set of elliptic curves.
 
 Any stronger geometric claim must specify:
 
@@ -415,7 +395,7 @@ $$
 (\mathcal C,\mathfrak S_{\mathcal C}),
 $$
 
-where $`\mathcal C`$ is a precisely specified set or space and $`\mathfrak S_{\mathcal C}`$ includes the relevant topology, metric, fields, observables, or physical structure.
+where $\mathcal C$ is a precisely specified set or space and $\mathfrak S_{\mathcal C}$ includes the relevant topology, metric, fields, observables, or physical structure.
 
 A candidate map would have the form
 
@@ -423,9 +403,9 @@ $$
 \Psi:\mathscr D_{\mathrm{arith}}\longrightarrow\mathcal C,
 $$
 
-where $`\mathscr D_{\mathrm{arith}}`$ is explicitly chosen: it may be the rational isomorphism classes, their feature signatures, or a proved quotient. The choice must be made before fitting or interpreting observational outcomes.
+where $\mathscr D_{\mathrm{arith}}$ is explicitly chosen: it may be the rational isomorphism classes, their feature signatures, or a proved quotient. The choice must be made before fitting or interpreting observational outcomes.
 
-No such $`\mathcal C`$ or $`\Psi`$ is defined in v0.1.
+No such $\mathcal C$ or $\Psi$ is defined in v0.1.
 
 ### 11.2 Minimum conditions for a meaningful correspondence
 
@@ -439,7 +419,7 @@ A future candidate must satisfy all of the following:
 - **Falsifiability:** it yields at least one prediction or structural consequence that could fail.
 - **Independent validation:** empirical tests use provenance-controlled data, suitable null models, declared uncertainty, and held-out data or an equivalent independent validation design.
 
-A fitted transformation from $`\mathbb R^4`$ to a physical feature vector does not meet these conditions by itself.
+A fitted transformation from $\mathbb R^4$ to a physical feature vector does not meet these conditions by itself.
 
 ### 11.3 Working conjecture, not a theorem
 
@@ -454,7 +434,7 @@ The next formal developments are organized as proof obligations rather than pres
 | ID | Obligation | Required result | Status in v0.1 |
 |---|---|---|---|
 | ACSC-P01 | Arithmetic invariance | Prove all selected coordinates are invariant on the declared domain | Proved for the core signature |
-| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Core injectivity refuted by exact witnesses; all observed non-singleton fibers classified; augmented-signature separation remains open |
+| ACSC-P02 | Signature separation | Determine whether equal core signatures imply rational isomorphism; otherwise classify collisions | Core injectivity refuted by exact witnesses; observed pilot fibers classified and executable analysis reproduced in PR #7; augmented-signature separation remains open |
 | ACSC-P03 | Signature completeness | Compare the core signature with known classification data and identify information loss | Open |
 | ACSC-P04 | Isogeny behavior | State and prove the behavior of each feature under rational isogeny | Boundary identified; no isogeny quotient claimed |
 | ACSC-P05 | Local-global structure | Relate local signatures to global features and specify any additional local data | Partially defined |

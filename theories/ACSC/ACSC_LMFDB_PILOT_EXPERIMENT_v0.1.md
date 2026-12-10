@@ -88,18 +88,20 @@ Synthetic fixtures are used only for unit tests of arithmetic, reconstruction, a
 - A repeatable-read mirror transaction does not establish synchronization with production at retrieval time.
 
 
-## Frozen snapshot record (2026-12-07)
+## Acquisition history and canonical frozen snapshot
 
-The first successful SQL mirror acquisition completed on 2026-12-07 at 16:37:07.349641 UTC. The read-only REPEATABLE READ transaction returned 5,113 rows from \`public.ec_curvedata\`; the in-transaction \`COUNT(*)\` result and fetched row count both equal 5,113. The database reported PostgreSQL 18.4. This acquisition record does not independently measure mirror replication lag.
+The first successful SQL mirror acquisition completed on 2026-12-07 at 16:37:07.349641 UTC. Its read-only REPEATABLE READ transaction returned 5,113 rows from `public.ec_curvedata`; the in-transaction `COUNT(*)` result and fetched row count both equaled 5,113. The database reported PostgreSQL 18.4. This initial acquisition did not independently measure mirror replication lag.
 
-Recorded digests:
+PR #4 subsequently refreshed and froze the canonical snapshot on 2026-12-09 at `2026-12-09T07:42:15.780303Z`, as recorded in the current manifest. The refresh returned the same 5,113 rows and preserved the same normalized, raw-export, and query digests. The 2026-12-07 timestamp is retained as the historical first acquisition; the manifest's 2026-12-09 timestamp is the canonical retrieval time.
 
-- Normalized \`curves.jsonl\` SHA-256: \`254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c\`.
-- Raw \`source_rows.jsonl\` SHA-256: \`a758e5a67b329e7e0da183bb287ae0115a787ac99bbdd4014e8fce491a1ec7a6\`.
-- Fixed \`query.sql\` SHA-256: \`906b51b7ac5aded7a3b400e1573051eb22eb1294058a4f2813f85266bab09f43\`.
+Recorded digests (identical in the initial acquisition and canonical refresh):
 
-The pinned ecdata comparison completed with \`PASS_FULL_LABEL_AND_MODEL_MATCH\`: 5,113 labels compared, no missing or extra labels, no model/conductor mismatches, and no mismatch among the 5,113 displayed rank values compared. The rank comparison remains descriptive and does not certify any additional algebraic rank.
+- Normalized `curves.jsonl` SHA-256: `254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c`.
+- Raw `source_rows.jsonl` SHA-256: `a758e5a67b329e7e0da183bb287ae0115a787ac99bbdd4014e8fce491a1ec7a6`.
+- Fixed `query.sql` SHA-256: `906b51b7ac5aded7a3b400e1573051eb22eb1294058a4f2813f85266bab09f43`.
 
-The PR #5 snapshot verifier and exact classifier completed successfully on 2026-12-07. The report status is COMPLETED and its conclusion is COLLISION_FOUND_IN_OBSERVED_COHORT. It records 5,113 records, 4,896 distinct first-three-coordinate groups, 217 candidate groups, 434 candidate-group rank-certified records, zero unresolved candidate-group rank records, 111 exact pair entries, and 5,113 exact Weierstrass-invariant verifications.
+The pinned ecdata comparison completed with `PASS_FULL_LABEL_AND_MODEL_MATCH`: 5,113 labels compared, no missing or extra labels, no model/conductor mismatches, and no mismatch among the 5,113 displayed rank values compared. The rank comparison remains descriptive and does not certify any additional algebraic rank.
+
+The rebased PR #5 snapshot verifier and exact classifier, including all three Python test suites, completed successfully on 2026-12-09 ([GitHub Actions run 48261319813](https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/48261319813)). The report status is `COMPLETED` and its conclusion is `COLLISION_FOUND_IN_OBSERVED_COHORT`. It records 5,113 records, 4,896 distinct first-three-coordinate groups, 217 candidate groups, 434 candidate-group rank-certified records, zero unresolved candidate-group rank records, 111 exact pair entries, and 5,113 exact Weierstrass-invariant verifications.
 
 The explicit witnesses, rank justification, and formal injectivity consequence are stated in [ACSC v0.1 finite-cohort counterexample lemma](ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md). A verified collision in a subset refutes injectivity of the same map on its full domain; a no-collision result on a finite subset would not establish global injectivity. The conclusion remains subject to the witness invariant/rank and mirror-fidelity qualifications. It does not establish a physical or cosmological correspondence.

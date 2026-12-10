@@ -12,17 +12,15 @@ Let
 $$
 \mathscr E_{\mathbb Q}^{\mathrm{iso}}
 $$
-be the set of rational-isomorphism classes of elliptic curves over $`\mathbb Q`$, as in *ACSC Mathematical Specification v0.1*. For a class $`[E]`$, write
-- $`N_E`$ for its conductor;
-- $`D_E=|\Delta_E^{\min}|`$ for its absolute minimal discriminant;
-- $`j_E\in\mathbb Q`$ for its rational $`j`$-invariant; and
-- $`r_E=\operatorname{rank} E(\mathbb Q)`$ for its algebraic Mordell–Weil rank.
+be the set of rational-isomorphism classes of elliptic curves over $\mathbb Q$, as in *ACSC Mathematical Specification v0.1*. For a class $[E]$, write
+- $N_E$ for its conductor;
+- $D_E=|\Delta_E^{\min}|$ for its absolute minimal discriminant;
+- $j_E\in\mathbb Q$ for its rational $j$-invariant; and
+- $r_E=\operatorname{rank} E(\mathbb Q)$ for its algebraic Mordell–Weil rank.
 
 The v0.1 core arithmetic signature is
 $$
-\mathcal A_0([E])
-=
-\left(\log N_E,\ \log D_E,\ \arctan(j_E),\ r_E\right)
+\mathcal A_0([E]) = \left(\log N_E,\ \log D_E,\ \arctan(j_E),\ r_E\right)
 \in\mathbb R^4.
 $$
 
@@ -30,26 +28,24 @@ For exact collision testing, define the equivalent key
 $$
 K([E])=(N_E,D_E,j_E,r_E).
 $$
-Because $`\log:(0,\infty)\to\mathbb R`$ and the principal real
-$`\arctan:\mathbb R\to(-\pi/2,\pi/2)`$ are injective,
+Because $\log:(0,\infty)\to\mathbb R$ and the principal real
+$\arctan:\mathbb R\to(-\pi/2,\pi/2)$ are injective,
 $$
 \mathcal A_0([E])=\mathcal A_0([E'])
 \quad\Longleftrightarrow\quad
 K([E])=K([E']).
 $$
 The audit therefore compares positive integer conductor and discriminant values,
-reduced rational $`j`$-invariants, and integer ranks exactly; it does not decide
+reduced rational $j$-invariants, and integer ranks exactly; it does not decide
 collisions by comparing rounded floating-point feature coordinates.
 
 ### Tested domain
 
 Let
 $$
-\mathcal E_{\mathbb Q,[1,1000]}^{\mathrm{iso}}
-=
-\{[E]\in\mathscr E_{\mathbb Q}^{\mathrm{iso}}:1\leq N_E\leq1000\}.
+\mathcal E_{\mathbb Q,[1,1000]}^{\mathrm{iso}} = \{[E]\in\mathscr E_{\mathbb Q}^{\mathrm{iso}}:1\leq N_E\leq1000\}.
 $$
-Let $`\mathcal C_{1000}^{\mathrm{obs}}`$ be the finite set of distinct
+Let $\mathcal C_{1000}^{\mathrm{obs}}$ be the finite set of distinct
 rational-isomorphism classes represented by the unique LMFDB labels in the
 verified pilot snapshot. Thus
 $$
@@ -60,16 +56,23 @@ $$
 |\mathcal C_{1000}^{\mathrm{obs}}|=5{,}113.
 $$
 
-The snapshot was acquired from the read-only LMFDB PostgreSQL mirror,
-table **public.ec_curvedata**, with conductor bounds 1 and 1,000. The
-COUNT(*) query and ordered row export returned 5,113 records in the same
-read-only **REPEATABLE READ** transaction. Acquisition time:
-2026-12-07 16:37:07.349641 UTC. The normalized **curves.jsonl** SHA-256 is
-**254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c**;
+The first successful acquisition was performed against the read-only
+LMFDB PostgreSQL mirror, table **public.ec_curvedata**, with conductor
+bounds 1 and 1,000. The COUNT(*) query and ordered row export returned
+5,113 records in the same read-only **REPEATABLE READ** transaction.
+The initial acquisition time was 2026-12-07 16:37:07.349641 UTC.
+
+PR #4 subsequently refreshed and froze the canonical snapshot on
+2026-12-09 at **2026-12-09T07:42:15.780303Z**, as recorded in the current
+manifest. It returned the same 5,113 records and preserved the same exact
+normalized and source-export bytes. The normalized **curves.jsonl**
+SHA-256 is **254521bad45439af7c45eb1179751dfcf05eb6ac7f717d7867ee1d071d74f33c**;
 the raw **source_rows.jsonl** SHA-256 is
 **a758e5a67b329e7e0da183bb287ae0115a787ac99bbdd4014e8fce491a1ec7a6**;
 and the fixed **query.sql** SHA-256 is
 **906b51b7ac5aded7a3b400e1573051eb22eb1294058a4f2813f85266bab09f43**.
+The 2026-12-07 timestamp is retained as historical acquisition provenance;
+the manifest's 2026-12-09 timestamp is the canonical retrieval time.
 
 The source manifest records the cohort as complete on the basis of the
 same-transaction count/export agreement and the cited LMFDB completeness
@@ -82,7 +85,7 @@ this additional mirror/completeness qualification.
 
 ## 2. Rank premise and evidence
 
-The fourth coordinate of $`\mathcal A_0`$ is the algebraic Mordell–Weil
+The fourth coordinate of $\mathcal A_0$ is the algebraic Mordell–Weil
 rank, not an analytic-rank field or a numerical estimate. For each of the
 four witness records below, the normalized snapshot contains
 $$
@@ -92,10 +95,10 @@ $$
 and marks the rank status **certified** under the pilot's declared policy.
 
 The rank justification is the reviewed LMFDB entry,
-[“Reliability of elliptic curve data over $`\mathbb Q`$”](https://www.lmfdb.org/knowledge/show/rcs.rigor.ec.q).
+[“Reliability of elliptic curve data over $\mathbb Q$”](https://www.lmfdb.org/knowledge/show/rcs.rigor.ec.q).
 It states that the analytic rank is computed using modular symbols and is
-rigorous for $`r_{\mathrm{an}}\leq3`$ and conductor $`N\leq500{,}000`$;
-it further states that for $`r_{\mathrm{an}}\leq1`$, equality of analytic
+rigorous for $r_{\mathrm{an}}\leq3$ and conductor $N\leq500{,}000$;
+it further states that for $r_{\mathrm{an}}\leq1$, equality of analytic
 rank and Mordell–Weil rank is a theorem. Each witness has conductor 32 or
 96 and analytic rank zero. Accordingly, the rank coordinate is taken to be
 the algebraic rank zero under that stated theorem and the LMFDB reliability
@@ -128,10 +131,10 @@ is also not injective.
 
 **Exact witnesses.** The pilot report records the following two collisions.
 
-| Distinct LMFDB labels | Conductor $`N`$ | Absolute minimal discriminant $`D`$ | Exact $`j`$-invariant | Algebraic rank $`r`$ | Isogeny-class labels |
+| Distinct LMFDB labels | Conductor $N$ | Absolute minimal discriminant $D$ | Exact $j$-invariant | Algebraic rank $r$ | Isogeny-class labels |
 |---|---:|---:|---:|---:|---|
-| $`32.a1,\ 32.a2`$ | $`32`$ | $`512`$ | $`287496`$ | $`0`$ | $`32.a,\ 32.a`$ |
-| $`96.a3,\ 96.b3`$ | $`96`$ | $`576`$ | $`21952/9`$ | $`0`$ | $`96.a,\ 96.b`$ |
+| $32.a1,\ 32.a2$ | $32$ | $512$ | $287496$ | $0$ | $32.a,\ 32.a$ |
+| $96.a3,\ 96.b3$ | $96$ | $576$ | $21952/9$ | $0$ | $96.a,\ 96.b$ |
 
 Consequently,
 $$
@@ -155,21 +158,21 @@ $$
 
 **Proof.** The LMFDB labels in each displayed pair identify distinct
 rational-isomorphism classes in the tested domain. The exact snapshot
-records give identical values of $`N_E`$, $`D_E`$, $`j_E`$, and $`r_E`$
+records give identical values of $N_E$, $D_E$, $j_E$, and $r_E$
 within each pair. The rank coordinate is algebraic rank zero under the
-rank justification in Section 2. Hence the exact keys $`K`$ agree in each
-pair. By injectivity of the coordinate functions used to pass from $`K`$
-to $`\mathcal A_0`$, the corresponding $`\mathcal A_0`$ values agree.
+rank justification in Section 2. Hence the exact keys $K$ agree in each
+pair. By injectivity of the coordinate functions used to pass from $K$
+to $\mathcal A_0$, the corresponding $\mathcal A_0$ values agree.
 The input classes are distinct, so the defining implication for
 injectivity fails. This proves non-injectivity on
-$`\mathcal C_{1000}^{\mathrm{obs}}`$; since the same witness classes lie
-in $`\mathscr E_{\mathbb Q}^{\mathrm{iso}}`$, global injectivity fails
-as well. $`\square`$
+$\mathcal C_{1000}^{\mathrm{obs}}$; since the same witness classes lie
+in $\mathscr E_{\mathbb Q}^{\mathrm{iso}}$, global injectivity fails
+as well. $\square$
 
 The first witness pair lies within one rational isogeny class. The second
-pair lies in two distinct rational isogeny classes, $`96.a`$ and $`96.b`$.
+pair lies in two distinct rational isogeny classes, $96.a$ and $96.b$.
 Thus the observed collisions are not confined to distinct curves within
-a single isogeny class. This observation does not turn $`\mathcal A_0`$
+a single isogeny class. This observation does not turn $\mathcal A_0$
 into a map on the isogeny-class quotient: v0.1 explicitly does not assert
 that the core signature is isogeny-invariant.
 
@@ -180,7 +183,7 @@ The completed PR #5 audit report records:
 | Quantity | Result |
 |---|---:|
 | Snapshot records | 5,113 |
-| Distinct groups on $`(N,D,j)`$ | 4,896 |
+| Distinct groups on $(N,D,j)$ | 4,896 |
 | Candidate groups with repeated first-three-coordinate key | 217 |
 | Candidate-group records with rank certified under the policy | 434 |
 | Candidate-group records unresolved for rank | 0 |
@@ -194,10 +197,10 @@ should not be rephrased as 111 disjoint collision classes. The two pairs
 in Section 3 are explicit witnesses and are sufficient to prove the
 lemma.
 
-The runner recomputes the Weierstrass $`b`$-invariants, $`c_4`$, the
-discriminant, and the rational $`j`$-invariant from each supplied
+The runner recomputes the Weierstrass $b$-invariants, $c_4$, the
+discriminant, and the rational $j$-invariant from each supplied
 five-coefficient model using exact integer and rational arithmetic.
-The recomputed absolute discriminant and $`j`$-invariant are required to
+The recomputed absolute discriminant and $j$-invariant are required to
 match the catalog values. The conductor and minimal-model designation
 remain catalog-supplied: the verifier does not independently prove
 minimality or database completeness.
@@ -214,7 +217,7 @@ $$
 The lemma proves that this statement is false under the stated record and
 rank premises.
 
-Because $`\mathcal C_{1000}^{\mathrm{obs}}`$ is a subset of the full
+Because $\mathcal C_{1000}^{\mathrm{obs}}$ is a subset of the full
 rational-isomorphism domain, the stronger universal statement
 $$
 \boxed{
@@ -227,8 +230,8 @@ proof obligation is no longer merely open for this core signature:
 it has explicit counterexamples.
 
 The failure also persists for every weighted representation
-$`\Phi_{\boldsymbol\lambda}=D_{\boldsymbol\lambda}\circ\mathcal A_0`$
-with all $`\lambda_i>0`$, because the diagonal weight map is invertible
+$\Phi_{\boldsymbol\lambda}=D_{\boldsymbol\lambda}\circ\mathcal A_0$
+with all $\lambda_i>0$, because the diagonal weight map is invertible
 and preserves equality of signatures (Proposition 7.3 of the v0.1
 specification). Accordingly, the induced Euclidean pseudometric takes
 distance zero on the displayed distinct pairs; it is not a metric on
@@ -237,13 +240,13 @@ the full rational-isomorphism domain.
 ## 6. Scope and non-claims
 
 This lemma establishes a negative result about the specific four-coordinate
-core signature $`\mathcal A_0`$ defined in ACSC v0.1. It does **not** establish
+core signature $\mathcal A_0$ defined in ACSC v0.1. It does **not** establish
 any of the following:
 
 1. That ACSC as a research program is false.
-2. That every possible refinement or augmentation of $`\mathcal A_0`$ is
+2. That every possible refinement or augmentation of $\mathcal A_0$ is
    non-injective.
-3. That the local refinement $`\mathcal A_{\mathrm{loc}}`$, a future
+3. That the local refinement $\mathcal A_{\mathrm{loc}}$, a future
    signature using regulators or periods, or another independently
    specified map has been tested by this experiment.
 4. That the arithmetic representation has, or lacks, a physical or
