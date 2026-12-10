@@ -241,5 +241,36 @@ class ExactTorsionCertificationTests(unittest.TestCase):
             self.assertEqual(len(leftovers), 1)
             leftovers[0].unlink()
 
+
+    def test_run_publishes_to_captured_validated_symlink_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scope_path = root / "data" / "ACSC-TORSION-002" / "target_scope.json"
+            scope_path.parent.mkdir(parents=True)
+            scope_path.write_text("{}", encoding="utf-8")
+            first_target = root / "reports" / "safe-report.json"
+            second_target = root / "data" / "ACSC-TORSION-001" / "frozen-report.json"
+            first_target.parent.mkdir(parents=True)
+            second_target.parent.mkdir(parents=True)
+            first_target.write_text("old safe report", encoding="utf-8")
+            second_target.write_text("frozen input", encoding="utf-8")
+            alias = root / "reports" / "report-alias.json"
+            try:
+                alias.symlink_to(first_target)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"symlinks are unavailable: {exc}")
+
+            validated_destination = validate_output_destination(scope_path, alias, root)
+            alias.unlink()
+            alias.symlink_to(second_target)
+
+            _write_json_atomically(validated_destination, {"status": "published"})
+            self.assertEqual(
+                json.loads(first_target.read_text(encoding="utf-8")),
+                {"status": "published"},
+            )
+            self.assertEqual(second_target.read_text(encoding="utf-8"), "frozen input")
+
+
 if __name__ == "__main__":
     unittest.main()
