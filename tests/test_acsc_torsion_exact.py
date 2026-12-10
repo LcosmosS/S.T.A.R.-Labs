@@ -1,3 +1,4 @@
+import json
 import unittest
 import hashlib
 import tempfile
