@@ -135,7 +135,7 @@ The special `p=2` and `p=3` branches must be tested independently of this generi
 For each curve, verify:
 
 ~~~text
-N_E = product over p dividing Delta_E of p^(f_p)
+N_E = product over p in B(E) of p^(f_p), where B(E) is the complete bad-prime set
 ~~~
 
 The conductor `N_E` and complete bad-prime set must be obtained from the frozen reference cohort/local-data snapshot, not recomputed from the same locally generated exponents and then compared to themselves. Require exact support agreement: every reference bad prime is processed exactly once, no extra prime is silently included, and no reference prime is omitted.
