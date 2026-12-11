@@ -122,7 +122,7 @@ Every one of the 222 curve classes is processed at every bad prime for all three
 
 ### 4.1 Primary implementation — SageMath rational-field local data via PARI
 
-The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call \\(\mathbb Q\\).uniformizer() during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at (p=2) and (p=3). The generic path is therefore not used by the executable implementation.
+The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call \\(\mathbb Q\\).uniformizer() during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at $p=2$ and $p=3$. The generic path is therefore not used by the executable implementation. This is a documented implementation adjustment discovered before the cohort run; it does not alter the mathematical candidate tuple, the frozen cohort, or the pair-level decision rule.
 
 Use SageMath's rational-field local-data interface with the PARI implementation explicitly selected:
 
@@ -130,7 +130,7 @@ Use SageMath's rational-field local-data interface with the PARI implementation 
 data = E.local_data(p, algorithm="pari", proof=True)
 ~~~
 
-For (E/mathbb Q), Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
+For $E/\\mathbb Q$, Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
 
 For every bad prime record:
 
@@ -141,7 +141,7 @@ For every bad prime record:
 - discriminant_valuation();
 - minimal_model().
 
-For canonical encoding, map Sage's bad-reduction type values (+1,-1,0) to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
+For canonical encoding, map Sage's bad-reduction type values $+1,-1,0$ to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
 
 ### 4.2 Independent implementation — Magma local information
 
