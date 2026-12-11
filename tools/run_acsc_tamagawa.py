@@ -503,7 +503,15 @@ def compute_sage(models):
             curve = EllipticCurve([QQ(x) for x in model["ainvs"]])
             for p in model["bad_primes"]:
                 try:
-                    data = curve.local_data(p, algorithm="generic", proof=True)
+                    # The rational-affine representatives can have denominators at
+                    # p=2 or p=3. Sage's generic Tate path expects a p-integral
+                    # input model; move to a p-integral Q-isomorphic model first.
+                    # This uses Sage's rational-field local_integral_model method,
+                    # not the PARI-backed local-data default.
+                    local_integral = curve.local_integral_model(p)
+                    if not local_integral.is_local_integral_model(p):
+                        raise TamagawaError("Sage local_integral_model did not produce a p-integral model")
+                    data = local_integral.local_data(p, algorithm="generic", proof=True)
                     reduction = data.bad_reduction_type()
                     if reduction is None:
                         raise TamagawaError("Sage returned good reduction at a pinned bad prime")
@@ -515,8 +523,9 @@ def compute_sage(models):
                         "tamagawa_number": int(data.tamagawa_number()),
                         "conductor_exponent": int(data.conductor_valuation()),
                         "minimal_discriminant_valuation": int(data.discriminant_valuation()),
+                        "local_integral_model_ainvs": [rational_string(QQ(x)) for x in local_integral.ainvs()],
                         "minimal_model_ainvs": [rational_string(QQ(x)) for x in minimal.ainvs()],
-                        "algorithm": "SageMath local_data generic",
+                        "algorithm": "SageMath local_integral_model + local_data generic",
                     }
                 except Exception as exc:
                     records[(model["model_index"], p)] = {

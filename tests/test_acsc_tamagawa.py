@@ -190,6 +190,29 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertEqual(int(at_seven.tamagawa_number()), 3)
         self.assertEqual(int(at_seven.bad_reduction_type()), 1)
 
+    def test_sage_generic_handles_rational_affine_models_at_two_and_three(self):
+        try:
+            from sage.all import EllipticCurve
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        base = EllipticCurve([0, -1, 0, -1537, 23713])  # frozen cohort label 192.b1
+        affine = transform_ainvs(
+            [0, -1, 0, -1537, 23713],
+            TRANSFORMS[2],
+        )
+        represented = EllipticCurve(affine)
+        for p in (2, 3):
+            self.assertFalse(represented.is_local_integral_model(p))
+            integral = represented.local_integral_model(p)
+            self.assertTrue(integral.is_local_integral_model(p))
+            local = integral.local_data(p, algorithm="generic", proof=True)
+            reference = base.local_data(p, algorithm="generic", proof=True)
+            self.assertEqual(str(local.kodaira_symbol()), str(reference.kodaira_symbol()))
+            self.assertEqual(int(local.tamagawa_number()), int(reference.tamagawa_number()))
+            self.assertEqual(int(local.conductor_valuation()), int(reference.conductor_valuation()))
+            self.assertEqual(int(local.discriminant_valuation()), int(reference.discriminant_valuation()))
+            self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
+
 
 if __name__ == "__main__":
     unittest.main()

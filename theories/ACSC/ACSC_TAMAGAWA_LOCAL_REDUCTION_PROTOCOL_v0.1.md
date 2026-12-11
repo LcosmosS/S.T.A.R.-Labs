@@ -122,9 +122,15 @@ Every one of the 222 curve classes is processed at every bad prime for all three
 
 ### 4.1 Primary implementation — SageMath generic local algorithm
 
-Use SageMath's elliptic-curve local-data interface with the generic implementation explicitly selected:
+For each representative and bad prime, first obtain a locally integral model using SageMath's rational-field method `E.local_integral_model(p)`. Verify `is_local_integral_model(p)` before applying Tate's algorithm. Then use the elliptic-curve local-data interface with the generic implementation explicitly selected on that locally integral, rationally isomorphic model:
 
-E.local_data(p, algorithm="generic", proof=True).
+~~~python
+E_p = E.local_integral_model(p)
+assert E_p.is_local_integral_model(p)
+data = E_p.local_data(p, algorithm="generic", proof=True)
+~~~
+
+This preliminary step is required because the fixed rational-affine representative can have denominators at (p=2) or (p=3). The local integral model is only an input normalization; the original representative is retained in provenance and all three representative outputs must still agree. The generic Tate path is still used, not the PARI-backed default.
 
 For every bad prime record:
 

@@ -9,7 +9,7 @@ This directory contains the prospective target-scope lock and implementation not
 
 ## Runner and output
 
-The implementation is `tools/run_acsc_tamagawa.py`, with a Magma batch template at `tools/acsc_tamagawa_magma.template.m`. It processes all bad primes for the 666 fixed representative models using SageMath's generic local-data algorithm, and invokes Magma's `LocalInformation` / `ReductionType` routines when a licensed Magma executable is configured.
+The implementation is `tools/run_acsc_tamagawa.py`, with a Magma batch template at `tools/acsc_tamagawa_magma.template.m`. It processes all bad primes for the 666 fixed representative models. Sage first moves each representative to a locally integral model at the prime and then runs the generic local-data algorithm; Magma's `LocalInformation` / `ReductionType` routines provide the independent cross-check when a licensed Magma executable is configured.
 
 Run from the repository root:
 
