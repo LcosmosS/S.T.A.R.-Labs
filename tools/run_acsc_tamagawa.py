@@ -20,6 +20,11 @@ PROTOCOL_ID = "ACSC-TAMAGAWA-001"
 RUNNER_VERSION = "0.1.0"
 MAGMA_TEMPLATE = Path("tools/acsc_tamagawa_magma.template.m")
 OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json")
+IMPLEMENTATION_FILES = (
+    "tools/run_acsc_tamagawa.py",
+    "tools/acsc_tamagawa_magma.template.m",
+    "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+)
 PAIR_STATUSES = ("SEPARATED", "NOT_SEPARATED", "UNRESOLVED")
 JOINT_STATUSES = ("SEPARATED_BY_TORSION", "SEPARATED_BY_LOCAL_AFTER_TORSION",
                   "NOT_SEPARATED_BY_EITHER", "UNRESOLVED")
@@ -75,6 +80,26 @@ def checked_source(repo_root: Path, relative_path: str, expected_oid: str,
         "git_blob_oid": actual_oid,
         "matches_pinned_git_blob": True,
     }
+
+
+def implementation_fingerprint(repo_root: Path):
+    """Hash the source files that determine the local-data computation."""
+    file_hashes = {}
+    for relative_path in IMPLEMENTATION_FILES:
+        path = repo_root / relative_path
+        try:
+            file_hashes[relative_path] = sha256_bytes(path.read_bytes())
+        except OSError as exc:
+            raise TamagawaError(f"cannot fingerprint implementation input {relative_path}: {exc}") from exc
+    canonical = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"algorithm": "sha256", "files": file_hashes, "sha256": sha256_bytes(canonical)}
+
+
+def select_magma_command(explicit_command, environment_command):
+    """Prefer explicit CLI input; an empty environment value falls back to PATH."""
+    if explicit_command is not None:
+        return explicit_command
+    return environment_command or "magma"
 
 
 def rational(value) -> Fraction:
@@ -462,6 +487,7 @@ def atomic_write_json(destination: Path, report):
             previous_status = previous.get("protocol", {}).get("status")
             next_status = report.get("protocol", {}).get("status")
             verification_strength = {
+                "SAGE_COMPUTATION_INCOMPLETE": 1,
                 "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE": 1,
                 "TWO_ENGINE_INCOMPLETE": 2,
                 "TWO_ENGINE_DISAGREEMENT": 3,
@@ -882,7 +908,34 @@ def counts_for(items, field, statuses):
     return {status: sum(item[field] == status for item in items) for status in statuses}
 
 
-def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine):
+def choose_report_status(magma_engine, sage_engine, engine_counts, invariance_by_engine,
+                         sage_row_status_counts, magma_row_status_counts):
+    """Classify missing engines, failed rows, disagreements, and complete results accurately."""
+    sage_invariance = invariance_by_engine["sage_pari"]
+    sage_complete = (
+        sage_engine.get("status") == "AVAILABLE"
+        and sage_row_status_counts.get("ERROR", 0) == 0
+        and sage_row_status_counts.get("UNAVAILABLE", 0) == 0
+        and sage_invariance == {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
+        and engine_counts.get("SAGE_UNAVAILABLE", 0) == 0
+    )
+    if magma_engine.get("status") != "AVAILABLE":
+        return "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE" if sage_complete else "SAGE_COMPUTATION_INCOMPLETE"
+    if (magma_row_status_counts.get("ERROR", 0)
+            or magma_row_status_counts.get("UNAVAILABLE", 0)
+            or engine_counts.get("SAGE_UNAVAILABLE", 0)
+            or engine_counts.get("MAGMA_UNAVAILABLE", 0)):
+        return "TWO_ENGINE_INCOMPLETE"
+    if engine_counts.get("DISAGREEMENT", 0):
+        return "TWO_ENGINE_DISAGREEMENT"
+    if (invariance_by_engine["overall"]["FAIL"]
+            or invariance_by_engine["overall"]["UNRESOLVED"]):
+        return "COMPUTED_WITH_INVARIANCE_FAILURES"
+    return "COMPLETE"
+
+
+def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine,
+                implementation_fingerprint_data):
     comparisons = {}
     model_by_index = {m["model_index"]: m for m in models}
     for model in models:
@@ -938,19 +991,10 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             ("overall", "overall"),
         )
     }
-    if magma_engine["status"] == "AVAILABLE":
-        if engine_counts["SAGE_UNAVAILABLE"] or engine_counts["MAGMA_UNAVAILABLE"]:
-            report_status = "TWO_ENGINE_INCOMPLETE"
-        elif engine_counts["DISAGREEMENT"]:
-            report_status = "TWO_ENGINE_DISAGREEMENT"
-        elif invariance_counts["FAIL"]:
-            report_status = "COMPUTED_WITH_INVARIANCE_FAILURES"
-        elif invariance_counts["UNRESOLVED"]:
-            report_status = "TWO_ENGINE_INCOMPLETE"
-        else:
-            report_status = "COMPLETE"
-    else:
-        report_status = "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"
+    report_status = choose_report_status(
+        magma_engine, sage_engine, engine_counts, invariance_by_engine,
+        sage_row_status_counts, magma_row_status_counts,
+    )
     source = scope["target_scope"]["source"]
     return {
         "protocol": {
@@ -966,11 +1010,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "environment": {
             "python_version": platform.python_version(), "platform": platform.platform(),
             "sage": sage_engine, "magma": magma_engine,
-            "implementation_commit_sha": (
-                os.environ.get("ACSC_IMPLEMENTATION_COMMIT_SHA")
-                or os.environ.get("GITHUB_SHA")
-                or "local-unpinned"
-            ),
+            "implementation_fingerprint": implementation_fingerprint_data,
             "magma_output_policy": "Magma is an independent required check; unavailable results remain unresolved.",
         },
         "scope": {
@@ -1038,9 +1078,13 @@ def run(target_scope_path=Path("data/ACSC-TAMAGAWA-001/target_scope.json"),
     models, curve_meta = make_model_cases(scope)
     sage_records, sage_engine = compute_sage(models)
     template_path = repo_root / MAGMA_TEMPLATE
-    command = magma_command if magma_command is not None else os.environ.get("MAGMA_EXECUTABLE", "magma")
+    command = select_magma_command(magma_command, os.environ.get("MAGMA_EXECUTABLE"))
     magma_records, magma_engine = run_magma(models, command, template_path, allow_missing_magma)
-    report = make_report(scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine)
+    fingerprint = implementation_fingerprint(repo_root)
+    report = make_report(
+        scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine,
+        fingerprint,
+    )
     atomic_write_json(destination, report)
     return report
 

@@ -1,7 +1,9 @@
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from fractions import Fraction
 from pathlib import Path
 
@@ -15,6 +17,9 @@ from tools.run_acsc_tamagawa import (
     parse_magma_tsv,
     render_magma_script,
     resolve_magma_executable,
+    select_magma_command,
+    choose_report_status,
+    implementation_fingerprint,
     run_magma,
     atomic_write_json,
     rational_string,
@@ -286,6 +291,111 @@ class TamagawaInvariantTests(unittest.TestCase):
             self.assertEqual(int(local.discriminant_valuation()), int(reference.discriminant_valuation()))
             self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
 
+
+    def test_empty_magma_environment_value_falls_back_to_path_command(self):
+        self.assertEqual(select_magma_command(None, ""), "magma")
+        self.assertEqual(select_magma_command(None, None), "magma")
+        self.assertEqual(select_magma_command(None, "/opt/magma/bin/magma"), "/opt/magma/bin/magma")
+        self.assertEqual(select_magma_command("/custom/magma", "/opt/magma/bin/magma"), "/custom/magma")
+
+    def test_report_status_distinguishes_unavailable_from_disagreement(self):
+        sage = {"status": "AVAILABLE"}
+        sage_rows = {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0}
+        magma_missing_rows = {"OK": 0, "ERROR": 0, "UNAVAILABLE": 1560}
+        all_pass = {
+            "sage_pari": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
+            "overall": {"PASS": 0, "FAIL": 0, "UNRESOLVED": 222},
+        }
+        engines_missing = {
+            "AGREED": 0, "DISAGREEMENT": 0, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 1560,
+        }
+        self.assertEqual(
+            choose_report_status({"status": "UNAVAILABLE"}, sage, engines_missing, all_pass, sage_rows, magma_missing_rows),
+            "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE",
+        )
+        self.assertEqual(
+            choose_report_status(
+                {"status": "AVAILABLE"}, sage,
+                {"AGREED": 1559, "DISAGREEMENT": 1, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 0},
+                {**all_pass, "overall": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}},
+                sage_rows, {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0},
+            ),
+            "TWO_ENGINE_DISAGREEMENT",
+        )
+        self.assertEqual(
+            choose_report_status(
+                {"status": "UNAVAILABLE"}, sage, engines_missing,
+                {**all_pass, "sage_pari": {"PASS": 221, "FAIL": 0, "UNRESOLVED": 1}},
+                sage_rows, magma_missing_rows,
+            ),
+            "SAGE_COMPUTATION_INCOMPLETE",
+        )
+
+    def test_implementation_fingerprint_is_content_based_and_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            relative_paths = (
+                "tools/run_acsc_tamagawa.py",
+                "tools/acsc_tamagawa_magma.template.m",
+                "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+            )
+            for relative in relative_paths:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(relative + "\\n", encoding="utf-8")
+            first = implementation_fingerprint(root)
+            self.assertEqual(first, implementation_fingerprint(root))
+            self.assertEqual(set(first["files"]), set(relative_paths))
+            (root / relative_paths[0]).write_text("modified\\n", encoding="utf-8")
+            self.assertNotEqual(first["sha256"], implementation_fingerprint(root)["sha256"])
+
+    def test_magma_version_probe_failure_does_not_discard_completed_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            executable = root / "fake-magma"
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o755)
+            template = root / "template.m"
+            template.write_text("C := @@CASES@@;\\nO := @@OUTPUT@@;\\n", encoding="utf-8")
+
+            def fake_run(args, **kwargs):
+                if args[1] == "-b":
+                    Path(args[2]).with_name("magma_local.tsv").write_text("", encoding="utf-8")
+                    return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
+                raise subprocess.TimeoutExpired(args, timeout=30)
+
+            with patch("tools.run_acsc_tamagawa.subprocess.run", side_effect=fake_run):
+                records, status = run_magma([], str(executable), template, allow_missing=True)
+            self.assertEqual(records, {})
+            self.assertEqual(status["status"], "AVAILABLE")
+            self.assertEqual(status["version"], "version probe unavailable; calculation succeeded")
+
+    def test_torsion_reconciliation_rejects_duplicate_pair_and_curve_records(self):
+        cohort = {"pairs": [{"pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b"}]}
+        target = {"pair_ids": ["ACSC-COLLISION-001"], "curve_labels": ["a", "b"],
+                  "torsion_baseline": {"collision_pair_status_counts": {
+                      "SEPARATED": 1, "NOT_SEPARATED": 0, "UNRESOLVED": 0,
+                  }}}
+        curves1 = [
+            {"label": "a", "pari_base_structure": [2], "pari_base_order": 2,
+             "independent_python": {"status": "CERTIFIED", "candidate_structure": [2], "candidate_order": 2}},
+            {"label": "b", "pari_base_structure": [4], "pari_base_order": 4,
+             "independent_python": {"status": "UNRESOLVED_BOUND", "candidate_structure": [2], "candidate_order": 2}},
+        ]
+        curves2 = [{"label": "b", "status": "CERTIFIED_AGREED", "pari_primary_structure": [4],
+                    "exact_certificate": {"full_group_certified": True, "candidate_invariant_factors": [4]}}]
+        report1 = {"protocol_id": "ACSC-TORSION-001", "collision_pair_results": [
+            {"pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b", "status": "UNRESOLVED"}
+        ], "curves": curves1}
+        report2 = {"protocol_id": "ACSC-TORSION-002", "collision_pair_results": [
+            {"pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b", "status": "SEPARATED"}
+        ], "curves": curves2}
+        duplicate_pairs = dict(report1, collision_pair_results=report1["collision_pair_results"] * 2)
+        with self.assertRaisesRegex(TamagawaError, "duplicate collision-pair IDs"):
+            verify_torsion_baseline(target, cohort, (duplicate_pairs, report2))
+        duplicate_curves = dict(report1, curves=report1["curves"] + [report1["curves"][0]])
+        with self.assertRaisesRegex(TamagawaError, "duplicate curve labels"):
+            verify_torsion_baseline(target, cohort, (duplicate_curves, report2))
 
 if __name__ == "__main__":
     unittest.main()
