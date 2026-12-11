@@ -35,20 +35,20 @@ The implementation target is:
 - no floating-point calculations;
 - no SageMath, PARI/GP, Julia, Magma, or third-party Python package at runtime.
 
-The local routine should accept a rational Weierstrass model and a rational prime (p), perform the local integrality/minimality work required by the algorithm, and return at least:
+The local routine should accept a rational Weierstrass model and a rational prime `p`, perform the local integrality/minimality work required by the algorithm, and return at least:
 
 - exact local minimal-model coefficients, encoded as reduced rational strings;
-- minimal-discriminant valuation (v_p(\Delta_{\min}));
-- conductor exponent (f_p);
+- minimal-discriminant valuation `v_p(Delta_min)`;
+- conductor exponent `f_p`;
 - Kodaira symbol;
 - reduction class, distinguishing additive, split multiplicative, and nonsplit multiplicative reduction;
-- Tamagawa number (c_p);
-- component count (m_p), with the derivation recorded for consistency checks;
+- Tamagawa number `c_p`;
+- component count `m_p`, with the derivation recorded for consistency checks;
 - an explicit status and diagnostic if a result cannot be certified.
 
 The initial domain is the frozen ACSC-TAMAGAWA-001 cohort: 222 rational-isomorphism classes, three existing representatives per class, and the exact bad-prime incidences already identified in `target_scope.json`. The implementation must support the non-integral rational-affine representative already locked by v0.2; narrowing the input domain to globally integral coefficients would not be sufficient.
 
-The algorithm specification must map the full eleven-step procedure and its exceptional branches to the published references. Residue characteristics (p=2) and (p=3) require explicit implementation paths and dedicated tests. No divisions by 2 or 3 may be used in a residue field where those elements are not invertible.
+The algorithm specification must map the full eleven-step procedure and its exceptional branches to the published references. Residue characteristics `p=2` and `p=3` require explicit implementation paths and dedicated tests. No divisions by 2 or 3 may be used in a residue field where those elements are not invertible.
 
 **Primary mathematical references**
 
@@ -61,7 +61,7 @@ The implementation document should give a step-to-code traceability table, ident
 
 Hecke.jl is a concrete second software implementation to evaluate as the first external runtime oracle. Its public API exposes the required local data:
 
-```julia
+~~~julia
 using Hecke
 
 E = elliptic_curve([a1, a2, a3, a4, a6])
@@ -73,11 +73,11 @@ ld.conductor_valuation
 ld.discriminant_valuation
 ld.tamagawa_number
 ld.reduction_type
-```
+~~~
 
-The inspected source implements `tates_algorithm_local` in Hecke's own `src/EllCrv/LocalData.jl`. The `EllipticCurveLocalData` structure exposes the local minimal model, Kodaira symbol, conductor valuation, minimal-discriminant valuation, Tamagawa number, and reduction type. The source handles (p=2) and (p=3) explicitly and describes its implementation with reference to Cremona and Silverman.
+The inspected source implements `tates_algorithm_local` in Hecke's own `src/EllCrv/LocalData.jl`. The `EllipticCurveLocalData` structure exposes the local minimal model, Kodaira symbol, conductor valuation, minimal-discriminant valuation, Tamagawa number, and reduction type. The source handles `p=2` and `p=3` explicitly and describes its implementation with reference to Cremona and Silverman.
 
-The corresponding test file includes rational-curve local-data examples and transformation-invariance tests, including primes (2,3,5,11,13). This is evidence that the API and test surface exist; it is not evidence that Hecke has yet been run against this repository's frozen 1,560-row cohort.
+The corresponding test file includes rational-curve local-data examples and transformation-invariance tests, including primes 2, 3, 5, 11, and 13. This is evidence that the API and test surface exist; it is not evidence that Hecke has yet been run against this repository's frozen 1,560-row cohort.
 
 For reproducibility, the first integration should pin:
 
@@ -110,71 +110,76 @@ Reviewed interface: [eclib curve.h](https://github.com/JohnCremona/eclib/blob/ma
 
 eclib is optional and is not a prerequisite for the Python/Hecke milestone. Its build and dependency requirements should be evaluated separately before adding another CI environment.
 
+### 2.4 Independence boundary for PARI/GP
+
+Installing `pari-gp` as a separate Ubuntu package does not create a second Tate implementation for this experiment: the Sage/PARI path already uses PARI's `ellglobalred` routine. A direct `pari-gp` invocation may be retained as a command-line regression check, but it must not be counted as independent software-stack replication. The separate Hecke implementation, and potentially eclib after source-level verification, provide the meaningful cross-implementation comparisons.
+
 ## 3. Exact local arithmetic and component counting
 
 All calculations must be exact. Use integer valuations of normalized rational numerator/denominator pairs; use exact modular arithmetic for residue-field calculations. No float conversion, approximate root finding, or tolerance comparison is permitted.
 
-Where a Tamagawa case requires the number of roots of a low-degree polynomial (g(X)) in (mathbb F_p), implement exact polynomial arithmetic over (mathbb F_p). The number of distinct roots in (mathbb F_p) can be calculated as
+Where a Tamagawa case requires the number of roots of a low-degree polynomial `g(X)` in the finite field `F_p`, implement exact polynomial arithmetic over `F_p`. The number of distinct roots in `F_p` can be calculated as:
 
-[
-\deg\gcd\bigl(g(X),X^p-X\bigr)
-]
+~~~text
+degree(gcd(g(X), X^p - X))  in  F_p[X]
+~~~
 
-in (mathbb F_p[X]). Since (X^p-X) is the product of the distinct linear factors over (mathbb F_p), this degree counts precisely the distinct roots in the base residue field. Implement polynomial remainder, multiplication, modular exponentiation, and Euclidean gcd using Python integers modulo (p). Add direct tests against exhaustive enumeration for small primes and low-degree polynomials.
+Since `X^p-X` is the product of the distinct linear factors over `F_p`, this degree counts precisely the distinct roots in the base residue field. Implement polynomial remainder, multiplication, modular exponentiation, and Euclidean gcd using Python integers modulo `p`. Add direct tests against exhaustive enumeration for small primes and low-degree polynomials.
 
-The special (p=2) and (p=3) branches must be tested independently of this generic root-count helper. Include fixtures that exercise every Tamagawa-number branch, not merely every Kodaira symbol.
+The special `p=2` and `p=3` branches must be tested independently of this generic root-count helper. Include fixtures that exercise every Tamagawa-number branch, not merely every Kodaira symbol.
 
 ## 4. Validation obligations
 
 ### 4.1 Global conductor identity against a pinned reference
 
-For each curve, verify
+For each curve, verify:
 
-[
-N_E=\prod_{p\mid\Delta_E}p^{f_p}.
-]
+~~~text
+N_E = product over p dividing Delta_E of p^(f_p)
+~~~
 
-The conductor (N_E) and complete bad-prime set must be obtained from the frozen reference cohort/local-data snapshot, not recomputed from the same locally generated exponents and then compared to themselves. Require exact support agreement: every reference bad prime is processed exactly once, no extra prime is silently included, and no reference prime is omitted.
+The conductor `N_E` and complete bad-prime set must be obtained from the frozen reference cohort/local-data snapshot, not recomputed from the same locally generated exponents and then compared to themselves. Require exact support agreement: every reference bad prime is processed exactly once, no extra prime is silently included, and no reference prime is omitted.
 
 A local call `local_data(E, p)` does not need to factor the global discriminant. Keep local computation separate from any optional global helper that factors integers.
 
 ### 4.2 Ogg's formula as a structural consistency check
 
-For every processed prime, independently verify
+For every processed prime, independently verify:
 
-[
-f_p=v_p(\Delta_{\min})+1-m_p,
-]
+~~~text
+f_p = v_p(Delta_min) + 1 - m_p
+~~~
 
-where (m_p) is the number of geometric irreducible components of the special fiber, derived from the Kodaira symbol:
+where `m_p` is the number of geometric irreducible components of the special fiber, derived from the Kodaira symbol:
 
-| Kodaira type | Geometric component count (m_p) |
+| Kodaira type | Geometric component count m_p |
 |---|---:|
-| (I_0) | 1 |
-| (I_n), (n\geq 1) | (n) |
+| I0 | 1 |
+| I_n, n >= 1 | n |
 | II, III, IV | 1, 2, 3 |
-| (I_0^*) | 5 |
-| (I_n^*), (n\geq 1) | (n+5) |
+| I0* | 5 |
+| I_n*, n >= 1 | n + 5 |
 | IV*, III*, II* | 7, 8, 9 |
 
-The component count (m_p) is not the Tamagawa number (c_p). Do not conflate geometric components with the number of rational points in the component group.
+The component count `m_p` is not the Tamagawa number `c_p`. Do not conflate geometric components with the number of rational points in the component group.
 
-The Python implementation should obtain (f_p) from the Tate-algorithm branch logic and use Ogg's formula as a separate assertion. If (f_p) is defined by applying Ogg's formula, checking the same formula afterward is circular and does not count as an independent consistency check.
+The Python implementation should obtain `f_p` from the Tate-algorithm branch logic and use Ogg's formula as a separate assertion. If `f_p` is defined by applying Ogg's formula, checking the same formula afterward is circular and does not count as an independent consistency check.
 
 ### 4.3 Representative and transformation invariance
 
 First reproduce the three representatives already locked in v0.2, including its rational-affine representative. Preserve the existing change-of-variables convention:
 
-[
-x=u^2x'+r,\qquad y=u^3y'+su^2x'+t.
-]
+~~~text
+x = u^2*x' + r
+y = u^3*y' + s*u^2*x' + t
+~~~
 
 Then add deterministic seeded metamorphic tests with additional admissible rational transformations. Cover:
 
-- transformations with (u) a (p)-adic unit;
-- transformations with (u) not a (p)-adic unit, requiring local re-minimization;
-- translations in (r,s,t);
-- residue characteristics (2) and (3);
+- transformations with `u` a `p`-adic unit;
+- transformations with `u` not a `p`-adic unit, requiring local re-minimization;
+- translations in `r,s,t`;
+- residue characteristics 2 and 3;
 - both integral and rational input coefficients.
 
 Every transformed curve must be constructed exactly from a valid Weierstrass isomorphism. Do not choose transformations after inspecting whether they preserve a desired output. Record the seed, generated parameters, exact transformed coefficients, and local result. Require invariance of bad-prime support, Kodaira symbol, reduction class including multiplicative splitting, Tamagawa number, conductor exponent, and minimal-discriminant valuation.
@@ -204,7 +209,7 @@ Retrieve the required rows once using a documented, fixed query. Commit both the
 - SHA-256 hashes for the raw response and canonical CSV;
 - the source URL and retrieval script/version.
 
-The canonical key should be ((\text{lmfdb\_label},p)). The acquisition must establish that exactly the expected local rows for the 222 labels are present. Freeze and test the Kodaira-code and reduction-type mappings explicitly. CI must never query LMFDB live; it should consume only the committed snapshot and verify its hashes before comparison.
+The canonical key should be `(lmfdb_label, p)`. The acquisition must establish that exactly the expected local rows for the 222 labels are present. Freeze and test the Kodaira-code and reduction-type mappings explicitly. CI must never query LMFDB live; it should consume only the committed snapshot and verify its hashes before comparison.
 
 Treat LMFDB as an external reference dataset, not as a separate implementation of Tate's algorithm. The implementation provenance for a given table must not be overstated. Agreement with this snapshot is an external-data regression result, distinct from Python-versus-Hecke software comparison.
 
@@ -222,7 +227,7 @@ Acceptance requires:
 
 - complete coverage of all 1,560 existing representative/prime rows;
 - explicit, passing fixtures for every Kodaira family and every Tamagawa branch;
-- dedicated (p=2) and (p=3) edge cases;
+- dedicated `p=2` and `p=3` edge cases;
 - exact conductor identity against the pinned reference conductor and complete prime support;
 - Ogg's formula passing independently of the conductor-exponent calculation;
 - exact invariance under all fixed and generated admissible transformations;
@@ -237,8 +242,8 @@ Any error, missing row, disagreement, or unsupported case must remain explicit a
 | Stage | Artifact | Completion condition |
 |---|---|---|
 | 1 | Tate algorithm specification | All eleven steps and exceptional branches mapped to Silverman/Cremona; exact conventions and input domain fixed |
-| 2 | Pure-Python local engine | Exact local minimal model, (v_p(\Delta_{\min})), (f_p), Kodaira symbol, reduction class, and (c_p) |
-| 3 | Branch/edge-case test suite | All Kodaira families and Tamagawa branches covered; dedicated (p=2,3) fixtures |
+| 2 | Pure-Python local engine | Exact local minimal model, `v_p(Delta_min)`, `f_p`, Kodaira symbol, reduction class, and `c_p` |
+| 3 | Branch/edge-case test suite | All Kodaira families and Tamagawa branches covered; dedicated `p=2,3` fixtures |
 | 4 | Metamorphic test suite | Fixed and deterministic generated isomorphisms preserve all invariant local fields |
 | 5 | Hecke comparison harness | Exact agreement on the existing 1,560 model/prime rows |
 | 6 | Frozen LMFDB corpus | Pinned raw JSON/CSV, retrieval metadata, hashes, exact row coverage, offline field comparison |
