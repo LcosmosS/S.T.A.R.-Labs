@@ -202,7 +202,7 @@ A mismatch is a failed representative-invariance check and prevents the affected
 
 ### Gate IV — dual-algorithm agreement
 
-For each representative and bad prime, compare the Sage/PARI and Sage generic results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the $f_p,\\delta_p$ consistency checks.
+For each representative and bad prime, compare the Sage/PARI and Sage generic results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the $f_p,\delta_p$ consistency checks.
 
 A missing generic result, generic execution error, or disagreement remains **UNRESOLVED** for that model/prime. No majority vote or database fallback is allowed. The deferred Magma path is not part of this gate.
 
