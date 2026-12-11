@@ -42,4 +42,4 @@ No local coordinate is added to the ACSC signature by this experiment.
 
 ## Report/code binding
 
-Every generated JSON report records the exact implementation commit SHA supplied by the workflow as `environment.implementation_commit_sha`. A previously committed report therefore identifies the code revision that produced it; subsequent runner changes require a regenerated report before the newer implementation's results can be considered current.
+Every generated JSON report records `environment.implementation_fingerprint`: SHA-256 hashes of the runner, Magma adapter template, and local-reduction protocol, plus a canonical hash over that mapping. The fingerprint intentionally does not include the report file or the commit SHA, so committing a regenerated report does not invalidate its own provenance. CI generates a fresh report separately and compares the full JSON to the committed copy; stale or hand-edited report content fails validation.
