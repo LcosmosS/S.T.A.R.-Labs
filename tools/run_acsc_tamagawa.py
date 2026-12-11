@@ -279,8 +279,9 @@ def verify_torsion_baseline(target, cohort, source_reports):
         }
     counts = {s: sum(v["status"] == s for v in final_pairs.values()) for s in PAIR_STATUSES}
     declared = target["torsion_baseline"]["collision_pair_status_counts"]
-    if counts != declared or counts != {"SEPARATED": 22, "NOT_SEPARATED": 89, "UNRESOLVED": 0}:
-        raise TamagawaError(f"torsion baseline counts do not reconcile: {counts}")
+    if counts != declared:
+        raise TamagawaError(f"torsion baseline counts do not reconcile with target scope: {counts}")
+
     return torsion_by_label, final_pairs, counts
 
 
@@ -343,6 +344,13 @@ def verify_target_scope(target_scope_path: Path, repo_root: Path):
         raise TamagawaError("target scope and cohort fiber hashes differ")
 
     expected = target["expected_counts"]
+    required_torsion_baseline = {
+        "SEPARATED": 22,
+        "NOT_SEPARATED": 89,
+        "UNRESOLVED": 0,
+    }
+    if target.get("torsion_baseline", {}).get("collision_pair_status_counts") != required_torsion_baseline:
+        raise TamagawaError("frozen target scope torsion baseline is not the completed 22/89/0 PR #10/#11 result")
     if len(cohort.get("curves", [])) != expected["rational_isomorphism_classes"]:
         raise TamagawaError("frozen cohort curve count mismatch")
     if len(cohort.get("pairs", [])) != expected["collision_pairs"]:
