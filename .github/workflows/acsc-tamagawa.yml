@@ -61,8 +61,6 @@ jobs:
           generated = json.loads(Path(os.environ["ACSC_GENERATED_REPORT"]).read_text())
           committed_path = Path(os.environ["ACSC_COMMITTED_REPORT"])
           if not committed_path.is_file():
-              raise SystemExit("Committed Tamagawa report is missing; commit the generated artifact.")
-          if not committed_path.is_file():
               print("Committed report is missing; the scoped publisher job will add it after validation.")
           else:
               committed = json.loads(committed_path.read_text())
@@ -75,6 +73,8 @@ jobs:
                   )
               else:
                   print("Committed report matches the freshly generated output.")
+          if committed_path.is_file() and committed != generated and os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+              raise SystemExit("Read-only report-freshness verification failed: committed report is stale.")
 
           scope = generated["scope"]
           summary = generated["summary"]
