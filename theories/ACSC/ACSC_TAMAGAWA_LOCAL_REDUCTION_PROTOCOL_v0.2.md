@@ -163,9 +163,6 @@ The Magma adapter is deferred as a possible third software-system check. It is n
 
 ## 5. Required verification gates
 
-
-## 5. Required verification gates
-
 ### Gate I — source and cohort integrity
 
 - Verify every pinned Git blob object ID and SHA-256 available in target_scope.json.
