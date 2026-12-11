@@ -179,4 +179,16 @@ Potential outputs include:
 
 At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
 
+The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The core signature's non-injectivity is refuted under the stated witness premises; rational torsion separates 22 of the 111 collision pairs.
+
+PR #13 completed the Sage/PARI baseline for ACSC-TAMAGAWA-001: 1,560 local rows and 222/222 representative-invariance checks. The local result remains partial because the hosted environment had no licensed Magma executable. Its pair-separation differences remain diagnostics only.
+
+The current priority is PR #14: compare the same frozen local data using SageMath's PARI-backed path and its separate generic Tate implementation (globally=True). The intended output is a field-level dual-algorithm result, with explicit limits: both algorithms run within SageMath, so their agreement is not independent software-stack replication. No signature update is authorized by this screen. Once the v0.2 run, report and claim register reconcile, the next ACSC milestone should return to the mathematical geometry of the representation rather than immediately introducing another arithmetic coordinate.
+
+This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.
+
+
+
+At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
+
 The initial ACSC mathematical specification v0.1 is complete. Its subsequent finite-cohort collision, fiber, and torsion screens have identified non-injectivity of the core signature and a partial torsion refinement (22/111 original pairs separated). The next ACSC milestone is the Tamagawa/local-reduction screen, beginning with the frozen protocol and target scope. This does not imply that the other theory tracks depend on ACSC for their mathematical validity.
