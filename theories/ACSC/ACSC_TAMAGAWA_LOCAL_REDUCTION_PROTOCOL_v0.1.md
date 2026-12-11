@@ -120,17 +120,17 @@ The exact transformed \(a\)-invariants must be generated from the frozen input m
 
 Every one of the 222 curve classes is processed at every bad prime for all three fixed representatives (666 models total). Local minimalization is performed at each prime before local data are interpreted. Input models need not themselves be locally minimal.
 
-### 4.1 Primary implementation — SageMath generic local algorithm
+### 4.1 Primary implementation — SageMath rational-field local data via PARI
 
-For each representative and bad prime, first obtain a locally integral model using SageMath's rational-field method `E.local_integral_model(p)`. Verify `is_local_integral_model(p)` before applying Tate's algorithm. Then use the elliptic-curve local-data interface with the generic implementation explicitly selected on that locally integral, rationally isomorphic model:
+The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call \\(\mathbb Q\\).uniformizer() during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at (p=2) and (p=3). The generic path is therefore not used by the executable implementation.
+
+Use SageMath's rational-field local-data interface with the PARI implementation explicitly selected:
 
 ~~~python
-E_p = E.local_integral_model(p)
-assert E_p.is_local_integral_model(p)
-data = E_p.local_data(p, algorithm="generic", proof=True)
+data = E.local_data(p, algorithm="pari", proof=True)
 ~~~
 
-This preliminary step is required because the fixed rational-affine representative can have denominators at (p=2) or (p=3). The local integral model is only an input normalization; the original representative is retained in provenance and all three representative outputs must still agree. The generic Tate path is still used, not the PARI-backed default.
+For (E/mathbb Q), Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
 
 For every bad prime record:
 
@@ -141,9 +141,7 @@ For every bad prime record:
 - discriminant_valuation();
 - minimal_model().
 
-Do not rely on Sage's default algorithm="pari" path for the primary result. The Sage reference documents that this default uses PARI's ellglobalred implementation of Tate's algorithm over \(\mathbb Q\); the generic path is selected here to avoid treating a PARI-backed default as a separate implementation.
-
-For canonical encoding, map Sage's bad-reduction type values \(+1,-1,0\) to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
+For canonical encoding, map Sage's bad-reduction type values (+1,-1,0) to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
 
 ### 4.2 Independent implementation — Magma local information
 
@@ -154,7 +152,7 @@ Cross-check the same models and primes with Magma's rational elliptic-curve loca
 
 For multiplicative reduction, the split/nonsplit value is a required part of the candidate tuple because a Kodaira symbol \(I_n\) alone does not distinguish split from nonsplit multiplicative reduction. For additive reduction, encode the reduction class as **additive**; do not interpret Magma's split flag as a split/nonsplit additive classification.
 
-Sage's generic implementation and Magma are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
+Sage/PARI and Magma are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
 
 The software versions must be included in the machine-readable result. The implementation PR must pin the actual executable environment before the first prospective execution.
 
@@ -196,7 +194,7 @@ A mismatch is a failed representative-invariance check and prevents the affected
 
 ### Gate IV — independent implementation agreement
 
-For each representative and bad prime, compare Sage generic and Magma results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the \(f_p,\delta_p\) consistency checks.
+For each representative and bad prime, compare Sage/PARI and Magma results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the \(f_p,\delta_p\) consistency checks.
 
 A software disagreement, unavailable engine, or missing field remains **UNRESOLVED**. No majority vote or database fallback is allowed.
 

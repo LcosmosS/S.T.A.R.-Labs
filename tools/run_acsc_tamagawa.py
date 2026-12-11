@@ -489,7 +489,7 @@ def sage_reduction_class(value):
 
 def compute_sage(models):
     try:
-        from sage.all import EllipticCurve, QQ, ZZ
+        from sage.all import EllipticCurve, QQ
     except ImportError as exc:
         raise TamagawaError("run this command with SageMath (sage -python)") from exc
     try:
@@ -503,19 +503,14 @@ def compute_sage(models):
             curve = EllipticCurve([QQ(x) for x in model["ainvs"]])
             for p in model["bad_primes"]:
                 try:
-                    # The rational-affine representatives can have denominators at
-                    # p=2 or p=3. Sage's generic Tate path expects a p-integral
-                    # input model; move to a p-integral Q-isomorphic model first.
-                    # This uses Sage's rational-field local_integral_model method,
-                    # not the PARI-backed local-data default.
-                    sage_prime = ZZ(p)
-                    local_integral = curve.local_integral_model(sage_prime)
-                    if not local_integral.is_local_integral_model(sage_prime):
-                        raise TamagawaError("Sage local_integral_model did not produce a p-integral model")
-                    data = local_integral.local_data(sage_prime, algorithm="generic", proof=True)
+                    # SageMath 10.10's generic Tate path over QQ attempts to call
+                    # QQ.uniformizer(). Use the explicit rational-field PARI path.
+                    # PARI ellglobalred accepts rational Weierstrass input models,
+                    # including nonintegral representatives in this frozen cohort.
+                    data = curve.local_data(p, algorithm="pari", proof=True)
                     reduction = data.bad_reduction_type()
                     if reduction is None:
-                        raise TamagawaError("Sage returned good reduction at a pinned bad prime")
+                        raise TamagawaError("Sage/PARI returned good reduction at a pinned bad prime")
                     minimal = data.minimal_model()
                     records[(model["model_index"], p)] = {
                         "status": "OK",
@@ -524,9 +519,8 @@ def compute_sage(models):
                         "tamagawa_number": int(data.tamagawa_number()),
                         "conductor_exponent": int(data.conductor_valuation()),
                         "minimal_discriminant_valuation": int(data.discriminant_valuation()),
-                        "local_integral_model_ainvs": [rational_string(QQ(x)) for x in local_integral.ainvs()],
                         "minimal_model_ainvs": [rational_string(QQ(x)) for x in minimal.ainvs()],
-                        "algorithm": "SageMath local_integral_model + local_data generic",
+                        "algorithm": "SageMath local_data pari (PARI ellglobalred)",
                     }
                 except Exception as exc:
                     records[(model["model_index"], p)] = {
@@ -537,7 +531,7 @@ def compute_sage(models):
                 records[(model["model_index"], p)] = {
                     "status": "ERROR", "error_type": type(exc).__name__, "error": str(exc)[:1200],
                 }
-    return records, {"status": "AVAILABLE", "version": version, "algorithm": "generic"}
+    return records, {"status": "AVAILABLE", "version": version, "algorithm": "pari (PARI ellglobalred)"}
 
 
 def magma_rational(value):

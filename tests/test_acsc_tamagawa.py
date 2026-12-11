@@ -173,26 +173,26 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertEqual(counts, {"SEPARATED": 1, "NOT_SEPARATED": 0, "UNRESOLVED": 0})
         self.assertEqual(pairs["ACSC-COLLISION-001"]["status"], "SEPARATED")
 
-    def test_sage_generic_reference_example_when_run_inside_sage(self):
+    def test_sage_pari_reference_example_when_run_inside_sage(self):
         try:
             from sage.all import EllipticCurve
         except ImportError:
             self.skipTest("SageMath is not installed in this test process")
         curve = EllipticCurve([1, 0, 1, 4, -6])
-        at_two = curve.local_data(2, algorithm="generic", proof=True)
+        at_two = curve.local_data(2, algorithm="pari", proof=True)
         self.assertEqual(str(at_two.kodaira_symbol()), "I6")
         self.assertEqual(int(at_two.tamagawa_number()), 2)
         self.assertEqual(int(at_two.conductor_valuation()), 1)
         self.assertEqual(int(at_two.discriminant_valuation()), 6)
         self.assertEqual(int(at_two.bad_reduction_type()), -1)
-        at_seven = curve.local_data(7, algorithm="generic", proof=True)
+        at_seven = curve.local_data(7, algorithm="pari", proof=True)
         self.assertEqual(str(at_seven.kodaira_symbol()), "I3")
         self.assertEqual(int(at_seven.tamagawa_number()), 3)
         self.assertEqual(int(at_seven.bad_reduction_type()), 1)
 
-    def test_sage_generic_handles_rational_affine_models_at_two_and_three(self):
+    def test_sage_pari_handles_rational_affine_models_at_two_and_three(self):
         try:
-            from sage.all import EllipticCurve, QQ, ZZ
+            from sage.all import EllipticCurve, QQ
         except ImportError:
             self.skipTest("SageMath is not installed in this test process")
         base = EllipticCurve([0, -1, 0, -1537, 23713])  # frozen cohort label 192.b1
@@ -202,12 +202,8 @@ class TamagawaInvariantTests(unittest.TestCase):
         )
         represented = EllipticCurve([QQ(x) for x in affine])
         for p in (2, 3):
-            sage_prime = ZZ(p)
-            self.assertFalse(represented.is_local_integral_model(sage_prime))
-            integral = represented.local_integral_model(sage_prime)
-            self.assertTrue(integral.is_local_integral_model(sage_prime))
-            local = integral.local_data(sage_prime, algorithm="generic", proof=True)
-            reference = base.local_data(sage_prime, algorithm="generic", proof=True)
+            local = represented.local_data(p, algorithm="pari", proof=True)
+            reference = base.local_data(p, algorithm="pari", proof=True)
             self.assertEqual(str(local.kodaira_symbol()), str(reference.kodaira_symbol()))
             self.assertEqual(int(local.tamagawa_number()), int(reference.tamagawa_number()))
             self.assertEqual(int(local.conductor_valuation()), int(reference.conductor_valuation()))
