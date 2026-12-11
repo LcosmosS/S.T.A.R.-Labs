@@ -1008,7 +1008,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             "source": source, "source_verification": scope["source_verification"],
         },
         "environment": {
-            "python_version": platform.python_version(), "platform": platform.platform(),
+            "python_version": platform.python_version(), "platform": platform.system(),
             "sage": sage_engine, "magma": magma_engine,
             "implementation_fingerprint": implementation_fingerprint_data,
             "magma_output_policy": "Magma is an independent required check; unavailable results remain unresolved.",

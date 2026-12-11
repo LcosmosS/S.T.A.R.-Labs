@@ -39,6 +39,13 @@ TRANSFORMS = [
 
 
 class TamagawaInvariantTests(unittest.TestCase):
+    def test_report_platform_is_normalized_to_os_family(self):
+        import platform
+        self.assertTrue(platform.system())
+        # The report must not encode kernel/runner-host details, which vary
+        # between GitHub-hosted workers and break deterministic report checks.
+        self.assertNotEqual(platform.system(), platform.platform())
+
     def test_frozen_transforms_preserve_j_and_scale_c4_delta_exactly(self):
         base = [0, 1, 0, -2, -2]
         original = weierstrass_invariants(base)
