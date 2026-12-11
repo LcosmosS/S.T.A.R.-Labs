@@ -10,7 +10,7 @@ on:
       - "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
       - "reports/ACSC-TORSION-001/torsion_pilot_report.json"
       - "reports/ACSC-TORSION-002/independent_torsion_certification.json"
-      - "reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json"
+      - "reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json"
       - "tools/run_acsc_tamagawa.py"
       - "tools/acsc_tamagawa_magma.template.m"
       - "tests/test_acsc_tamagawa.py"
@@ -52,7 +52,7 @@ jobs:
       - name: Validate generated report and committed report
         env:
           ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
-          ACSC_COMMITTED_REPORT: reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+          ACSC_COMMITTED_REPORT: reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json
         run: |
           sage -python - <<'PY'
           import json
