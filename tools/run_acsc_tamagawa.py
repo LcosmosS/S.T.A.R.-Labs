@@ -19,10 +19,9 @@ from pathlib import Path
 PROTOCOL_ID = "ACSC-TAMAGAWA-001"
 RUNNER_VERSION = "0.2.0"
 MAGMA_TEMPLATE = Path("tools/acsc_tamagawa_magma.template.m")
-OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json")
+OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json")
 IMPLEMENTATION_FILES = (
     "tools/run_acsc_tamagawa.py",
-    "tools/acsc_tamagawa_magma.template.m",
     "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
 )
 PAIR_STATUSES = ("SEPARATED", "NOT_SEPARATED", "UNRESOLVED")
