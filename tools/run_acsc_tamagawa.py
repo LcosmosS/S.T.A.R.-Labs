@@ -22,7 +22,7 @@ MAGMA_TEMPLATE = Path("tools/acsc_tamagawa_magma.template.m")
 OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json")
 IMPLEMENTATION_FILES = (
     "tools/run_acsc_tamagawa.py",
-    "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+    "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md",
 )
 PAIR_STATUSES = ("SEPARATED", "NOT_SEPARATED", "UNRESOLVED")
 JOINT_STATUSES = ("SEPARATED_BY_TORSION", "SEPARATED_BY_LOCAL_AFTER_TORSION",
