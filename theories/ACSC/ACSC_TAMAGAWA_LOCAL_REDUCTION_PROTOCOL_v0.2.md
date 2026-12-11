@@ -2,7 +2,7 @@
 
 **Protocol ID:** ACSC-TAMAGAWA-001  
 **Version:** 0.2 amendment to v0.1  
-**Status:** Sage/PARI baseline executed; dual-algorithm Sage cross-check specified for PR #14  
+**Status:** Dual-algorithm Sage computation executed; report publication and final freshness check in PR #14  
 **Research track:** Arithmetic–Cosmic Structure Conjecture (ACSC)  
 **Domain:** Elliptic curves over \(\mathbb Q\), represented by rational-isomorphism classes
 
@@ -207,9 +207,6 @@ Dual-algorithm agreement within SageMath must not be described as independent so
 
 ### Gate V — finite-cohort discrimination
 
-
-### Gate V — finite-cohort discrimination
-
 Only after Gates I–IV pass for both endpoints may a pair be classified using \(\mathcal L\). Compare the full prime-indexed canonical tuples exactly.
 
 For every original collision pair, report:
@@ -315,8 +312,8 @@ sage -python tools/run_acsc_tamagawa.py \
 
 The runner computes every frozen model/prime row with both `algorithm="pari"` and `algorithm="generic", globally=True`. It compares the canonical Kodaira symbol, reduction class, Tamagawa number, conductor exponent, and minimal-discriminant valuation. A discrepancy or unavailable result is retained explicitly and does not produce a certified pair-level local separation.
 
-The workflow generates a fresh report in the runner temporary directory, compares the full deterministic JSON with the committed report, and uploads the generated artifact. It uses `contents: read` permissions and checkout credentials are not persisted. It does not push to the PR branch or call a GitHub Contents API write token.
+The computation job runs with `contents: read` and checkout credentials are not persisted. It generates the deterministic report in a temporary directory, validates source, scope, row counts, algorithm agreement, invariance, and pair accounting, then uploads the JSON artifact. A separate publisher job runs only for a same-repository pull request after the computation job succeeds. That job has narrowly scoped `contents: write` and `actions: write` permissions, checks out the PR branch without persisted credentials, commits the exact validated artifact if it differs, and dispatches a fresh run on the updated branch. The dispatch run is read-only and must confirm full JSON equality with the newly generated report. Fork PRs do not run the publisher job. This separates computation from report publication and makes the report update visible as an ordinary commit in the open PR.
 
-The Sage/PARI and Sage-generic paths are different algorithms within one SageMath software stack. A successful comparison closes the v0.2 dual-algorithm evidence loop, but does **not** establish independent software-stack replication. Magma remains a deferred third-system check if access becomes available. A workflow can pass its code, schema, and report-freshness checks while the scientific result remains partial; report status, not a green action alone, determines the evidence classification.
+The Sage/PARI and Sage-generic paths are different algorithms within one SageMath software stack. A successful comparison closes the v0.2 dual-algorithm evidence loop, but does **not** establish independent software-stack replication. Magma remains a deferred third-system check if access becomes available. A workflow can pass its code and schema checks while the scientific result remains partial; report status, not a green action alone, determines the evidence classification. The second, read-only workflow-dispatch run establishes report freshness for the committed PR head.
 
 The runner verifies the protocol-pinned target-scope blob ID, all frozen-source Git blob IDs and raw SHA-256 values, all source rows and fiber-pair reconstruction, and both completed torsion reports before computation. The report fingerprint hashes the active runner and this v0.2 protocol; the report is excluded from its own fingerprint. The JSON is published atomically and contains no floating-point arithmetic. No Tamagawa or local-reduction coordinate is added to the ACSC signature by this experiment.
