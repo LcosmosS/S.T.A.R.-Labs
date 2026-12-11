@@ -486,12 +486,19 @@ def atomic_write_json(destination: Path, report):
             previous_status = previous.get("protocol", {}).get("status")
             next_status = report.get("protocol", {}).get("status")
             verification_strength = {
+                # Legacy v0.1 report statuses remain readable during the transition.
                 "SAGE_COMPUTATION_INCOMPLETE": 1,
                 "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE": 1,
+                "SAGE_PARI_COMPUTATION_INCOMPLETE": 1,
+                "PARTIAL_SAGE_PARI_ONLY_GENERIC_UNAVAILABLE": 1,
                 "TWO_ENGINE_INCOMPLETE": 2,
+                "DUAL_ALGORITHM_INCOMPLETE": 2,
                 "TWO_ENGINE_DISAGREEMENT": 3,
                 "COMPUTED_WITH_INVARIANCE_FAILURES": 3,
+                "DUAL_ALGORITHM_DISAGREEMENT": 3,
+                "DUAL_ALGORITHM_INVARIANCE_INCOMPLETE": 3,
                 "COMPLETE": 4,
+                "DUAL_ALGORITHM_AGREEMENT": 4,
             }
             if verification_strength.get(previous_status, 0) > verification_strength.get(next_status, 0):
                 raise TamagawaError(
