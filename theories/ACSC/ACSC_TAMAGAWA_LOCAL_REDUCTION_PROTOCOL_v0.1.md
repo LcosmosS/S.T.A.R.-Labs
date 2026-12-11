@@ -278,3 +278,27 @@ This experiment does not:
 2. [Magma Handbook: Curves over the Rationals — Local Invariants](https://docs.magma-maths.org/ArithmeticGeometry/EllipticCurvesOverQAndNumberFields/intro-2.html) — **BadPrimes**, **TamagawaNumber**, **LocalInformation**, and **ReductionType**.
 3. J. Tate, "Algorithm for determining the type of a singular fiber in an elliptic pencil," in *Modular Functions of One Variable IV*, Lecture Notes in Mathematics 476 (1975).
 4. J. H. Silverman, *The Arithmetic of Elliptic Curves*, Chapter IV, §9.
+## 10. Implementation and reproducibility
+
+The reference implementation is:
+
+- Python/Sage orchestration: \`tools/run_acsc_tamagawa.py\`;
+- Magma batch adapter template: \`tools/acsc_tamagawa_magma.template.m\`;
+- exact regression tests: \`tests/test_acsc_tamagawa.py\`;
+- GitHub Actions workflow: \`.github/workflows/acsc-tamagawa.yml\`;
+- machine-readable output: \`reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json\`.
+
+Run the regression suite and Sage computation from the repository root with SageMath 10.10:
+
+~~~bash
+sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
+sage -python tools/run_acsc_tamagawa.py \
+  --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+  --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+~~~
+
+For the independent Magma path, install and license Magma separately and make its executable available on \`PATH\`, or set \`MAGMA_EXECUTABLE\` to its command. The runner generates a batch input from the frozen cohort and invokes \`LocalInformation(E,p)\` and \`ReductionType(E,p)\`. Magma's local minimal models are retained as provenance. The repository does not distribute Magma or its license.
+
+The workflow runs SageMath 10.10 and the regression tests on every relevant same-repository pull request. It invokes Magma when a licensed executable is available to the runner. When Magma is unavailable, the workflow may publish a **partial Sage-only diagnostic report** using \`--allow-missing-magma\`: the report retains Sage results, marks Magma as unavailable, classifies local-only and incremental local outcomes as \`UNRESOLVED\`, and does not claim cross-engine agreement. The 22 pairs already separated by certified torsion remain \`SEPARATED_BY_TORSION\`; the remaining 89 joint outcomes stay unresolved until Magma verification is supplied.
+
+The runner verifies the target-scope and frozen-source Git blob IDs, raw SHA-256 values, all source rows and fiber-pair reconstruction, and both completed torsion reports before computation. The JSON report is published atomically and contains no floating-point arithmetic. The report is a finite-cohort result only; it does not modify the ACSC signature.

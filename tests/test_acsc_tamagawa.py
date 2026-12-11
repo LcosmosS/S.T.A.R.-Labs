@@ -1,0 +1,195 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+from tools.run_acsc_tamagawa import (
+    TamagawaError,
+    canonical_reduction_class,
+    compare_engines,
+    compare_signatures,
+    git_blob_oid,
+    magma_rational,
+    parse_magma_tsv,
+    rational_string,
+    transform_ainvs,
+    validate_output_destination,
+    verify_torsion_baseline,
+    verify_transform_invariants,
+    weierstrass_invariants,
+)
+
+
+TRANSFORMS = [
+    {"id": "identity", "u": "1", "r": "0", "s": "0", "t": "0"},
+    {"id": "integral_translation", "u": "1", "r": "1", "s": "0", "t": "0"},
+    {"id": "rational_affine", "u": "2", "r": "1/3", "s": "-1/2", "t": "2/5"},
+]
+
+
+class TamagawaInvariantTests(unittest.TestCase):
+    def test_frozen_transforms_preserve_j_and_scale_c4_delta_exactly(self):
+        base = [0, 1, 0, -2, -2]
+        original = weierstrass_invariants(base)
+        self.assertNotEqual(original["delta"], 0)
+        for spec in TRANSFORMS:
+            transformed = transform_ainvs(base, spec)
+            verify_transform_invariants(base, transformed, spec)
+            result = weierstrass_invariants(transformed)
+            u = Fraction(spec["u"])
+            self.assertEqual(result["j"], original["j"])
+            self.assertEqual(result["c4"], original["c4"] / u**4)
+            self.assertEqual(result["delta"], original["delta"] / u**12)
+
+    def test_rational_affine_coefficients_match_frozen_torsion_transform(self):
+        values = transform_ainvs([0, 1, 0, -2, -2], TRANSFORMS[2])
+        self.assertEqual(
+            [rational_string(x) for x in values],
+            ["-1/2", "7/16", "1/10", "-3/80", "-113/2700"],
+        )
+
+    def test_git_blob_oid_hashes_git_header_and_exact_bytes(self):
+        raw = b"frozen bytes\n"
+        expected = hashlib.sha256(b"blob 13\0" + raw).hexdigest()
+        self.assertEqual(git_blob_oid(raw), expected)
+
+    def test_reduction_class_canonicalization(self):
+        self.assertEqual(canonical_reduction_class("Split multiplicative"), "split_multiplicative")
+        self.assertEqual(canonical_reduction_class("Nonsplit multiplicative"), "nonsplit_multiplicative")
+        self.assertEqual(canonical_reduction_class("Additive"), "additive")
+        self.assertEqual(canonical_reduction_class("Good"), "good")
+        with self.assertRaises(TamagawaError):
+            canonical_reduction_class("mystery")
+
+    def test_magma_rationals_are_explicitly_constructed_over_Q(self):
+        self.assertEqual(magma_rational(Fraction(-2, 3)), "(Q!(-2) / Q!(3))")
+        self.assertEqual(magma_rational(Fraction(7, 1)), "Q!(7)")
+        self.assertEqual(magma_rational(Fraction(0, 9)), "Q!(0)")
+
+    def test_local_tuple_comparison_is_exact(self):
+        same = [{
+            "prime": 2, "kodaira_symbol": "I2",
+            "reduction_class": "split_multiplicative", "tamagawa_number": 2,
+        }]
+        self.assertEqual(compare_signatures(same, same), ("NOT_SEPARATED", []))
+        other = [{
+            "prime": 2, "kodaira_symbol": "I2",
+            "reduction_class": "nonsplit_multiplicative", "tamagawa_number": 2,
+        }]
+        status, differences = compare_signatures(same, other)
+        self.assertEqual(status, "SEPARATED")
+        self.assertEqual(differences, [{"prime": 2, "fields": ["reduction_class"]}])
+        self.assertEqual(compare_signatures(None, []), ("UNRESOLVED", []))
+
+    def test_engine_comparison_checks_candidate_and_consistency_fields(self):
+        model = {"expected_local": {"2": {
+            "conductor_exponent": 1, "minimal_discriminant_valuation": 6,
+        }}}
+        sage = {
+            "status": "OK", "kodaira_symbol": "I6",
+            "reduction_class": "nonsplit_multiplicative", "tamagawa_number": 2,
+            "conductor_exponent": 1, "minimal_discriminant_valuation": 6,
+        }
+        magma = dict(sage, split_flag=False)
+        self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "AGREED")
+        magma["tamagawa_number"] = 3
+        self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "DISAGREEMENT")
+        self.assertEqual(compare_engines(sage, None, model, 2)["status"], "MAGMA_UNAVAILABLE")
+
+    def test_magma_tsv_requires_complete_unique_model_prime_rows(self):
+        models = [{"model_index": 1, "bad_primes": [2]}]
+        row = "1\t2\t6\t1\t2\tI6\tNonsplit multiplicative\tfalse\tLocal minimal model\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "out.tsv"
+            path.write_text(row)
+            parsed = parse_magma_tsv(path, models)
+            self.assertEqual(parsed[(1, 2)]["reduction_class"], "nonsplit_multiplicative")
+            self.assertIs(parsed[(1, 2)]["split_flag"], False)
+            path.write_text(row + row)
+            with self.assertRaisesRegex(TamagawaError, "duplicate"):
+                parse_magma_tsv(path, models)
+            path.write_text("1\t2\t6\t1\t2\tI6\tNonsplit multiplicative\tfalse\n")
+            with self.assertRaisesRegex(TamagawaError, "expected 9 fields"):
+                parse_magma_tsv(path, models)
+            path.write_text("")
+            with self.assertRaisesRegex(TamagawaError, "omitted"):
+                parse_magma_tsv(path, models)
+
+    def test_output_cannot_overwrite_frozen_input_or_symlink_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = root / "data" / "scope.json"
+            frozen = root / "data" / "cohort.json"
+            scope.parent.mkdir(parents=True)
+            scope.write_text(json.dumps({"source": {
+                "cohort_path": "data/cohort.json",
+                "snapshot_path": "data/cohort.json",
+                "snapshot_manifest_path": "data/cohort.json",
+                "fiber_report_path": "data/cohort.json",
+                "torsion_001_report_path": "data/cohort.json",
+                "torsion_002_report_path": "data/cohort.json",
+            }}))
+            frozen.write_text("{}")
+            with self.assertRaisesRegex(TamagawaError, "frozen input"):
+                validate_output_destination(scope, frozen, root)
+            alias = root / "reports" / "alias.json"
+            alias.parent.mkdir()
+            alias.symlink_to(frozen)
+            with self.assertRaisesRegex(TamagawaError, "frozen input"):
+                validate_output_destination(scope, alias, root)
+
+    def test_completed_torsion_reports_merge_to_22_89_zero(self):
+        cohort = {"pairs": [{
+            "pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b",
+        }]}
+        target = {
+            "pair_ids": ["ACSC-COLLISION-001"],
+            "curve_labels": ["a", "b"],
+            "torsion_baseline": {"collision_pair_status_counts": {
+                "SEPARATED": 1, "NOT_SEPARATED": 0, "UNRESOLVED": 0,
+            }},
+        }
+        curves1 = [
+            {"label": "a", "pari_base_structure": [2], "pari_base_order": 2,
+             "independent_python": {"status": "CERTIFIED", "candidate_structure": [2], "candidate_order": 2}},
+            {"label": "b", "pari_base_structure": [4], "pari_base_order": 4,
+             "independent_python": {"status": "UNRESOLVED_BOUND", "candidate_structure": [2], "candidate_order": 2}},
+        ]
+        curves2 = [{
+            "label": "b", "status": "CERTIFIED_AGREED", "pari_primary_structure": [4],
+            "exact_certificate": {"full_group_certified": True, "candidate_invariant_factors": [4]},
+        }]
+        reports = (
+            {"protocol_id": "ACSC-TORSION-001", "collision_pair_results": [{
+                "pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b", "status": "UNRESOLVED",
+            }], "curves": curves1},
+            {"protocol_id": "ACSC-TORSION-002", "collision_pair_results": [{
+                "pair_id": "ACSC-COLLISION-001", "left_label": "a", "right_label": "b", "status": "SEPARATED",
+            }], "curves": curves2},
+        )
+        _, pairs, counts = verify_torsion_baseline(target, cohort, reports)
+        self.assertEqual(counts, {"SEPARATED": 1, "NOT_SEPARATED": 0, "UNRESOLVED": 0})
+        self.assertEqual(pairs["ACSC-COLLISION-001"]["status"], "SEPARATED")
+
+    def test_sage_generic_reference_example_when_run_inside_sage(self):
+        try:
+            from sage.all import EllipticCurve
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        curve = EllipticCurve([1, 0, 1, 4, -6])
+        at_two = curve.local_data(2, algorithm="generic", proof=True)
+        self.assertEqual(str(at_two.kodaira_symbol()), "I6")
+        self.assertEqual(int(at_two.tamagawa_number()), 2)
+        self.assertEqual(int(at_two.conductor_valuation()), 1)
+        self.assertEqual(int(at_two.discriminant_valuation()), 6)
+        self.assertEqual(int(at_two.bad_reduction_type()), -1)
+        at_seven = curve.local_data(7, algorithm="generic", proof=True)
+        self.assertEqual(str(at_seven.kodaira_symbol()), "I3")
+        self.assertEqual(int(at_seven.tamagawa_number()), 3)
+        self.assertEqual(int(at_seven.bad_reduction_type()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

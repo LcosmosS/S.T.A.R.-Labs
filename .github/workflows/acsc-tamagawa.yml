@@ -1,0 +1,87 @@
+name: ACSC Tamagawa and Local Reduction Screen
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/ACSC-TAMAGAWA-001/**"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-COLLISION-001/**"
+      - "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
+      - "reports/ACSC-TORSION-001/torsion_pilot_report.json"
+      - "reports/ACSC-TORSION-002/independent_torsion_certification.json"
+      - "tools/run_acsc_tamagawa.py"
+      - "tools/acsc_tamagawa_magma.template.m"
+      - "tests/test_acsc_tamagawa.py"
+      - "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md"
+      - ".github/workflows/acsc-tamagawa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  local-reduction-tamagawa:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    container:
+      image: sagemath/sagemath:10.10
+      options: --user root
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Record SageMath environment
+        run: |
+          sage --version
+          sage -python -c "from sage.env import SAGE_VERSION; print('SAGE_VERSION=' + str(SAGE_VERSION))"
+      - name: Run exact regression tests
+        run: sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
+      - name: Run local reduction and Tamagawa screen
+        env:
+          MAGMA_EXECUTABLE: ${{ vars.MAGMA_EXECUTABLE }}
+        run: |
+          sage -python tools/run_acsc_tamagawa.py \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json \
+            --allow-missing-magma
+      - name: Validate report scope and accounting
+        run: |
+          sage -python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json").read_text())
+          scope = report["scope"]
+          summary = report["summary"]
+          assert scope["collision_pairs"] == 111
+          assert scope["rational_isomorphism_classes"] == 222
+          assert scope["expected_representative_models"] == 666
+          assert len(report["collision_pair_results"]) == 111
+          assert len(report["curves"]) == 222
+          assert sum(summary["local_only_pair_status_counts"].values()) == 111
+          assert sum(summary["joint_pair_status_counts"].values()) == 111
+          assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
+          assert report["provenance"]["source_verification"]["verified"] is True
+          assert sum(summary["additional_local_separation_beyond_torsion"]["status_counts"].values()) == 89
+          PY
+      - name: Upload reproducible local-data report
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-tamagawa-local-reduction-report
+          path: reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit reproducible report to pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+          if git diff --cached --quiet; then
+            echo "Local reduction report unchanged."
+          else
+            git commit -m "Record ACSC Tamagawa and local reduction screen"
+            git push origin "HEAD:$GITHUB_HEAD_REF"
+          fi
