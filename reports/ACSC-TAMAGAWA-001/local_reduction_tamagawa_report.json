@@ -67827,13 +67827,22 @@
     }
   ],
   "environment": {
+    "implementation_fingerprint": {
+      "algorithm": "sha256",
+      "files": {
+        "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md": "0ce6169d5fe72d40f105b16caf918a6ed476f045db55238b891800e8a8bceb61",
+        "tools/acsc_tamagawa_magma.template.m": "9f62eeca3ed75615c7f11c94a09521b06fe0afe39c2a9c9b4b4ee2dc1f9a7dae",
+        "tools/run_acsc_tamagawa.py": "6a71eef3c4ef8f11832e254dd924e471b9c99e384fe7ececf50a4deb6b6552c3"
+      },
+      "sha256": "f7e26cdc338781a8d9db1f656c3090c50ab971626fde03d276ba36f9b3f2a42b"
+    },
     "magma": {
-      "command": null,
-      "reason": "No licensed Magma executable was found on PATH or via --magma-command.",
+      "command": "magma",
+      "reason": "No licensed Magma executable was found. Configure MAGMA_EXECUTABLE as one executable path.",
       "status": "UNAVAILABLE"
     },
     "magma_output_policy": "Magma is an independent required check; unavailable results remain unresolved.",
-    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
     "python_version": "3.12.3",
     "sage": {
       "algorithm": "pari (PARI ellglobalred)",
@@ -67999,6 +68008,11 @@
       "SEPARATED": 0,
       "UNRESOLVED": 111
     },
+    "magma_local_row_status_counts": {
+      "ERROR": 0,
+      "OK": 0,
+      "UNAVAILABLE": 1560
+    },
     "representative_invariance_by_engine": {
       "cross_engine": {
         "FAIL": 0,
@@ -68025,6 +68039,11 @@
       "FAIL": 0,
       "PASS": 0,
       "UNRESOLVED": 222
+    },
+    "sage_local_row_status_counts": {
+      "ERROR": 0,
+      "OK": 1560,
+      "UNAVAILABLE": 0
     },
     "sage_pari_diagnostic_pair_status_counts": {
       "NOT_SEPARATED": 16,
