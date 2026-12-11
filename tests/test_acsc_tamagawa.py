@@ -11,6 +11,7 @@ from tools.run_acsc_tamagawa import (
     TamagawaError,
     canonical_reduction_class,
     compare_engines,
+    compute_sage_generic,
     compare_signatures,
     git_blob_oid,
     magma_rational,
@@ -112,7 +113,7 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "AGREED")
         magma["tamagawa_number"] = 3
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "DISAGREEMENT")
-        self.assertEqual(compare_engines(sage, None, model, 2)["status"], "MAGMA_UNAVAILABLE")
+        self.assertEqual(compare_engines(sage, None, model, 2)["status"], "GENERIC_UNAVAILABLE")
 
     def test_shipped_magma_template_markers_are_single_use(self):
         models = [{
@@ -299,43 +300,88 @@ class TamagawaInvariantTests(unittest.TestCase):
             self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
 
 
+
+    def test_sage_generic_handles_rational_affine_models_at_two_and_three(self):
+        try:
+            from sage.all import EllipticCurve, QQ
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        base_ainvs = [0, -1, 0, -1537, 23713]  # frozen cohort label 192.b1
+        base = EllipticCurve(base_ainvs)
+        affine = transform_ainvs(base_ainvs, TRANSFORMS[2])
+        represented = EllipticCurve([QQ(x) for x in affine])
+        for p in (2, 3):
+            # globally=True forces the principal ideal generator and avoids
+            # a RationalField.uniformizer() lookup in the generic Tate path.
+            local = represented.local_data(
+                p, algorithm="generic", proof=True, globally=True
+            )
+            reference = base.local_data(
+                p, algorithm="generic", proof=True, globally=True
+            )
+            pari = represented.local_data(p, algorithm="pari", proof=True)
+            self.assertEqual(str(local.kodaira_symbol()), str(reference.kodaira_symbol()))
+            self.assertEqual(int(local.tamagawa_number()), int(reference.tamagawa_number()))
+            self.assertEqual(int(local.conductor_valuation()), int(reference.conductor_valuation()))
+            self.assertEqual(int(local.discriminant_valuation()), int(reference.discriminant_valuation()))
+            self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
+            self.assertEqual(str(local.kodaira_symbol()), str(pari.kodaira_symbol()))
+            self.assertEqual(int(local.tamagawa_number()), int(pari.tamagawa_number()))
+
     def test_empty_magma_environment_value_falls_back_to_path_command(self):
         self.assertEqual(select_magma_command(None, ""), "magma")
         self.assertEqual(select_magma_command(None, None), "magma")
         self.assertEqual(select_magma_command(None, "/opt/magma/bin/magma"), "/opt/magma/bin/magma")
         self.assertEqual(select_magma_command("/custom/magma", "/opt/magma/bin/magma"), "/custom/magma")
 
+
     def test_report_status_distinguishes_unavailable_from_disagreement(self):
         sage = {"status": "AVAILABLE"}
+        generic = {"status": "AVAILABLE"}
         sage_rows = {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0}
-        magma_missing_rows = {"OK": 0, "ERROR": 0, "UNAVAILABLE": 1560}
+        generic_rows = {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0}
         all_pass = {
             "sage_pari": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
-            "overall": {"PASS": 0, "FAIL": 0, "UNRESOLVED": 222},
+            "sage_generic": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
+            "algorithm_agreement": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
+            "overall": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
         }
-        engines_missing = {
-            "AGREED": 0, "DISAGREEMENT": 0, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 1560,
+        comparisons_ok = {
+            "AGREED": 1560, "DISAGREEMENT": 0,
+            "SAGE_PARI_UNAVAILABLE": 0, "GENERIC_UNAVAILABLE": 0,
+        }
+        generic_missing = {"OK": 0, "ERROR": 0, "UNAVAILABLE": 1560}
+        self.assertEqual(
+            choose_report_status(
+                {"status": "UNAVAILABLE"}, sage, comparisons_ok, all_pass,
+                sage_rows, generic_missing,
+            ),
+            "PARTIAL_SAGE_PARI_ONLY_GENERIC_UNAVAILABLE",
+        )
+        comparisons_disagree = {
+            "AGREED": 1559, "DISAGREEMENT": 1,
+            "SAGE_PARI_UNAVAILABLE": 0, "GENERIC_UNAVAILABLE": 0,
         }
         self.assertEqual(
-            choose_report_status({"status": "UNAVAILABLE"}, sage, engines_missing, all_pass, sage_rows, magma_missing_rows),
-            "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE",
+            choose_report_status(
+                generic, sage, comparisons_disagree, all_pass, sage_rows, generic_rows,
+            ),
+            "DUAL_ALGORITHM_DISAGREEMENT",
         )
         self.assertEqual(
             choose_report_status(
-                {"status": "AVAILABLE"}, sage,
-                {"AGREED": 1559, "DISAGREEMENT": 1, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 0},
-                {**all_pass, "overall": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}},
-                sage_rows, {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0},
+                generic, sage, comparisons_ok,
+                {**all_pass, "sage_generic": {"PASS": 221, "FAIL": 0, "UNRESOLVED": 1}},
+                sage_rows, generic_rows,
             ),
-            "TWO_ENGINE_DISAGREEMENT",
+            "DUAL_ALGORITHM_INVARIANCE_INCOMPLETE",
         )
         self.assertEqual(
             choose_report_status(
-                {"status": "UNAVAILABLE"}, sage, engines_missing,
-                {**all_pass, "sage_pari": {"PASS": 221, "FAIL": 0, "UNRESOLVED": 1}},
-                sage_rows, magma_missing_rows,
+                generic, sage, comparisons_ok, all_pass, sage_rows,
+                {"OK": 1559, "ERROR": 1, "UNAVAILABLE": 0},
             ),
-            "SAGE_COMPUTATION_INCOMPLETE",
+            "DUAL_ALGORITHM_INCOMPLETE",
         )
 
     def test_implementation_fingerprint_is_content_based_and_deterministic(self):
