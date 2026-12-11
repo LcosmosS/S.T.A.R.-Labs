@@ -47,6 +47,12 @@ The joint pair classification is 22 already separated by torsion, 73 additionall
 
 The result is finite-cohort evidence only. It does not establish global injectivity, a canonical geometric structure, a physical correspondence, or permission to change the ACSC signature.
 
+## Proposed independent verification extension
+
+The proposed follow-on is documented in [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](../../theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md). It plans a separately authored pure-Python Tate implementation using exact integer-backed arithmetic, a pinned Hecke.jl local-data comparison, a committed LMFDB `ec_localdata` JSON/CSV snapshot used offline by CI, and an optional later eclib driver. It also specifies independent conductor-identity and Ogg-formula checks, finite-field root counting, and deterministic Weierstrass-transformation invariance tests.
+
+This is a planning document only. The active v0.2 execution continues to use the two existing SageMath algorithms. The Python engine, Hecke comparison, LMFDB snapshot, and eclib driver have not been implemented or executed by PR #14; they must be introduced as a separately versioned follow-on without changing the v0.2 report or its historical status.
+
 ## Output contract
 
 The active deterministic JSON result is:
