@@ -122,7 +122,7 @@ Every one of the 222 curve classes is processed at every bad prime for all three
 
 ### 4.1 Primary implementation — SageMath rational-field local data via PARI
 
-The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call \\(\mathbb Q\\).uniformizer() during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at $p=2$ and $p=3$. The generic path is therefore not used by the executable implementation. This is a documented implementation adjustment discovered before the cohort run; it does not alter the mathematical candidate tuple, the frozen cohort, or the pair-level decision rule.
+The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call a uniformizer method on `QQ` during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at $p=2$ and $p=3$. The generic path is therefore not used by the executable implementation. This is a documented implementation adjustment discovered before the cohort run; it does not alter the mathematical candidate tuple, the frozen cohort, or the pair-level decision rule.
 
 Use SageMath's rational-field local-data interface with the PARI implementation explicitly selected:
 
@@ -152,7 +152,7 @@ Cross-check the same models and primes with Magma's rational elliptic-curve loca
 
 For multiplicative reduction, the split/nonsplit value is a required part of the candidate tuple because a Kodaira symbol \(I_n\) alone does not distinguish split from nonsplit multiplicative reduction. For additive reduction, encode the reduction class as **additive**; do not interpret Magma's split flag as a split/nonsplit additive classification.
 
-Sage/PARI and Magma are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
+SageMath's explicit PARI-backed rational local-data route and Magma's local-information routines are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
 
 The software versions must be included in the machine-readable result. The implementation PR must pin the actual executable environment before the first prospective execution.
 

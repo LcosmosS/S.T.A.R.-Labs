@@ -749,7 +749,7 @@ def make_curve_results(curve_meta, sage_records, magma_records, comparisons):
                 "cross_engine": "PASS" if all_agreed else "UNRESOLVED",
                 "overall": overall,
             },
-            "sage_diagnostic_signature": sage_signature,
+            "sage_pari_diagnostic_signature": sage_signature,
             "magma_diagnostic_signature": magma_signature,
             "certified_local_signature": certified_signature,
             "representatives": representatives,
@@ -784,7 +784,7 @@ def classify_pairs(cohort, torsion_pairs, curve_results):
             left["certified_local_signature"], right["certified_local_signature"]
         )
         sage_status, sage_differences = compare_signatures(
-            left["sage_diagnostic_signature"], right["sage_diagnostic_signature"]
+            left["sage_pari_diagnostic_signature"], right["sage_pari_diagnostic_signature"]
         )
         magma_status, magma_differences = compare_signatures(
             left["magma_diagnostic_signature"], right["magma_diagnostic_signature"]
@@ -801,8 +801,8 @@ def classify_pairs(cohort, torsion_pairs, curve_results):
         results.append({
             "pair_id": pair_id, "left_label": left_label, "right_label": right_label,
             "torsion_status": torsion_status,
-            "sage_only_local_status": sage_status, "sage_only_differences": sage_differences,
-            "magma_only_local_status": magma_status, "magma_only_differences": magma_differences,
+            "sage_pari_diagnostic_local_status": sage_status, "sage_pari_diagnostic_differences": sage_differences,
+            "magma_diagnostic_local_status": magma_status, "magma_diagnostic_differences": magma_differences,
             "local_only_status": local_status, "local_only_differences": local_differences,
             "incremental_after_torsion_status": incremental, "joint_status": joint,
         })
@@ -825,11 +825,17 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
     curve_results = make_curve_results(curve_meta, sage_records, magma_records, comparisons)
     pair_results = classify_pairs(scope["cohort"], scope["torsion_pairs"], curve_results)
     local_counts = counts_for(pair_results, "local_only_status", PAIR_STATUSES)
-    sage_counts = counts_for(pair_results, "sage_only_local_status", PAIR_STATUSES)
-    magma_counts = counts_for(pair_results, "magma_only_local_status", PAIR_STATUSES)
+    sage_counts = counts_for(pair_results, "sage_pari_diagnostic_local_status", PAIR_STATUSES)
+    magma_counts = counts_for(pair_results, "magma_diagnostic_local_status", PAIR_STATUSES)
     joint_counts = counts_for(pair_results, "joint_status", JOINT_STATUSES)
     torsion_not_separated = [x for x in pair_results if x["torsion_status"] == "NOT_SEPARATED"]
     additional = counts_for(torsion_not_separated, "local_only_status", PAIR_STATUSES)
+    sage_pari_additional = counts_for(
+        torsion_not_separated, "sage_pari_diagnostic_local_status", PAIR_STATUSES
+    )
+    magma_additional = counts_for(
+        torsion_not_separated, "magma_diagnostic_local_status", PAIR_STATUSES
+    )
     comparison_values = list(comparisons.values())
     engine_counts = {
         status: sum(x["status"] == status for x in comparison_values)
@@ -875,8 +881,8 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             "representative_invariance_status_counts": invariance_counts,
             "engine_comparison_status_counts": engine_counts,
             "local_only_pair_status_counts": local_counts,
-            "sage_only_diagnostic_pair_status_counts": sage_counts,
-            "magma_only_diagnostic_pair_status_counts": magma_counts,
+            "sage_pari_diagnostic_pair_status_counts": sage_counts,
+            "magma_diagnostic_pair_status_counts": magma_counts,
             "incremental_after_torsion_pair_status_counts": {
                 "ALREADY_SEPARATED_BY_TORSION": joint_counts["SEPARATED_BY_TORSION"],
                 "SEPARATED_BY_LOCAL_AFTER_TORSION": joint_counts["SEPARATED_BY_LOCAL_AFTER_TORSION"],
@@ -885,14 +891,27 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             },
             "joint_pair_status_counts": joint_counts,
             "additional_local_separation_beyond_torsion": {
+                "verification_level": "Sage/PARI plus independent Magma agreement and representative invariance",
                 "torsion_not_separated_pairs": len(torsion_not_separated),
                 "status_counts": additional,
                 "confirmed_additional_separations": additional["SEPARATED"],
             },
+            "additional_sage_pari_diagnostic_separation_beyond_torsion": {
+                "verification_level": "single-engine diagnostic only; not an independently verified local result",
+                "torsion_not_separated_pairs": len(torsion_not_separated),
+                "status_counts": sage_pari_additional,
+                "diagnostic_only_separations": sage_pari_additional["SEPARATED"],
+            },
+            "additional_magma_diagnostic_separation_beyond_torsion": {
+                "verification_level": "Magma-only diagnostic; cannot certify without Sage/PARI agreement",
+                "torsion_not_separated_pairs": len(torsion_not_separated),
+                "status_counts": magma_additional,
+                "diagnostic_only_separations": magma_additional["SEPARATED"],
+            },
         },
         "non_claims": [
-            "A partial report with no Magma executable does not certify local invariants or pair separation.",
-            "Sage-only and Magma-only pair counts are diagnostics and are not independent verification.",
+            "A partial report with no Magma executable does not certify local invariants or pair separation; Sage/PARI diagnostic separations remain unverified.",
+            "Sage/PARI-only and Magma-only pair counts are diagnostics and are not independent verification.",
             "This finite cohort does not establish global injectivity or global fiber cardinalities.",
             "No Tamagawa or local-reduction coordinate is added to the ACSC v0.1 signature.",
             "No geometric, cosmological, physical, GLMPCT, ECC, RTCH, or unified S.T.A.R. correspondence is established.",
