@@ -111,7 +111,7 @@ class TamagawaInvariantTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             template = Path(tmp) / "template.m"
             template.write_text(
-                "Q := Rationals();\\nC := @@CASES@@;\\nO := @@OUTPUT@@;\\n",
+                "Q := Rationals();\nC := @@CASES@@;\nO := @@OUTPUT@@;\n",
                 encoding="utf-8",
             )
             rendered = render_magma_script(models, Path(tmp) / "output.tsv", template)
@@ -125,14 +125,14 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertIsNone(resolve_magma_executable(" /usr/bin/magma"))
         with tempfile.TemporaryDirectory() as tmp:
             executable = Path(tmp) / "magma test"
-            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             executable.chmod(0o755)
             self.assertEqual(resolve_magma_executable(str(executable)), str(executable.resolve()))
 
     def test_missing_magma_is_the_only_allowed_partial_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             template = Path(tmp) / "template.m"
-            template.write_text("Q := Rationals();\\n", encoding="utf-8")
+            template.write_text("Q := Rationals();\n", encoding="utf-8")
             with self.assertRaisesRegex(TamagawaError, "No licensed Magma"):
                 run_magma([], "definitely-not-a-real-magma-exe", template, allow_missing=False)
             records, status = run_magma([], "definitely-not-a-real-magma-exe", template, allow_missing=True)
@@ -192,10 +192,10 @@ class TamagawaInvariantTests(unittest.TestCase):
     def test_atomic_writer_preserves_existing_mode_and_writes_sorted_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "report.json"
-            destination.write_text('{"old": true}\\n', encoding="utf-8")
+            destination.write_text('{"old": true}\n', encoding="utf-8")
             destination.chmod(0o640)
             atomic_write_json(destination, {"z": 1, "a": 2})
-            self.assertEqual(destination.read_text(encoding="utf-8"), '{\\n  "a": 2,\\n  "z": 1\\n}\\n')
+            self.assertEqual(destination.read_text(encoding="utf-8"), '{\n  "a": 2,\n  "z": 1\n}\n')
             self.assertEqual(destination.stat().st_mode & 0o777, 0o640)
 
     def test_atomic_writer_refuses_to_downgrade_complete_report(self):
@@ -211,10 +211,10 @@ class TamagawaInvariantTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             executable = root / "fake-magma"
-            executable.write_text("#!/bin/sh\\nexit 17\\n", encoding="utf-8")
+            executable.write_text("#!/bin/sh\nexit 17\n", encoding="utf-8")
             executable.chmod(0o755)
             template = root / "template.m"
-            template.write_text("C := @@CASES@@;\\nO := @@OUTPUT@@;\\n", encoding="utf-8")
+            template.write_text("C := @@CASES@@;\nO := @@OUTPUT@@;\n", encoding="utf-8")
             with self.assertRaisesRegex(TamagawaError, "Magma execution failed"):
                 run_magma([], str(executable), template, allow_missing=True)
 
