@@ -173,13 +173,50 @@ class TamagawaInvariantTests(unittest.TestCase):
                 "torsion_002_report_path": "data/cohort.json",
             }}))
             frozen.write_text("{}")
+            verified_scope = {"target_scope": {"source": {
+                "cohort_path": "data/cohort.json",
+                "snapshot_path": "data/cohort.json",
+                "snapshot_manifest_path": "data/cohort.json",
+                "fiber_report_path": "data/cohort.json",
+                "torsion_001_report_path": "data/cohort.json",
+                "torsion_002_report_path": "data/cohort.json",
+            }}}
             with self.assertRaisesRegex(TamagawaError, "frozen input"):
-                validate_output_destination(scope, frozen, root)
+                validate_output_destination(verified_scope, scope, frozen, root)
             alias = root / "reports" / "alias.json"
             alias.parent.mkdir()
             alias.symlink_to(frozen)
             with self.assertRaisesRegex(TamagawaError, "frozen input"):
-                validate_output_destination(scope, alias, root)
+                validate_output_destination(verified_scope, scope, alias, root)
+
+    def test_atomic_writer_preserves_existing_mode_and_writes_sorted_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "report.json"
+            destination.write_text('{"old": true}\\n', encoding="utf-8")
+            destination.chmod(0o640)
+            atomic_write_json(destination, {"z": 1, "a": 2})
+            self.assertEqual(destination.read_text(encoding="utf-8"), '{\\n  "a": 2,\\n  "z": 1\\n}\\n')
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o640)
+
+    def test_atomic_writer_refuses_to_downgrade_complete_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "report.json"
+            original = {"protocol": {"status": "COMPLETE"}, "payload": [1, 2]}
+            destination.write_text(json.dumps(original), encoding="utf-8")
+            with self.assertRaisesRegex(TamagawaError, "complete report"):
+                atomic_write_json(destination, {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}})
+            self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), original)
+
+    def test_magma_execution_failure_is_not_hidden_by_partial_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            executable = root / "fake-magma"
+            executable.write_text("#!/bin/sh\\nexit 17\\n", encoding="utf-8")
+            executable.chmod(0o755)
+            template = root / "template.m"
+            template.write_text("C := @@CASES@@;\\nO := @@OUTPUT@@;\\n", encoding="utf-8")
+            with self.assertRaisesRegex(TamagawaError, "Magma execution failed"):
+                run_magma([], str(executable), template, allow_missing=True)
 
     def test_completed_torsion_reports_merge_to_22_89_zero(self):
         cohort = {"pairs": [{

@@ -441,7 +441,7 @@ def validate_output_destination(scope: dict, target_scope_path: Path,
     destination = candidate.resolve(strict=False)
     if destination in protected:
         raise TamagawaError("output destination resolves to a frozen input")
-    if destination == repo_root.resolve() or repo_root.resolve() in destination.parents and destination == repo_root.resolve():
+    if destination == repo_root.resolve():
         raise TamagawaError("output destination cannot be the repository root")
     return destination
 
