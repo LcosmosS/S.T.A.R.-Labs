@@ -282,11 +282,11 @@ This experiment does not:
 
 The reference implementation is:
 
-- Python/Sage orchestration: \`tools/run_acsc_tamagawa.py\`;
-- Magma batch adapter template: \`tools/acsc_tamagawa_magma.template.m\`;
-- exact regression tests: \`tests/test_acsc_tamagawa.py\`;
-- GitHub Actions workflow: \`.github/workflows/acsc-tamagawa.yml\`;
-- machine-readable output: \`reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json\`.
+- Python/Sage orchestration: `tools/run_acsc_tamagawa.py`;
+- Magma batch adapter template: `tools/acsc_tamagawa_magma.template.m`;
+- exact regression tests: `tests/test_acsc_tamagawa.py`;
+- GitHub Actions workflow: `.github/workflows/acsc-tamagawa.yml`;
+- machine-readable output: `reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json`.
 
 Run the regression suite and Sage computation from the repository root with SageMath 10.10:
 
@@ -297,8 +297,8 @@ sage -python tools/run_acsc_tamagawa.py \
   --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
 ~~~
 
-For the independent Magma path, install and license Magma separately and make its executable available on \`PATH\`, or set \`MAGMA_EXECUTABLE\` to its command. The runner generates a batch input from the frozen cohort and invokes \`LocalInformation(E,p)\` and \`ReductionType(E,p)\`. Magma's local minimal models are retained as provenance. The repository does not distribute Magma or its license.
+For the independent Magma path, install and license Magma separately and make its executable available on `PATH`, or set `MAGMA_EXECUTABLE` to its command. The runner generates a batch input from the frozen cohort and invokes `LocalInformation(E,p)` and `ReductionType(E,p)`. Magma's local minimal models are retained as provenance. The repository does not distribute Magma or its license.
 
-The workflow runs SageMath 10.10 and the regression tests on every relevant same-repository pull request. It invokes Magma when a licensed executable is available to the runner. When Magma is unavailable, the workflow may publish a **partial Sage-only diagnostic report** using \`--allow-missing-magma\`: the report retains Sage results, marks Magma as unavailable, classifies local-only and incremental local outcomes as \`UNRESOLVED\`, and does not claim cross-engine agreement. The 22 pairs already separated by certified torsion remain \`SEPARATED_BY_TORSION\`; the remaining 89 joint outcomes stay unresolved until Magma verification is supplied.
+The workflow runs SageMath 10.10 and the regression tests on every relevant same-repository pull request. It invokes Magma when a licensed executable is available to the runner. When Magma is unavailable, the workflow may publish a **partial Sage-only diagnostic report** using `--allow-missing-magma`: the report retains Sage results, marks Magma as unavailable, classifies local-only and incremental local outcomes as `UNRESOLVED`, and does not claim cross-engine agreement. The 22 pairs already separated by certified torsion remain `SEPARATED_BY_TORSION`; the remaining 89 joint outcomes stay unresolved until Magma verification is supplied.
 
 The runner verifies the target-scope and frozen-source Git blob IDs, raw SHA-256 values, all source rows and fiber-pair reconstruction, and both completed torsion reports before computation. The JSON report is published atomically and contains no floating-point arithmetic. The report is a finite-cohort result only; it does not modify the ACSC signature.

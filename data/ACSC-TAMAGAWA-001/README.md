@@ -2,14 +2,14 @@
 
 This directory contains the prospective target-scope lock and implementation notes for the exact local reduction and Tamagawa invariant screen.
 
-- \`target_scope.json\` pins the existing 222-class / 111-pair cohort from ACSC-TORSION-001.
+- `target_scope.json` pins the existing 222-class / 111-pair cohort from ACSC-TORSION-001.
 - The source cohort, original LMFDB snapshot, fiber report, and completed torsion reports are pinned by SHA-256 and Git blob object IDs.
 - The three representative transformations are inherited unchanged from the torsion cohort.
 - No live LMFDB acquisition is performed.
 
 ## Runner and output
 
-The implementation is \`tools/run_acsc_tamagawa.py\`, with a Magma batch template at \`tools/acsc_tamagawa_magma.template.m\`. It processes all bad primes for the 666 fixed representative models using SageMath's generic local-data algorithm, and invokes Magma's \`LocalInformation\` / \`ReductionType\` routines when a licensed Magma executable is configured.
+The implementation is `tools/run_acsc_tamagawa.py`, with a Magma batch template at `tools/acsc_tamagawa_magma.template.m`. It processes all bad primes for the 666 fixed representative models using SageMath's generic local-data algorithm, and invokes Magma's `LocalInformation` / `ReductionType` routines when a licensed Magma executable is configured.
 
 Run from the repository root:
 
@@ -20,15 +20,15 @@ sage -python tools/run_acsc_tamagawa.py \
   --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
 ~~~
 
-Set \`MAGMA_EXECUTABLE\` or put \`magma\` on \`PATH\` to enable the independent Magma computation. Magma and its license are not distributed with this repository.
+Set `MAGMA_EXECUTABLE` or put `magma` on `PATH` to enable the independent Magma computation. Magma and its license are not distributed with this repository.
 
-The GitHub Actions workflow runs SageMath 10.10. If Magma is not available to that runner, it commits a partial Sage-only diagnostic report: Magma agreement is marked unavailable; local-only and incremental local separation remain \`UNRESOLVED\`; the 22 already-certified torsion separations remain identified separately. A partial report is not a completed two-engine experiment.
+The GitHub Actions workflow runs SageMath 10.10. If Magma is not available to that runner, it commits a partial Sage-only diagnostic report: Magma agreement is marked unavailable; local-only and incremental local separation remain `UNRESOLVED`; the 22 already-certified torsion separations remain identified separately. A partial report is not a completed two-engine experiment.
 
 ## Output contract
 
 The reproducible JSON result is:
 
-\`reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json\`
+`reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json`
 
 It keeps separate:
 - local-only separation across the 111 core-signature collision pairs;
