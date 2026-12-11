@@ -311,10 +311,26 @@ def verify_target_scope(target_scope_path: Path, repo_root: Path):
 
     cohort = json.loads(raw_inputs["cohort_path"].decode("utf-8"))
     snapshot_raw = raw_inputs["snapshot_path"]
+    manifest = json.loads(raw_inputs["snapshot_manifest_path"].decode("utf-8"))
     fiber = json.loads(raw_inputs["fiber_report_path"].decode("utf-8"))
     report1 = json.loads(raw_inputs["torsion_001_report_path"].decode("utf-8"))
     report2 = json.loads(raw_inputs["torsion_002_report_path"].decode("utf-8"))
     provenance = cohort.get("provenance", {})
+    if manifest.get("sha256") != source["snapshot_sha256"]:
+        raise TamagawaError("snapshot manifest SHA-256 does not identify the frozen snapshot")
+    if manifest.get("record_count") != target["expected_counts"]["source_snapshot_records"]:
+        raise TamagawaError("snapshot manifest record count differs from target scope")
+    for report_name, report in (("PR #10", report1), ("PR #11", report2)):
+        report_provenance = report.get("provenance", {})
+        for key in ("cohort_sha256", "snapshot_sha256", "fiber_report_sha256"):
+            if report_provenance.get(key) != source[key]:
+                raise TamagawaError(f"{report_name} provenance {key} differs from target scope")
+    if report2.get("provenance", {}).get("report_git_blob_oid") != source["torsion_001_report_git_blob_oid"]:
+        raise TamagawaError("PR #11 does not pin the exact committed PR #10 torsion report")
+    if report2.get("provenance", {}).get("source_verification", {}).get("snapshot_sha256_verified") is not True:
+        raise TamagawaError("PR #11 source verification did not confirm the frozen snapshot")
+    if report2.get("provenance", {}).get("source_verification", {}).get("fiber_report_sha256_verified") is not True:
+        raise TamagawaError("PR #11 source verification did not confirm the frozen fiber report")
     if sha256_bytes(snapshot_raw) != provenance.get("snapshot_sha256"):
         raise TamagawaError("cohort provenance does not match frozen snapshot bytes")
     if sha256_bytes(raw_inputs["fiber_report_path"]) != provenance.get("fiber_report_sha256"):
