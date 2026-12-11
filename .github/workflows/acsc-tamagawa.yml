@@ -1,0 +1,142 @@
+name: ACSC Tamagawa and Local Reduction Screen
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/ACSC-TAMAGAWA-001/**"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-COLLISION-001/**"
+      - "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
+      - "reports/ACSC-TORSION-001/torsion_pilot_report.json"
+      - "reports/ACSC-TORSION-002/independent_torsion_certification.json"
+      - "reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json"
+      - "tools/run_acsc_tamagawa.py"
+      - "tools/acsc_tamagawa_magma.template.m"
+      - "tests/test_acsc_tamagawa.py"
+      - "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md"
+      - ".github/workflows/acsc-tamagawa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-reduction-tamagawa:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    runs-on: ubuntu-latest
+    container:
+      image: sagemath/sagemath:10.10
+      options: --user root
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          persist-credentials: false
+      - name: Record SageMath environment
+        run: |
+          sage --version
+          sage -python -c "from sage.env import SAGE_VERSION; print('SAGE_VERSION=' + str(SAGE_VERSION))"
+      - name: Run exact regression tests
+        run: sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
+      - name: Run local reduction and Tamagawa screen
+        env:
+          MAGMA_EXECUTABLE: ${{ vars.MAGMA_EXECUTABLE }}
+          ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
+        run: |
+          sage -python tools/run_acsc_tamagawa.py \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --output "$ACSC_GENERATED_REPORT" \
+            --allow-missing-magma
+      - name: Validate generated report and committed report
+        env:
+          ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
+          ACSC_COMMITTED_REPORT: reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json
+        run: |
+          sage -python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          generated = json.loads(Path(os.environ["ACSC_GENERATED_REPORT"]).read_text())
+          committed_path = Path(os.environ["ACSC_COMMITTED_REPORT"])
+          if not committed_path.is_file():
+              raise SystemExit("Committed Tamagawa report is missing; commit the generated artifact.")
+          committed = json.loads(committed_path.read_text())
+          if committed != generated:
+              expected = generated["environment"]["implementation_fingerprint"]["sha256"]
+              actual = committed.get("environment", {}).get("implementation_fingerprint", {}).get("sha256")
+              raise SystemExit(
+                  "Committed report is stale or differs from fresh output. "
+                  f"Expected implementation fingerprint {expected}; committed {actual}. "
+                  "Download the workflow artifact and commit its JSON."
+              )
+
+          scope = generated["scope"]
+          summary = generated["summary"]
+          assert scope["collision_pairs"] == 111
+          assert scope["rational_isomorphism_classes"] == 222
+          assert scope["expected_representative_models"] == 666
+          assert len(generated["collision_pair_results"]) == 111
+          assert len(generated["curves"]) == 222
+          assert sum(summary["local_only_pair_status_counts"].values()) == 111
+          assert sum(summary["joint_pair_status_counts"].values()) == 111
+          assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
+          assert generated["provenance"]["source_verification"]["verified"] is True
+
+          sage_rows = summary["sage_local_row_status_counts"]
+          assert sage_rows["ERROR"] == 0, "Sage local computations contain errors"
+          assert sage_rows["UNAVAILABLE"] == 0
+          assert sage_rows["OK"] == scope["model_prime_rows_expected"]
+          assert summary["representative_invariance_by_engine"]["sage_pari"] == {
+              "PASS": 222, "FAIL": 0, "UNRESOLVED": 0
+          }
+
+          magma_rows = summary["magma_local_row_status_counts"]
+          magma_status = generated["environment"]["magma"]["status"]
+          if magma_status == "AVAILABLE":
+              assert magma_rows["ERROR"] == 0, "Magma local computations contain errors"
+              assert magma_rows["UNAVAILABLE"] == 0
+              assert magma_rows["OK"] == scope["model_prime_rows_expected"]
+              assert generated["protocol"]["status"] in {
+                  "COMPLETE", "TWO_ENGINE_DISAGREEMENT", "COMPUTED_WITH_INVARIANCE_FAILURES"
+              }
+          else:
+              assert magma_status == "UNAVAILABLE"
+              assert generated["protocol"]["status"] == "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"
+              assert magma_rows["OK"] == 0
+              assert magma_rows["ERROR"] == 0
+              assert magma_rows["UNAVAILABLE"] == scope["model_prime_rows_expected"]
+              assert summary["local_only_pair_status_counts"] == {
+                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 111
+              }
+              assert summary["additional_local_separation_beyond_torsion"]["status_counts"] == {
+                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 89
+              }
+
+          invariance = summary["representative_invariance_by_engine"]
+          assert sum(invariance["sage_pari"].values()) == 222
+          assert sum(invariance["magma"].values()) == 222
+          assert sum(invariance["cross_engine"].values()) == 222
+          assert sum(invariance["overall"].values()) == 222
+          assert sum(summary["additional_local_separation_beyond_torsion"]["status_counts"].values()) == 89
+          assert sum(summary["additional_sage_pari_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
+          assert sum(summary["additional_magma_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
+
+          fingerprint = generated["environment"]["implementation_fingerprint"]
+          assert fingerprint["algorithm"] == "sha256"
+          assert set(fingerprint["files"]) == {
+              "tools/run_acsc_tamagawa.py",
+              "tools/acsc_tamagawa_magma.template.m",
+              "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+          }
+          PY
+      - name: Upload reproducible local-data report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-tamagawa-local-reduction-report
+          path: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
+          if-no-files-found: ignore
+          retention-days: 90

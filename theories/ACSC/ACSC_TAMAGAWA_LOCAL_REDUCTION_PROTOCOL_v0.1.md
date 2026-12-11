@@ -120,11 +120,17 @@ The exact transformed \(a\)-invariants must be generated from the frozen input m
 
 Every one of the 222 curve classes is processed at every bad prime for all three fixed representatives (666 models total). Local minimalization is performed at each prime before local data are interpreted. Input models need not themselves be locally minimal.
 
-### 4.1 Primary implementation — SageMath generic local algorithm
+### 4.1 Primary implementation — SageMath rational-field local data via PARI
 
-Use SageMath's elliptic-curve local-data interface with the generic implementation explicitly selected:
+The first implementation attempted SageMath's generic Tate path as originally proposed. In SageMath 10.10 that path fails over the rational field: the implementation attempts to call a uniformizer method on `QQ` during Tate's algorithm. This was reproduced on the fixed rational-affine representatives at $p=2$ and $p=3$. The generic path is therefore not used by the executable implementation. This is a documented implementation adjustment discovered before the cohort run; it does not alter the mathematical candidate tuple, the frozen cohort, or the pair-level decision rule.
 
-E.local_data(p, algorithm="generic", proof=True).
+Use SageMath's rational-field local-data interface with the PARI implementation explicitly selected:
+
+~~~python
+data = E.local_data(p, algorithm="pari", proof=True)
+~~~
+
+For $E/\mathbb Q$, Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
 
 For every bad prime record:
 
@@ -135,9 +141,7 @@ For every bad prime record:
 - discriminant_valuation();
 - minimal_model().
 
-Do not rely on Sage's default algorithm="pari" path for the primary result. The Sage reference documents that this default uses PARI's ellglobalred implementation of Tate's algorithm over \(\mathbb Q\); the generic path is selected here to avoid treating a PARI-backed default as a separate implementation.
-
-For canonical encoding, map Sage's bad-reduction type values \(+1,-1,0\) to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
+For canonical encoding, map Sage's bad-reduction type values $+1,-1,0$ to **split_multiplicative**, **nonsplit_multiplicative**, and **additive**, respectively.
 
 ### 4.2 Independent implementation — Magma local information
 
@@ -148,7 +152,7 @@ Cross-check the same models and primes with Magma's rational elliptic-curve loca
 
 For multiplicative reduction, the split/nonsplit value is a required part of the candidate tuple because a Kodaira symbol \(I_n\) alone does not distinguish split from nonsplit multiplicative reduction. For additive reduction, encode the reduction class as **additive**; do not interpret Magma's split flag as a split/nonsplit additive classification.
 
-Sage's generic implementation and Magma are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
+SageMath's explicit PARI-backed rational local-data route and Magma's local-information routines are distinct software implementations of local reduction algorithms. Record the exact SageMath and Magma release/build identifiers, runtime environment, and command/API path used. A missing Magma result, failed computation, or disagreement is **UNRESOLVED** for that model/prime; do not silently substitute a database field or a second call to the same backend.
 
 The software versions must be included in the machine-readable result. The implementation PR must pin the actual executable environment before the first prospective execution.
 
@@ -190,7 +194,7 @@ A mismatch is a failed representative-invariance check and prevents the affected
 
 ### Gate IV — independent implementation agreement
 
-For each representative and bad prime, compare Sage generic and Magma results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the \(f_p,\delta_p\) consistency checks.
+For each representative and bad prime, compare Sage/PARI and Magma results after canonical encoding. Record field-level differences, not only a single Boolean. Require agreement on the candidate tuple and on the \(f_p,\delta_p\) consistency checks.
 
 A software disagreement, unavailable engine, or missing field remains **UNRESOLVED**. No majority vote or database fallback is allowed.
 
@@ -242,7 +246,7 @@ Canonical encodings:
 - Weierstrass coefficients and any rational quantities: reduced rational strings;
 - absent or uncertified information: explicit status and reason, never a fabricated numerical default.
 
-The report must include every target pair exactly once. Its summary counts must reconcile with the 111 pair records. The full prime-indexed local tuples must be retained; a product of Tamagawa numbers alone is insufficient.
+The report must include every target pair exactly once. Its summary counts must reconcile with the 111 pair records. The summary must keep three distinct measures: cross-engine verified local-only classifications, cross-engine verified incremental classifications among the 89 torsion-unseparated pairs, and the joint core-plus-torsion-plus-local classification. Sage/PARI-only and Magma-only diagnostic classifications must also be reported separately and explicitly marked as single-engine diagnostics. The full prime-indexed local tuples must be retained; a product of Tamagawa numbers alone is insufficient.
 
 ## 7. Decision rule and next steps
 
@@ -278,3 +282,29 @@ This experiment does not:
 2. [Magma Handbook: Curves over the Rationals — Local Invariants](https://docs.magma-maths.org/ArithmeticGeometry/EllipticCurvesOverQAndNumberFields/intro-2.html) — **BadPrimes**, **TamagawaNumber**, **LocalInformation**, and **ReductionType**.
 3. J. Tate, "Algorithm for determining the type of a singular fiber in an elliptic pencil," in *Modular Functions of One Variable IV*, Lecture Notes in Mathematics 476 (1975).
 4. J. H. Silverman, *The Arithmetic of Elliptic Curves*, Chapter IV, §9.
+## 10. Implementation and reproducibility
+
+The reference implementation is:
+
+- Python/Sage orchestration: `tools/run_acsc_tamagawa.py`;
+- Magma batch adapter template: `tools/acsc_tamagawa_magma.template.m`;
+- exact regression tests: `tests/test_acsc_tamagawa.py`;
+- GitHub Actions workflow: `.github/workflows/acsc-tamagawa.yml`;
+- machine-readable output: `reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json`.
+
+Run the regression suite and Sage computation from the repository root with SageMath 10.10:
+
+~~~bash
+sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
+sage -python tools/run_acsc_tamagawa.py \
+  --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+  --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+~~~
+
+For the independent Magma path, install and license Magma separately and make its executable available on `PATH`, or set `MAGMA_EXECUTABLE` to its command. The runner generates a batch input from the frozen cohort and invokes `LocalInformation(E,p)` and `ReductionType(E,p)`. Magma's local minimal models are retained as provenance. The repository does not distribute Magma or its license.
+
+The workflow runs SageMath 10.10 and the regression tests on every relevant same-repository pull request with `contents: read` permissions and checkout credentials disabled. It generates a fresh JSON report in the runner temporary directory, compares the full deterministic JSON with the committed report, and uploads the generated report as a workflow artifact. It does not write to repository refs or use a Contents API write token. The report path is included in the pull-request path filter; therefore a report-only change is also validated. If the committed report differs from the fresh output, the check fails and the artifact provides the exact report to commit in a subsequent reviewed change.
+
+The workflow invokes Magma when a licensed executable is available. When Magma is genuinely unavailable, the workflow accepts only a Sage-complete **partial Sage/PARI diagnostic report** using `--allow-missing-magma`: it records Magma as unavailable, classifies local-only and incremental local outcomes as `UNRESOLVED`, and does not claim cross-engine agreement. The 22 pairs already separated by certified torsion remain `SEPARATED_BY_TORSION`; the remaining 89 joint outcomes stay unresolved until Magma verification is supplied. Failed Sage computations or a failed configured Magma execution/parser cause the workflow to fail.
+
+The runner verifies the protocol-pinned target-scope blob ID, all frozen-source Git blob IDs and raw SHA-256 values, all source rows and fiber-pair reconstruction, and both completed torsion reports before computation. The report records a content-based SHA-256 fingerprint over the runner, Magma template, and protocol. A stale report therefore cannot be mistaken for the output of modified implementation files. The JSON is published atomically and contains no floating-point arithmetic. The report is a finite-cohort result only; it does not modify the ACSC signature.
