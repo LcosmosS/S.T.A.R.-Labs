@@ -125,7 +125,8 @@ jobs:
               "tools/run_acsc_tamagawa.py",
               "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md",
           }
-          assert "same SageMath software stack" in generated["environment"]["independence_note"]
+          assert "within SageMath" in generated["environment"]["independence_note"]
+          assert "not independent replication" in generated["environment"]["independence_note"]
           PY
       - name: Upload reproducible local-data report
         if: always()
