@@ -75,13 +75,44 @@ jobs:
           retention-days: 90
       - name: Commit reproducible report to pull request
         if: github.event_name == 'pull_request'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
-          if git diff --cached --quiet; then
-            echo "Local reduction report unchanged."
-          else
-            git commit -m "Record ACSC Tamagawa and local reduction screen"
-            git push origin "HEAD:$GITHUB_HEAD_REF"
-          fi
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = await import('node:fs/promises');
+            const path = 'reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json';
+            const fileBytes = await fs.readFile(path);
+            const content = fileBytes.toString('base64');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const branch = context.payload.pull_request.head.ref;
+            let existingSha;
+
+            try {
+              const existing = await github.rest.repos.getContent({
+                owner, repo, path, ref: branch
+              });
+              if (Array.isArray(existing.data) || existing.data.encoding !== 'base64') {
+                throw new Error('Report path does not resolve to a regular file.');
+              }
+              const oldContent = existing.data.content.replace(/\\n/g, '');
+              if (oldContent === content) {
+                core.info('Local reduction report unchanged.');
+                return;
+              }
+              existingSha = existing.data.sha;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.info('No existing report; creating the first committed report.');
+            }
+
+            const result = await github.rest.repos.createOrUpdateFileContents({
+              owner,
+              repo,
+              path,
+              branch,
+              message: 'Record ACSC Tamagawa and local reduction screen',
+              content,
+              ...(existingSha ? { sha: existingSha } : {})
+            });
+            core.info('Committed report at ' + result.data.commit.sha);
