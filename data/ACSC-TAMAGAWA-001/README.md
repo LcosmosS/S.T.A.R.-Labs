@@ -27,6 +27,26 @@ sage -python tools/run_acsc_tamagawa.py \
 
 The v0.2 runner processes all 666 fixed representative models at every bad prime. It compares Kodaira symbol, reduction class, Tamagawa number, conductor exponent, and minimal-discriminant valuation field by field. Generic-algorithm errors and algorithm disagreements are retained, never replaced by PARI values.
 
+## Executed v0.2 result
+
+The committed report records `DUAL_ALGORITHM_AGREEMENT` for the fixed cohort:
+
+| Measure | Result |
+|---|---:|
+| Sage/PARI local rows | 1,560 / 1,560 |
+| Sage generic Tate local rows | 1,560 / 1,560 |
+| Field-level algorithm agreements | 1,560 / 1,560 |
+| Algorithm disagreements or missing rows | 0 |
+| Representative-invariance classes passing each path and agreement | 222 / 222 |
+| Original collision pairs separated by the local tuple | 95 / 111 |
+| Additional local separations after torsion | 73 / 89 |
+| Pairs not separated by torsion or local data | 16 |
+| Unresolved pair classifications | 0 |
+
+The joint pair classification is 22 already separated by torsion, 73 additionally separated by local data, and 16 not separated by either. These are author-executed dual-algorithm results within SageMath 10.10. They are not independent replication by a second computer algebra system or investigator. Magma remains a deferred optional third-system check.
+
+The result is finite-cohort evidence only. It does not establish global injectivity, a canonical geometric structure, a physical correspondence, or permission to change the ACSC signature.
+
 ## Output contract
 
 The active deterministic JSON result is:
