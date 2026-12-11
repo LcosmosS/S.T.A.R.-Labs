@@ -74,6 +74,8 @@ Work sequence:
 
 Initial deliverable: ACSC mathematical specification v0.1.
 
+Current arithmetic-screening sequence: the frozen 5,113-record pilot and 111 core-signature collision pairs have been analyzed; the 222-class rational-torsion screen is complete (22 pairs separated, 89 not separated, zero unresolved). The next candidate is the prospective Tamagawa/local-reduction screen in ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md. These finite-cohort screens test arithmetic invariants only; no candidate has been added to the ACSC signature, and no geometric or physical correspondence is implied.
+
 ### 2B. GLMPCT — Global-to-Local Mapping Paradox Correction Theory
 
 Primary question: Under what conditions are global structures, local representations, and reconstruction procedures consistent?
@@ -177,4 +179,4 @@ Potential outputs include:
 
 At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
 
-The first research milestone after Phase 0 is the ACSC mathematical specification v0.1, beginning with the domain, equivalence relation, candidate invariant set, and map definition. This does not imply that the other theory tracks depend on ACSC for their mathematical validity.
+The initial ACSC mathematical specification v0.1 is complete. Its subsequent finite-cohort collision, fiber, and torsion screens have identified non-injectivity of the core signature and a partial torsion refinement (22/111 original pairs separated). The next ACSC milestone is the Tamagawa/local-reduction screen, beginning with the frozen protocol and target scope. This does not imply that the other theory tracks depend on ACSC for their mathematical validity.

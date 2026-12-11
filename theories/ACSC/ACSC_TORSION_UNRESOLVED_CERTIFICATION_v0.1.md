@@ -121,7 +121,7 @@ This experiment is limited to the 78 PR #10 unresolved curves and the 49 PR #10 
 - evaluate Tamagawa numbers, local reduction data, regulators, or periods; or
 - establish a physical, cosmological, or geometric correspondence.
 
-The Tamagawa/local-reduction candidate family remains blocked until this exact torsion certification result is reviewed.
+This exact certification run is complete: all 78 target curves agree with the prior PARI results, with zero exact-versus-PARI disagreements. The 49 formerly unresolved pairs are classified as 22 SEPARATED and 27 NOT_SEPARATED, with zero unresolved. Combined with the 62 pairs already classified by PR #10, the full 111-pair torsion baseline is 22 separated, 89 not separated, and zero unresolved. The next prospective candidate is specified in theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md; this document's target cohort and report remain unchanged.
 
 ## 6. References
 

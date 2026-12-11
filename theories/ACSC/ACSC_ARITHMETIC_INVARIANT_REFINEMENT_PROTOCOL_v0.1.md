@@ -1,6 +1,6 @@
 # ACSC arithmetic invariant-refinement protocol v0.1
 
-**Status:** Proposed research protocol; no candidate refinement has yet been validated or added to the ACSC signature.  
+**Status:** Rational-torsion screening completed on the frozen 222-class cohort; Tamagawa/local-reduction screening proposed in ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md. No candidate refinement has been added to the ACSC signature.  
 **Date:** 2026-12-09  
 **Domain:** Elliptic curves over $\mathbb Q$, represented by rational-isomorphism classes.
 
@@ -37,7 +37,7 @@ The motivating finite-cohort result is recorded in [PR #7](https://github.com/Lc
 
 ## 3. Ordered candidate queue
 
-### 3.1 First: rational torsion subgroup structure
+### 3.1 First (completed): rational torsion subgroup structure
 
 For an elliptic curve $E/\mathbb Q$, define
 
@@ -57,6 +57,10 @@ A $\mathbb Q$-isomorphism induces a group isomorphism on rational points and the
 
 The LMFDB inventory documents the rational-curve fields for torsion order, torsion structure, and torsion generators. Its data-reliability notes describe the use of rigorous algorithms for torsion computations. These are useful implementation references, not substitutes for the invariance argument or an independent verifier.
 
+**Completed finite-cohort result (PR #10 and PR #11, 2026-12-10).** The fixed cohort contains 222 rational-isomorphism classes and 111 original core-signature collision pairs. The three fixed Weierstrass representatives for each class passed the representative-invariance check (666 models). PR #10 recorded 144 independent Python reduction certificates agreeing with direct PARI/GP results. PR #11 applied exact division-polynomial certification to the remaining 78 curves; all 78 agreed with their PARI results and there were zero exact-versus-PARI disagreements. The combined pair classification is 22 **SEPARATED**, 89 **NOT_SEPARATED**, and zero **UNRESOLVED**. See [PR #10](https://github.com/LcosmosS/S.T.A.R.-Labs/pull/10), [PR #11](https://github.com/LcosmosS/S.T.A.R.-Labs/pull/11), and the committed [exact certification report](../../reports/ACSC-TORSION-002/independent_torsion_certification.json).
+
+This establishes a completed author-executed screen on the pinned finite cohort. It does not establish global injectivity, and no independent Magma replication is claimed. Torsion is not appended to \(\mathcal A_0\) by these experiments.
+
 ### 3.2 Second: Tamagawa numbers and local reduction information
 
 For each prime $p$, let $E/\mathbb Q_p$ denote the local curve and let $\Phi_{E,p}$ be the component group of its Néron model. The local Tamagawa number is
@@ -68,25 +72,33 @@ $$
 
 where $E^0(\mathbb Q_p)$ is the subgroup with nonsingular reduction.
 
-The candidate should be a finite prime-indexed local-data map over the bad-reduction primes, for example
+The proposed candidate is the full prime-indexed map
 
-$$
-p\longmapsto
-\bigl(\text{reduction type}_p,\text{Kodaira symbol}_p,c_p(E),f_p\bigr),
-$$
+$
+\mathcal L(E)=
+\left(
+  \bigl(p,\kappa_p(E),\rho_p(E),c_p(E)\bigr)
+\right)_{p\mid N_E},
+$
 
-where $f_p$ is the local conductor exponent. The exact tuple must be fixed before acquisition. Its prime support and ordering must be canonical; do not truncate the prime list or encode the local data as an arbitrary unlabelled vector. A separately defined product $\prod_p c_p(E)$ may be reported, but it must not replace the prime-indexed data in the first screening.
+where $\kappa_p(E)$ is the Kodaira symbol, $\rho_p(E)$ is exactly one of **additive**, **split_multiplicative**, or **nonsplit_multiplicative**, and $c_p(E)$ is the Tamagawa number. The primes must be in strictly increasing order and remain attached to their local data. Do not truncate the prime list or use an unlabelled positional vector. The product $\prod_{p\mid N_E}c_p(E)$ may be reported descriptively, but it is not the primary candidate.
+
+The local conductor exponent $f_p=v_p(N_E)$ and minimal-discriminant valuation $\delta_p=v_p(|\Delta_E^{\min}|)$ are retained as consistency checks only. They are already determined by the two global coordinates in $\mathcal A_0$ and cannot be counted as additional discrimination. This makes the present screen mathematically distinct from the valuation-only local refinement in Proposition 7.2.
 
 A $\mathbb Q$-isomorphism induces an isomorphism over every completion $\mathbb Q_p$. The corresponding local Néron models and component groups are therefore the objects whose invariance must be made explicit in the proof. Local reduction information must be computed after local minimalization; raw coefficients from an arbitrary Weierstrass equation are not invariant data.
 
 **Required verification:**
-- Identify every bad prime from the frozen curve and verify the prime support.
-- Compute the reduction type, Kodaira symbol, conductor exponent, and Tamagawa number using a documented local algorithm such as Tate's algorithm.
-- Cross-check the local data independently, including at $p=2$ and $p=3$.
-- Transform to rationally isomorphic models and verify that the canonical prime-indexed data agree.
-- Keep local minimal-model coefficients as provenance, not as signature values.
+- Identify the complete bad-prime support by exact factorization of $N_E$ and $|\Delta_E^{\min}|$ and require the supports to agree.
+- Compute every bad prime after local minimalization; do not sample or truncate the support.
+- Use SageMath with E.local_data(p, algorithm="generic", proof=True) as the primary implementation. Do not use its PARI-backed default algorithm for the primary result.
+- Cross-check with Magma LocalInformation(E,p) and ReductionType(E,p); record versions/build identifiers and field-level agreement.
+- Require agreement on Kodaira symbol, reduction class (including split/nonsplit multiplicative status), and Tamagawa number.
+- Check the local conductor exponent and minimal-discriminant valuation against v_p(N_E) and v_p(|Delta_E^min|).
+- Apply the three fixed representative transformations to every class, including nonintegral rational coefficients; compare canonical outputs at every bad prime.
+- Include p=2 and p=3 whenever they are in the support.
+- Preserve all local minimal models as provenance, never as signature coordinates.
 
-The Sage local-data reference documents the reduction type, local minimal model, Tamagawa number, Kodaira symbol, and conductor exponent returned by its elliptic-curve local-data routines.
+The official [SageMath local-data reference](https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_local_data.html) documents the pari and generic algorithm choices and the local output fields. The [Magma Handbook](https://docs.magma-maths.org/ArithmeticGeometry/EllipticCurvesOverQAndNumberFields/intro-2.html) documents BadPrimes, LocalInformation, TamagawaNumber, and ReductionType.
 
 ### 3.3 Third: Néron–Tate regulator
 
@@ -250,14 +262,15 @@ A candidate may be considered for a future augmented signature only when:
 
 Discriminatory performance is then reported separately. A candidate that passes invariance but separates none of the 111 observed pairs remains a valid invariant but is not a successful discriminator for this finite-cohort problem.
 
-**The next executable milestone is the torsion-subgroup pilot.** Its deliverables should be:
-- A short invariance lemma for the abstract group $E(\mathbb Q)_{\mathrm{tors}}$ and its canonical invariant-factor encoding.
-- A fixed test set of rationally isomorphic Weierstrass representatives.
-- Two independently obtained torsion-structure computations for each test class.
-- A machine-readable result file with source hashes, model transformations, verifier outcomes, and unresolved cases.
-- A separate table showing how many of the 111 existing collision pairs are separated, equal, or unresolved.
+**The next executable milestone is ACSC-TAMAGAWA-001 — Exact local reduction and Tamagawa invariant screen.** The prospective protocol and target scope are defined in ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md and data/ACSC-TAMAGAWA-001/target_scope.json. Its deliverables are:
+- A rational-isomorphism invariance lemma for the prime-indexed tuple $(p,\kappa_p,\rho_p,c_p)$.
+- The exact 222-class / 111-pair frozen cohort, with its source hashes and Git blob IDs verified.
+- Three fixed rationally isomorphic Weierstrass representatives for every class (666 models).
+- SageMath's generic local-data implementation and a separate Magma cross-check, with exact versions and field-level results recorded.
+- A machine-readable report containing every bad-prime result, representative-invariance comparison, method disagreement/unresolved reason, and all 111 pair classifications.
+- Separate local-only, incremental-after-torsion, and joint core-plus-torsion-plus-local pair summaries.
 
-Do not append torsion to $\mathcal A_0$ in this milestone. The milestone is complete when the candidate has an auditable invariance and verification record, whether or not it separates any collision pair. Tamagawa/local data, regulator, and periods remain queued in that order.
+Do not append local data to $\mathcal A_0$ in this milestone. Complete the invariance and verification screen first, regardless of whether the candidate separates any pair. Regulators and periods remain queued after the local-data candidate.
 
 ## 7. Non-claims
 
@@ -275,6 +288,7 @@ The following references provide reviewed definitions, database field descriptio
 
 1. [LMFDB elliptic-curve database inventory](https://github.com/LMFDB/lmfdb-inventory/blob/master/db-elliptic_curves.md) — torsion order, torsion structure, and torsion generators fields.
 2. [LMFDB reliability of elliptic-curve data over $\mathbb Q$](https://www.lmfdb.org/knowledge/show/rcs.rigor.ec.q) — rank, torsion, generator, and precision qualifications.
-3. [Sage reference: local data for elliptic curves](https://sporadic.stanford.edu/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_local_data.html) — reduction type, local minimal model, Tamagawa number, Kodaira symbol, and conductor exponent.
-4. [LMFDB regulator of an elliptic curve](https://www.lmfdb.org/knowledge/show/ec.q.regulator) — Néron–Tate pairing, regulator determinant, basis independence, and rank-zero convention.
-5. [LMFDB period lattice of an elliptic curve](https://www.lmfdb.org/knowledge/show/ec.q.period_lattice) — invariant differential, model dependence, Néron lattice, and real-period normalization.
+3. [SageMath 10.10 reference: local data for elliptic curves](https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_local_data.html) — reduction type, local minimal model, Tamagawa number, Kodaira symbol, conductor exponent, and generic versus PARI algorithm selection.
+4. [Magma Handbook: local invariants over the rationals](https://docs.magma-maths.org/ArithmeticGeometry/EllipticCurvesOverQAndNumberFields/intro-2.html) — BadPrimes, LocalInformation, TamagawaNumber, and ReductionType.
+5. [LMFDB regulator of an elliptic curve](https://www.lmfdb.org/knowledge/show/ec.q.regulator) — Néron–Tate pairing, regulator determinant, basis independence, and rank-zero convention.
+6. [LMFDB period lattice of an elliptic curve](https://www.lmfdb.org/knowledge/show/ec.q.period_lattice) — invariant differential, model dependence, Néron lattice, and real-period normalization.
