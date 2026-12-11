@@ -23,6 +23,8 @@ OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report
 PAIR_STATUSES = ("SEPARATED", "NOT_SEPARATED", "UNRESOLVED")
 JOINT_STATUSES = ("SEPARATED_BY_TORSION", "SEPARATED_BY_LOCAL_AFTER_TORSION",
                   "NOT_SEPARATED_BY_EITHER", "UNRESOLVED")
+# SHA-256 Git blob object ID of the frozen protocol target_scope.json.
+TARGET_SCOPE_GIT_BLOB_OID = "63356dc558a73370c7a264aecd01e109acba02f436c6f44a1e57159a6c582a24"
 
 
 class TamagawaError(RuntimeError):
@@ -46,36 +48,33 @@ def git_blob_oid(raw: bytes) -> str:
     return hashlib.sha256(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 
-def git_head_blob(repo_root: Path, relative_path: str) -> str:
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", f"HEAD:{Path(relative_path).as_posix()}"],
-            cwd=repo_root, check=True, capture_output=True, text=True, timeout=20,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise TamagawaError(f"cannot inspect committed Git blob {relative_path}: {exc}") from exc
-    return result.stdout.strip()
-
-
 def checked_source(repo_root: Path, relative_path: str, expected_oid: str,
                    expected_sha256: str | None = None):
+    """Verify exact source bytes against a pinned Git blob OID.
+
+    Some Sage container images lack Git; checkout then materializes the exact
+    commit archive without a .git directory. Recomputing the Git blob object
+    hash from the bytes preserves the content-integrity check in either mode.
+    """
     path = repo_root / relative_path
     try:
         raw = path.read_bytes()
     except OSError as exc:
         raise TamagawaError(f"missing frozen input {relative_path}: {exc}") from exc
     actual_oid = git_blob_oid(raw)
-    committed_oid = git_head_blob(repo_root, relative_path)
-    if actual_oid != expected_oid or committed_oid != expected_oid:
+    if actual_oid != expected_oid:
         raise TamagawaError(
-            f"{relative_path}: Git blob mismatch "
-            f"(working={actual_oid}, HEAD={committed_oid}, expected={expected_oid})"
+            f"{relative_path}: Git blob mismatch (actual={actual_oid}, expected={expected_oid})"
         )
     digest = sha256_bytes(raw)
     if expected_sha256 is not None and digest != expected_sha256:
         raise TamagawaError(f"{relative_path}: SHA-256 mismatch (actual={digest}, expected={expected_sha256})")
-    return raw, {"path": relative_path, "sha256": digest, "git_blob_oid": actual_oid,
-                 "working_tree_matches_head": True}
+    return raw, {
+        "path": relative_path,
+        "sha256": digest,
+        "git_blob_oid": actual_oid,
+        "matches_pinned_git_blob": True,
+    }
 
 
 def rational(value) -> Fraction:
@@ -292,8 +291,11 @@ def verify_target_scope(target_scope_path: Path, repo_root: Path):
     source = target.get("source", {})
     scope_relative = target_scope_path.resolve().relative_to(repo_root.resolve()).as_posix()
     scope_oid = git_blob_oid(raw)
-    if scope_oid != git_head_blob(repo_root, scope_relative):
-        raise TamagawaError("target-scope working bytes differ from committed Git blob")
+    if scope_oid != TARGET_SCOPE_GIT_BLOB_OID:
+        raise TamagawaError(
+            "target-scope Git blob differs from the protocol-pinned object "
+            f"(actual={scope_oid}, expected={TARGET_SCOPE_GIT_BLOB_OID})"
+        )
     source_specs = [
         ("cohort_path", "cohort_git_blob_oid", "cohort_sha256"),
         ("snapshot_path", "snapshot_git_blob_oid", "snapshot_sha256"),
@@ -402,7 +404,7 @@ def verify_target_scope(target_scope_path: Path, repo_root: Path):
     )
     source_verification["target_scope"] = {
         "path": scope_relative, "sha256": sha256_bytes(raw),
-        "git_blob_oid": scope_oid, "working_tree_matches_head": True,
+        "git_blob_oid": scope_oid, "matches_pinned_git_blob": True,
     }
     source_verification["snapshot_record_count"] = len(snapshot_rows)
     source_verification["fiber_pair_count"] = len(expected_pairs)
