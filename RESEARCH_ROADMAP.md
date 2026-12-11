@@ -74,7 +74,7 @@ Work sequence:
 
 Initial deliverable: ACSC mathematical specification v0.1.
 
-Current arithmetic-screening sequence: the frozen 5,113-record pilot and 111 core-signature collision pairs have been analyzed; the 222-class rational-torsion screen is complete (22 pairs separated, 89 not separated, zero unresolved). The next candidate is the prospective Tamagawa/local-reduction screen in ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md. These finite-cohort screens test arithmetic invariants only; no candidate has been added to the ACSC signature, and no geometric or physical correspondence is implied.
+Current arithmetic-screening sequence: the frozen 5,113-record pilot and 111 core-signature collision pairs have been analyzed; the 222-class rational-torsion screen is complete (22 pairs separated, 89 not separated, zero unresolved). The Sage/PARI baseline for ACSC-TAMAGAWA-001 is complete; PR #14 is reconciling it against Sage's generic Tate implementation on the same frozen cohort. These finite-cohort screens test arithmetic invariants only; no candidate has been added to the ACSC signature, and no geometric or physical correspondence is implied.
 
 ### 2B. GLMPCT — Global-to-Local Mapping Paradox Correction Theory
 
@@ -181,14 +181,10 @@ At any point, select the next milestone by the highest-leverage unresolved mathe
 
 The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The core signature's non-injectivity is refuted under the stated witness premises; rational torsion separates 22 of the 111 collision pairs.
 
-PR #13 completed the Sage/PARI baseline for ACSC-TAMAGAWA-001: 1,560 local rows and 222/222 representative-invariance checks. The local result remains partial because the hosted environment had no licensed Magma executable. Its pair-separation differences remain diagnostics only.
+PR #13 completed the Sage/PARI baseline for ACSC-TAMAGAWA-001: 1,560 local rows and 222/222 representative-invariance checks. The hosted environment had no licensed Magma executable, so its pair-separation differences remain single-algorithm diagnostics only.
 
-The current priority is PR #14: compare the same frozen local data using SageMath's PARI-backed path and its separate generic Tate implementation (globally=True). The intended output is a field-level dual-algorithm result, with explicit limits: both algorithms run within SageMath, so their agreement is not independent software-stack replication. No signature update is authorized by this screen. Once the v0.2 run, report and claim register reconcile, the next ACSC milestone should return to the mathematical geometry of the representation rather than immediately introducing another arithmetic coordinate.
+PR #14 adds the Sage generic Tate path as a second algorithmic cross-check. Its outcome must be recorded as agreement, disagreement, or unresolved for each of the 1,560 representative/prime rows. Because both paths run within SageMath, agreement is not independent software-stack replication. No signature update is authorized by this screen.
+
+After the v0.2 report, claim register, README and protocol reconcile, the next ACSC milestone should return to the mathematical geometry of the representation rather than immediately introducing another arithmetic coordinate.
 
 This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.
-
-
-
-At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
-
-The initial ACSC mathematical specification v0.1 is complete. Its subsequent finite-cohort collision, fiber, and torsion screens have identified non-injectivity of the core signature and a partial torsion refinement (22/111 original pairs separated). The next ACSC milestone is the Tamagawa/local-reduction screen, beginning with the frozen protocol and target scope. This does not imply that the other theory tracks depend on ACSC for their mathematical validity.
