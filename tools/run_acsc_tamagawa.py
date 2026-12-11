@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import csv
 import hashlib
 import json
 import os
 import platform
-import shlex
 import shutil
 import stat
 import subprocess
@@ -212,8 +212,12 @@ def verify_torsion_baseline(target, cohort, source_reports):
         raise TamagawaError("PR #10 torsion report protocol ID mismatch")
     if report2.get("protocol_id") != "ACSC-TORSION-002":
         raise TamagawaError("PR #11 exact torsion report protocol ID mismatch")
-    pair1 = {item["pair_id"]: item for item in report1.get("collision_pair_results", [])}
-    pair2 = {item["pair_id"]: item for item in report2.get("collision_pair_results", [])}
+    pair1_rows = report1.get("collision_pair_results", [])
+    pair2_rows = report2.get("collision_pair_results", [])
+    pair1 = {item["pair_id"]: item for item in pair1_rows}
+    pair2 = {item["pair_id"]: item for item in pair2_rows}
+    if len(pair1) != len(pair1_rows) or len(pair2) != len(pair2_rows):
+        raise TamagawaError("torsion reports contain duplicate collision-pair IDs")
     expected_ids = list(target["pair_ids"])
     if len(pair1) != len(expected_ids) or set(pair1) != set(expected_ids):
         raise TamagawaError("PR #10 does not contain exactly the 111 frozen pair IDs")
@@ -221,8 +225,12 @@ def verify_torsion_baseline(target, cohort, source_reports):
     if set(pair2) != unresolved_ids:
         raise TamagawaError("PR #11 pair records do not exactly cover PR #10 unresolved pairs")
 
-    curves1 = {item["label"]: item for item in report1.get("curves", [])}
-    curves2 = {item["label"]: item for item in report2.get("curves", [])}
+    curves1_rows = report1.get("curves", [])
+    curves2_rows = report2.get("curves", [])
+    curves1 = {item["label"]: item for item in curves1_rows}
+    curves2 = {item["label"]: item for item in curves2_rows}
+    if len(curves1) != len(curves1_rows) or len(curves2) != len(curves2_rows):
+        raise TamagawaError("torsion reports contain duplicate curve labels")
     labels = set(target["curve_labels"])
     if set(curves1) != labels:
         raise TamagawaError("PR #10 torsion curve labels differ from frozen target scope")
@@ -417,44 +425,72 @@ def verify_target_scope(target_scope_path: Path, repo_root: Path):
     }
 
 
-def validate_output_destination(target_scope_path: Path, output_path: Path, repo_root: Path):
-    _, scope = read_json(target_scope_path)
-    source = scope.get("source", {})
+def validate_output_destination(scope: dict, target_scope_path: Path,
+                                output_path: Path, repo_root: Path):
+    """Resolve the output against the already-verified scope, not a second file read."""
+    source = scope["target_scope"]["source"]
     protected = {target_scope_path.resolve(strict=False)}
     for key in (
         "cohort_path", "snapshot_path", "snapshot_manifest_path", "fiber_report_path",
         "torsion_001_report_path", "torsion_002_report_path",
     ):
         protected.add((repo_root / source[key]).resolve(strict=False))
-    destination = output_path.resolve(strict=False)
+    candidate = Path(output_path)
+    if not candidate.is_absolute():
+        candidate = repo_root / candidate
+    destination = candidate.resolve(strict=False)
     if destination in protected:
         raise TamagawaError("output destination resolves to a frozen input")
-    if destination == repo_root.resolve():
+    if destination == repo_root.resolve() or repo_root.resolve() in destination.parents and destination == repo_root.resolve():
         raise TamagawaError("output destination cannot be the repository root")
     return destination
 
 
 def atomic_write_json(destination: Path, report):
+    """Atomically publish one deterministic report while serializing concurrent writers."""
     destination.parent.mkdir(parents=True, exist_ok=True)
-    mode = stat.S_IMODE(destination.stat().st_mode) if destination.exists() else None
+    lock_path = destination.with_name(destination.name + ".lock")
     raw = (json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
-    fd, tmp_name = tempfile.mkstemp(prefix=".acsc-tam-", suffix=".tmp", dir=destination.parent)
-    tmp_path = Path(tmp_name)
-    try:
-        if mode is not None:
-            os.fchmod(fd, mode)
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp_path, destination)
-    except BaseException as exc:
+    with lock_path.open("a+b") as lock_handle:
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+        mode = stat.S_IMODE(destination.stat().st_mode) if destination.exists() else None
+        if destination.exists():
+            try:
+                previous = json.loads(destination.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                previous = {}
+            previous_status = previous.get("protocol", {}).get("status")
+            next_status = report.get("protocol", {}).get("status")
+            if previous_status == "COMPLETE" and next_status != "COMPLETE":
+                raise TamagawaError("refusing to replace a complete report with a partial report")
+        fd, tmp_name = tempfile.mkstemp(prefix=".acsc-tam-", suffix=".tmp", dir=destination.parent)
+        tmp_path = Path(tmp_name)
         try:
-            if tmp_path.exists():
-                tmp_path.unlink()
-        except OSError as cleanup:
-            raise OSError(f"{exc}; temporary report cleanup failed: {cleanup}") from exc
-        raise
+            with os.fdopen(fd, "wb") as handle:
+                if mode is not None:
+                    os.fchmod(handle.fileno(), mode)
+                handle.write(raw)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_path, destination)
+            try:
+                directory_fd = os.open(destination.parent, os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+            except OSError:
+                # File replacement is already atomic; directory fsync is best effort.
+                pass
+        except BaseException as exc:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError as cleanup:
+                raise OSError(f"{exc}; temporary report cleanup failed: {cleanup}") from exc
+            raise
+        finally:
+            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
     return sha256_bytes(raw)
 
 
@@ -603,49 +639,72 @@ def parse_magma_tsv(path: Path, models):
     return records
 
 
+def resolve_magma_executable(command):
+    """Resolve exactly one executable path; arguments are never accepted."""
+    if not command or not isinstance(command, str) or command.strip() != command:
+        return None
+    candidate = shutil.which(command)
+    if candidate is not None:
+        return str(Path(candidate).resolve())
+    explicit = Path(command).expanduser()
+    if explicit.is_file() and os.access(explicit, os.X_OK):
+        return str(explicit.resolve())
+    return None
+
+
+def _stable_process_text(value, tempdir):
+    return str(value or "").replace(str(tempdir), "<MAGMA_TEMP_DIR>")[-3000:]
+
+
 def run_magma(models, command, template_path, allow_missing):
-    parsed_command = shlex.split(command) if command else []
-    if not parsed_command or shutil.which(parsed_command[0]) is None:
-        status = {"status": "UNAVAILABLE",
-                  "reason": "No licensed Magma executable was found on PATH or via --magma-command.",
-                  "command": command or None}
+    executable = resolve_magma_executable(command)
+    if executable is None:
+        status = {
+            "status": "UNAVAILABLE",
+            "reason": "No licensed Magma executable was found. Configure MAGMA_EXECUTABLE as one executable path.",
+            "command": command or None,
+        }
         if not allow_missing:
             raise TamagawaError(status["reason"])
         return {}, status
+
+    # Once an executable is found, every invocation or parser failure is fatal.
+    # --allow-missing-magma only permits an absent executable; it never masks a broken run.
     with tempfile.TemporaryDirectory(prefix="acsc-tam-magma-") as temp:
         tempdir = Path(temp)
-        output_path, script_path = tempdir / "magma_local.tsv", tempdir / "acsc_tamagawa_run.m"
+        output_path = tempdir / "magma_local.tsv"
+        script_path = tempdir / "acsc_tamagawa_run.m"
         script_path.write_text(render_magma_script(models, output_path, template_path), encoding="utf-8")
         try:
             completed = subprocess.run(
-                [*parsed_command, "-b", str(script_path)],
-                check=False, capture_output=True, text=True, timeout=3600,
+                [executable, "-b", str(script_path)],
+                shell=False, check=False, capture_output=True, text=True, timeout=3600,
             )
-        except (OSError, subprocess.SubprocessError) as exc:
-            status = {"status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:2000]}
-            if not allow_missing:
-                raise TamagawaError(f"Magma execution failed: {exc}") from exc
-            return {}, status
-        if completed.returncode != 0 or not output_path.exists():
-            status = {"status": "FAILED", "returncode": completed.returncode,
-                      "stderr_tail": completed.stderr[-3000:], "stdout_tail": completed.stdout[-1000:]}
-            if not allow_missing:
-                raise TamagawaError("Magma did not produce successful local-data output")
-            return {}, status
-        try:
-            records = parse_magma_tsv(output_path, models)
-        except TamagawaError as exc:
-            status = {"status": "FAILED", "error": str(exc), "stderr_tail": completed.stderr[-3000:]}
-            if not allow_missing:
-                raise
-            return {}, status
+        except subprocess.TimeoutExpired as exc:
+            raise TamagawaError("Magma execution timed out after 3600 seconds") from exc
+        except OSError as exc:
+            raise TamagawaError(f"Magma execution could not start: {type(exc).__name__}: {exc}") from exc
+        if completed.returncode != 0 or not output_path.is_file():
+            raise TamagawaError(
+                "Magma execution failed "
+                f"(exit={completed.returncode}; stderr={_stable_process_text(completed.stderr, tempdir)}; "
+                f"stdout={_stable_process_text(completed.stdout, tempdir)})"
+            )
+        records = parse_magma_tsv(output_path, models)
         version = "not reported"
-        version_run = subprocess.run(
-            [*parsed_command, "-v"], check=False, capture_output=True, text=True, timeout=30,
-        )
-        version = (version_run.stdout or version_run.stderr).strip()[:500] or version
-        return records, {"status": "AVAILABLE", "version": version, "command": parsed_command,
-                         "api": ["LocalInformation(E,p)", "ReductionType(E,p)"]}
+        try:
+            version_run = subprocess.run(
+                [executable, "-v"], shell=False, check=False, capture_output=True,
+                text=True, timeout=30,
+            )
+            version = ((version_run.stdout or version_run.stderr).strip()[:500]
+                       or f"version probe exit={version_run.returncode}")
+        except (OSError, subprocess.SubprocessError):
+            version = "version probe unavailable; calculation succeeded"
+        return records, {
+            "status": "AVAILABLE", "version": version, "executable": executable,
+            "api": ["LocalInformation(E,p)", "ReductionType(E,p)"],
+        }
 
 
 def record_consistency(record, model, p):
@@ -837,6 +896,14 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         torsion_not_separated, "magma_diagnostic_local_status", PAIR_STATUSES
     )
     comparison_values = list(comparisons.values())
+    sage_row_status_counts = {
+        status: sum(record.get("status") == status for record in sage_records.values())
+        for status in ("OK", "ERROR")
+    }
+    magma_row_status_counts = {
+        status: sum(record.get("status") == status for record in magma_records.values())
+        for status in ("OK", "ERROR")
+    }
     engine_counts = {
         status: sum(x["status"] == status for x in comparison_values)
         for status in ("AGREED", "DISAGREEMENT", "SAGE_UNAVAILABLE", "MAGMA_UNAVAILABLE")
@@ -858,10 +925,17 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             ("overall", "overall"),
         )
     }
-    if magma_engine["status"] == "AVAILABLE" and not any(engine_counts[x] for x in ("DISAGREEMENT", "MAGMA_UNAVAILABLE", "SAGE_UNAVAILABLE")):
-        report_status = "COMPLETE" if invariance_counts["FAIL"] == invariance_counts["UNRESOLVED"] == 0 else "COMPUTED_WITH_INVARIANCE_FAILURES"
-    elif magma_engine["status"] == "FAILED":
-        report_status = "PARTIAL_MAGMA_FAILED"
+    if magma_engine["status"] == "AVAILABLE":
+        if engine_counts["SAGE_UNAVAILABLE"] or engine_counts["MAGMA_UNAVAILABLE"]:
+            report_status = "TWO_ENGINE_INCOMPLETE"
+        elif engine_counts["DISAGREEMENT"]:
+            report_status = "TWO_ENGINE_DISAGREEMENT"
+        elif invariance_counts["FAIL"]:
+            report_status = "COMPUTED_WITH_INVARIANCE_FAILURES"
+        elif invariance_counts["UNRESOLVED"]:
+            report_status = "TWO_ENGINE_INCOMPLETE"
+        else:
+            report_status = "COMPLETE"
     else:
         report_status = "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"
     source = scope["target_scope"]["source"]
@@ -871,7 +945,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             "status": report_status, "signature_update_authorized": False,
         },
         "provenance": {
-            "target_scope_path": "data/ACSC-TAMAGAWA-001/target_scope.json",
+            "target_scope_path": scope["source_verification"]["target_scope"]["path"],
             "target_scope_sha256": sha256_bytes(scope["target_scope_raw"]),
             "target_scope_git_blob_oid": scope["target_scope_git_blob_oid"],
             "source": source, "source_verification": scope["source_verification"],
@@ -892,6 +966,8 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "summary": {
             "representative_invariance_status_counts": invariance_counts,
             "representative_invariance_by_engine": invariance_by_engine,
+            "sage_local_row_status_counts": sage_row_status_counts,
+            "magma_local_row_status_counts": magma_row_status_counts,
             "engine_comparison_status_counts": engine_counts,
             "local_only_pair_status_counts": local_counts,
             "sage_pari_diagnostic_pair_status_counts": sage_counts,
@@ -937,8 +1013,10 @@ def run(target_scope_path=Path("data/ACSC-TAMAGAWA-001/target_scope.json"),
         output_path=OUTPUT_DEFAULT, repo_root=Path("."), magma_command=None,
         allow_missing_magma=False):
     target_scope_path, repo_root = Path(target_scope_path), Path(repo_root).resolve()
-    destination = validate_output_destination(target_scope_path, Path(output_path), repo_root)
+    if not target_scope_path.is_absolute():
+        target_scope_path = (repo_root / target_scope_path).resolve()
     scope = verify_target_scope(target_scope_path, repo_root)
+    destination = validate_output_destination(scope, target_scope_path, Path(output_path), repo_root)
     models, curve_meta = make_model_cases(scope)
     sage_records, sage_engine = compute_sage(models)
     template_path = repo_root / MAGMA_TEMPLATE
@@ -956,7 +1034,7 @@ def main(argv=None):
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--magma-command", default=None, help="licensed Magma command, e.g. '/opt/magma/magma'")
     parser.add_argument("--allow-missing-magma", action="store_true",
-                        help="publish a Sage-only diagnostic report with pair conclusions unresolved")
+                        help="allow a partial Sage/PARI diagnostic report only when no Magma executable is installed")
     args = parser.parse_args(argv)
     try:
         report = run(

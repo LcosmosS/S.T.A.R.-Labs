@@ -10,6 +10,7 @@ on:
       - "reports/ACSC-COLLISION-001/signature_fiber_analysis.json"
       - "reports/ACSC-TORSION-001/torsion_pilot_report.json"
       - "reports/ACSC-TORSION-002/independent_torsion_certification.json"
+      - "reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json"
       - "tools/run_acsc_tamagawa.py"
       - "tools/acsc_tamagawa_magma.template.m"
       - "tests/test_acsc_tamagawa.py"
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   local-reduction-tamagawa:
@@ -32,7 +33,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.head_ref || github.ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
       - name: Record SageMath environment
         run: |
           sage --version
@@ -64,6 +65,12 @@ jobs:
           assert sum(summary["joint_pair_status_counts"].values()) == 111
           assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
           assert report["provenance"]["source_verification"]["verified"] is True
+          sage_rows = summary["sage_local_row_status_counts"]
+          assert sage_rows["ERROR"] == 0
+          assert sage_rows["OK"] == scope["model_prime_rows_expected"]
+          assert summary["representative_invariance_by_engine"]["sage_pari"] == {
+              "PASS": 222, "FAIL": 0, "UNRESOLVED": 0
+          }
           invariance = summary["representative_invariance_by_engine"]
           assert sum(invariance["sage_pari"].values()) == 222
           assert sum(invariance["magma"].values()) == 222
@@ -80,50 +87,3 @@ jobs:
           path: reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
           if-no-files-found: error
           retention-days: 90
-      - name: Commit reproducible report to pull request
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v9
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = await import('node:fs/promises');
-            const crypto = await import('node:crypto');
-            const path = 'reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json';
-            const fileBytes = await fs.readFile(path);
-            const content = fileBytes.toString('base64');
-            const blobHeader = Buffer.from('blob ' + fileBytes.length + '\\0', 'utf8');
-            const expectedBlobSha = crypto.createHash('sha256')
-              .update(Buffer.concat([blobHeader, fileBytes]))
-              .digest('hex');
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const branch = context.payload.pull_request.head.ref;
-            let existingSha;
-
-            try {
-              const existing = await github.rest.repos.getContent({
-                owner, repo, path, ref: branch
-              });
-              if (Array.isArray(existing.data) || typeof existing.data.sha !== 'string') {
-                throw new Error('Report path does not resolve to a regular file.');
-              }
-              if (existing.data.sha === expectedBlobSha) {
-                core.info('Local reduction report unchanged.');
-                return;
-              }
-              existingSha = existing.data.sha;
-            } catch (error) {
-              if (error.status !== 404) throw error;
-              core.info('No existing report; creating the first committed report.');
-            }
-
-            const result = await github.rest.repos.createOrUpdateFileContents({
-              owner,
-              repo,
-              path,
-              branch,
-              message: 'Record ACSC Tamagawa and local reduction screen',
-              content,
-              ...(existingSha ? { sha: existingSha } : {})
-            });
-            core.info('Committed report at ' + result.data.commit.sha);

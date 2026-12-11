@@ -13,6 +13,10 @@ from tools.run_acsc_tamagawa import (
     git_blob_oid,
     magma_rational,
     parse_magma_tsv,
+    render_magma_script,
+    resolve_magma_executable,
+    run_magma,
+    atomic_write_json,
     rational_string,
     transform_ainvs,
     validate_output_destination,
@@ -97,6 +101,43 @@ class TamagawaInvariantTests(unittest.TestCase):
         magma["tamagawa_number"] = 3
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "DISAGREEMENT")
         self.assertEqual(compare_engines(sage, None, model, 2)["status"], "MAGMA_UNAVAILABLE")
+
+    def test_magma_template_markers_are_single_use(self):
+        models = [{
+            "model_index": 1, "label": "1.a1", "representative_id": "identity",
+            "ainvs_fraction": [Fraction(0), Fraction(1), Fraction(0), Fraction(-1), Fraction(0)],
+            "bad_primes": [2],
+        }]
+        with tempfile.TemporaryDirectory() as tmp:
+            template = Path(tmp) / "template.m"
+            template.write_text(
+                "Q := Rationals();\\nC := @@CASES@@;\\nO := @@OUTPUT@@;\\n",
+                encoding="utf-8",
+            )
+            rendered = render_magma_script(models, Path(tmp) / "output.tsv", template)
+            self.assertNotIn("@@CASES@@", rendered)
+            self.assertNotIn("@@OUTPUT@@", rendered)
+            self.assertIn("ACSC_TAMAGAWA_CASES", rendered)
+
+    def test_magma_executable_resolver_accepts_one_path_only(self):
+        self.assertIsNone(resolve_magma_executable("magma -b"))
+        self.assertIsNone(resolve_magma_executable(""))
+        self.assertIsNone(resolve_magma_executable(" /usr/bin/magma"))
+        with tempfile.TemporaryDirectory() as tmp:
+            executable = Path(tmp) / "magma test"
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o755)
+            self.assertEqual(resolve_magma_executable(str(executable)), str(executable.resolve()))
+
+    def test_missing_magma_is_the_only_allowed_partial_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            template = Path(tmp) / "template.m"
+            template.write_text("Q := Rationals();\\n", encoding="utf-8")
+            with self.assertRaisesRegex(TamagawaError, "No licensed Magma"):
+                run_magma([], "definitely-not-a-real-magma-exe", template, allow_missing=False)
+            records, status = run_magma([], "definitely-not-a-real-magma-exe", template, allow_missing=True)
+            self.assertEqual(records, {})
+            self.assertEqual(status["status"], "UNAVAILABLE")
 
     def test_magma_tsv_requires_complete_unique_model_prime_rows(self):
         models = [{"model_index": 1, "bad_primes": [2]}]

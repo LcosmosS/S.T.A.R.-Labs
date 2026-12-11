@@ -1,5 +1,5 @@
 // Magma batch adapter for ACSC-TAMAGAWA-001.
-// The Python runner replaces @@CASES@@ and @@OUTPUT@@ with frozen, exact inputs.
+// The Python runner substitutes the two input markers in the assignments below.
 // A licensed Magma executable is required; this file is not a substitute for Magma.
 Q := Rationals();
 ACSC_TAMAGAWA_CASES := @@CASES@@;
