@@ -848,9 +848,6 @@ def compare_engines(sage_record, generic_record, model, p):
             if differences else {"status": "AGREED", "differences": []})
 
 
-def _engine_signature
-
-
 def _engine_signature(curve, records_by_key):
     signatures = []
     for model in curve["representatives"]:
@@ -933,9 +930,6 @@ def make_curve_results(curve_meta, sage_records, generic_records, comparisons):
     return results
 
 
-def compare_signatures
-
-
 def compare_signatures(left, right):
     if left is None or right is None:
         return "UNRESOLVED", []
@@ -995,9 +989,6 @@ def classify_pairs(cohort, torsion_pairs, curve_results):
     return results
 
 
-def counts_for
-
-
 def counts_for(items, field, statuses):
     return {status: sum(item[field] == status for item in items) for status in statuses}
 
@@ -1027,9 +1018,6 @@ def choose_report_status(generic_engine, sage_engine, comparison_counts, invaria
             or invariance_by_engine["overall"] != {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}):
         return "DUAL_ALGORITHM_INVARIANCE_INCOMPLETE"
     return "DUAL_ALGORITHM_AGREEMENT"
-
-
-def make_report
 
 
 
@@ -1173,9 +1161,6 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine,
             "Completeness is limited to the pinned source snapshot and its documented mirror-fidelity qualifications.",
         ],
     }
-
-
-def run
 
 
 
