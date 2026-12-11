@@ -390,7 +390,7 @@ class TamagawaInvariantTests(unittest.TestCase):
             relative_paths = (
                 "tools/run_acsc_tamagawa.py",
                 "tools/acsc_tamagawa_magma.template.m",
-                "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+                "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md",
             )
             for relative in relative_paths:
                 path = root / relative
