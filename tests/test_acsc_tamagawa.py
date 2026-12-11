@@ -212,11 +212,20 @@ class TamagawaInvariantTests(unittest.TestCase):
     def test_atomic_writer_refuses_to_downgrade_complete_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "report.json"
-            original = {"protocol": {"status": "COMPLETE"}, "payload": [1, 2]}
+            original = {"protocol": {"status": "DUAL_ALGORITHM_AGREEMENT"}, "payload": [1, 2]}
             destination.write_text(json.dumps(original), encoding="utf-8")
-            with self.assertRaisesRegex(TamagawaError, "stronger report status COMPLETE"):
-                atomic_write_json(destination, {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}})
+            with self.assertRaisesRegex(TamagawaError, "stronger report status DUAL_ALGORITHM_AGREEMENT"):
+                atomic_write_json(destination, {"protocol": {"status": "DUAL_ALGORITHM_INCOMPLETE"}})
             self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), original)
+
+    def test_atomic_writer_allows_v02_to_replace_legacy_partial_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "report.json"
+            legacy = {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}, "payload": [1]}
+            destination.write_text(json.dumps(legacy), encoding="utf-8")
+            upgraded = {"protocol": {"status": "DUAL_ALGORITHM_AGREEMENT"}, "payload": [2]}
+            atomic_write_json(destination, upgraded)
+            self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), upgraded)
 
     def test_magma_execution_failure_is_not_hidden_by_partial_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
