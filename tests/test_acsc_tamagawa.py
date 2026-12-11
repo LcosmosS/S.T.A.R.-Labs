@@ -117,7 +117,7 @@ class TamagawaInvariantTests(unittest.TestCase):
             rendered = render_magma_script(models, Path(tmp) / "output.tsv", template)
             self.assertNotIn("@@CASES@@", rendered)
             self.assertNotIn("@@OUTPUT@@", rendered)
-            self.assertIn("ACSC_TAMAGAWA_CASES", rendered)
+            self.assertIn('<1, "1.a1", "identity"', rendered)
 
     def test_magma_executable_resolver_accepts_one_path_only(self):
         self.assertIsNone(resolve_magma_executable("magma -b"))
