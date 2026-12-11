@@ -192,7 +192,7 @@ class TamagawaInvariantTests(unittest.TestCase):
 
     def test_sage_generic_handles_rational_affine_models_at_two_and_three(self):
         try:
-            from sage.all import EllipticCurve
+            from sage.all import EllipticCurve, QQ
         except ImportError:
             self.skipTest("SageMath is not installed in this test process")
         base = EllipticCurve([0, -1, 0, -1537, 23713])  # frozen cohort label 192.b1
@@ -200,7 +200,7 @@ class TamagawaInvariantTests(unittest.TestCase):
             [0, -1, 0, -1537, 23713],
             TRANSFORMS[2],
         )
-        represented = EllipticCurve(affine)
+        represented = EllipticCurve([QQ(x) for x in affine])
         for p in (2, 3):
             self.assertFalse(represented.is_local_integral_model(p))
             integral = represented.local_integral_model(p)

@@ -80,9 +80,14 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = await import('node:fs/promises');
+            const crypto = await import('node:crypto');
             const path = 'reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json';
             const fileBytes = await fs.readFile(path);
             const content = fileBytes.toString('base64');
+            const blobHeader = Buffer.from('blob ' + fileBytes.length + '\\0', 'utf8');
+            const expectedBlobSha = crypto.createHash('sha256')
+              .update(Buffer.concat([blobHeader, fileBytes]))
+              .digest('hex');
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const branch = context.payload.pull_request.head.ref;
@@ -92,11 +97,10 @@ jobs:
               const existing = await github.rest.repos.getContent({
                 owner, repo, path, ref: branch
               });
-              if (Array.isArray(existing.data) || existing.data.encoding !== 'base64') {
+              if (Array.isArray(existing.data) || typeof existing.data.sha !== 'string') {
                 throw new Error('Report path does not resolve to a regular file.');
               }
-              const oldContent = existing.data.content.replace(/\\n/g, '');
-              if (oldContent === content) {
+              if (existing.data.sha === expectedBlobSha) {
                 core.info('Local reduction report unchanged.');
                 return;
               }
