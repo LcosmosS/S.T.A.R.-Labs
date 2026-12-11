@@ -489,7 +489,7 @@ def sage_reduction_class(value):
 
 def compute_sage(models):
     try:
-        from sage.all import EllipticCurve, QQ
+        from sage.all import EllipticCurve, QQ, ZZ
     except ImportError as exc:
         raise TamagawaError("run this command with SageMath (sage -python)") from exc
     try:
@@ -508,10 +508,11 @@ def compute_sage(models):
                     # input model; move to a p-integral Q-isomorphic model first.
                     # This uses Sage's rational-field local_integral_model method,
                     # not the PARI-backed local-data default.
-                    local_integral = curve.local_integral_model(p)
-                    if not local_integral.is_local_integral_model(p):
+                    sage_prime = ZZ(p)
+                    local_integral = curve.local_integral_model(sage_prime)
+                    if not local_integral.is_local_integral_model(sage_prime):
                         raise TamagawaError("Sage local_integral_model did not produce a p-integral model")
-                    data = local_integral.local_data(p, algorithm="generic", proof=True)
+                    data = local_integral.local_data(sage_prime, algorithm="generic", proof=True)
                     reduction = data.bad_reduction_type()
                     if reduction is None:
                         raise TamagawaError("Sage returned good reduction at a pinned bad prime")
