@@ -201,7 +201,7 @@ class TamagawaInvariantTests(unittest.TestCase):
             destination = Path(tmp) / "report.json"
             original = {"protocol": {"status": "COMPLETE"}, "payload": [1, 2]}
             destination.write_text(json.dumps(original), encoding="utf-8")
-            with self.assertRaisesRegex(TamagawaError, "complete report"):
+            with self.assertRaisesRegex(TamagawaError, "stronger report status COMPLETE"):
                 atomic_write_json(destination, {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}})
             self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), original)
 
