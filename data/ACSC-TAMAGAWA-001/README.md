@@ -17,7 +17,7 @@ Run from the repository root:
 sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
 sage -python tools/run_acsc_tamagawa.py \
   --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
-  --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
+  --output reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json
 ~~~
 
 Set `MAGMA_EXECUTABLE` or put `magma` on `PATH` to enable the independent Magma computation. Magma and its license are not distributed with this repository.
@@ -30,7 +30,7 @@ If Magma is not available to the runner, the workflow accepts only a Sage-comple
 
 The reproducible JSON result is:
 
-`reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json`
+`reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json`
 
 It keeps separate:
 - local-only separation across the 111 core-signature collision pairs;
