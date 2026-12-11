@@ -461,8 +461,18 @@ def atomic_write_json(destination: Path, report):
                 previous = {}
             previous_status = previous.get("protocol", {}).get("status")
             next_status = report.get("protocol", {}).get("status")
-            if previous_status == "COMPLETE" and next_status != "COMPLETE":
-                raise TamagawaError("refusing to replace a complete report with a partial report")
+            verification_strength = {
+                "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE": 1,
+                "TWO_ENGINE_INCOMPLETE": 2,
+                "TWO_ENGINE_DISAGREEMENT": 3,
+                "COMPUTED_WITH_INVARIANCE_FAILURES": 3,
+                "COMPLETE": 4,
+            }
+            if verification_strength.get(previous_status, 0) > verification_strength.get(next_status, 0):
+                raise TamagawaError(
+                    f"refusing to replace stronger report status {previous_status} "
+                    f"with weaker status {next_status}"
+                )
         fd, tmp_name = tempfile.mkstemp(prefix=".acsc-tam-", suffix=".tmp", dir=destination.parent)
         tmp_path = Path(tmp_name)
         try:
@@ -953,6 +963,11 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "environment": {
             "python_version": platform.python_version(), "platform": platform.platform(),
             "sage": sage_engine, "magma": magma_engine,
+            "implementation_commit_sha": (
+                os.environ.get("ACSC_IMPLEMENTATION_COMMIT_SHA")
+                or os.environ.get("GITHUB_SHA")
+                or "local-unpinned"
+            ),
             "magma_output_policy": "Magma is an independent required check; unavailable results remain unresolved.",
         },
         "scope": {

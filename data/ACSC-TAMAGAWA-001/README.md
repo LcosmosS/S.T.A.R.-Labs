@@ -36,3 +36,8 @@ It keeps separate:
 - the joint core + torsion + local outcome.
 
 No local coordinate is added to the ACSC signature by this experiment.
+
+
+## Report/code binding
+
+Every generated JSON report records the exact implementation commit SHA supplied by the workflow as `environment.implementation_commit_sha`. A previously committed report therefore identifies the code revision that produced it; subsequent runner changes require a regenerated report before the newer implementation's results can be considered current.

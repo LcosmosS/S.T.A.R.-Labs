@@ -102,22 +102,20 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "DISAGREEMENT")
         self.assertEqual(compare_engines(sage, None, model, 2)["status"], "MAGMA_UNAVAILABLE")
 
-    def test_magma_template_markers_are_single_use(self):
+    def test_shipped_magma_template_markers_are_single_use(self):
         models = [{
             "model_index": 1, "label": "1.a1", "representative_id": "identity",
             "ainvs_fraction": [Fraction(0), Fraction(1), Fraction(0), Fraction(-1), Fraction(0)],
             "bad_primes": [2],
         }]
+        template = Path(__file__).resolve().parents[1] / "tools" / "acsc_tamagawa_magma.template.m"
         with tempfile.TemporaryDirectory() as tmp:
-            template = Path(tmp) / "template.m"
-            template.write_text(
-                "Q := Rationals();\nC := @@CASES@@;\nO := @@OUTPUT@@;\n",
-                encoding="utf-8",
-            )
             rendered = render_magma_script(models, Path(tmp) / "output.tsv", template)
             self.assertNotIn("@@CASES@@", rendered)
             self.assertNotIn("@@OUTPUT@@", rendered)
             self.assertIn('<1, "1.a1", "identity"', rendered)
+            self.assertIn("LocalInformation(E, p)", rendered)
+            self.assertIn("ReductionType(E, p)", rendered)
 
     def test_magma_executable_resolver_accepts_one_path_only(self):
         self.assertIsNone(resolve_magma_executable("magma -b"))

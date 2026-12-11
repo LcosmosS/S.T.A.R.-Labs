@@ -43,6 +43,7 @@ jobs:
       - name: Run local reduction and Tamagawa screen
         env:
           MAGMA_EXECUTABLE: ${{ vars.MAGMA_EXECUTABLE }}
+          ACSC_IMPLEMENTATION_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           sage -python tools/run_acsc_tamagawa.py \
             --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
@@ -65,6 +66,7 @@ jobs:
           assert sum(summary["joint_pair_status_counts"].values()) == 111
           assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
           assert report["provenance"]["source_verification"]["verified"] is True
+          assert report["environment"]["implementation_commit_sha"] == "${{ github.event.pull_request.head.sha || github.sha }}"
           sage_rows = summary["sage_local_row_status_counts"]
           assert sage_rows["ERROR"] == 0
           assert sage_rows["OK"] == scope["model_prime_rows_expected"]
