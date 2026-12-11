@@ -76,11 +76,13 @@ jobs:
           magma_rows = summary["magma_local_row_status_counts"]
           if report["environment"]["magma"]["status"] == "AVAILABLE":
               assert magma_rows["ERROR"] == 0
+              assert magma_rows["UNAVAILABLE"] == 0
               assert magma_rows["OK"] == scope["model_prime_rows_expected"]
           else:
               assert report["environment"]["magma"]["status"] == "UNAVAILABLE"
               assert magma_rows["OK"] == 0
               assert magma_rows["ERROR"] == 0
+              assert magma_rows["UNAVAILABLE"] == scope["model_prime_rows_expected"]
           invariance = summary["representative_invariance_by_engine"]
           assert sum(invariance["sage_pari"].values()) == 222
           assert sum(invariance["magma"].values()) == 222

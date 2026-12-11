@@ -906,13 +906,16 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         torsion_not_separated, "magma_diagnostic_local_status", PAIR_STATUSES
     )
     comparison_values = list(comparisons.values())
+    expected_local_rows = len(comparisons)
     sage_row_status_counts = {
-        status: sum(record.get("status") == status for record in sage_records.values())
-        for status in ("OK", "ERROR")
+        "OK": sum(record.get("status") == "OK" for record in sage_records.values()),
+        "ERROR": sum(record.get("status") == "ERROR" for record in sage_records.values()),
+        "UNAVAILABLE": max(0, expected_local_rows - len(sage_records)),
     }
     magma_row_status_counts = {
-        status: sum(record.get("status") == status for record in magma_records.values())
-        for status in ("OK", "ERROR")
+        "OK": sum(record.get("status") == "OK" for record in magma_records.values()),
+        "ERROR": sum(record.get("status") == "ERROR" for record in magma_records.values()),
+        "UNAVAILABLE": max(0, expected_local_rows - len(magma_records)),
     }
     engine_counts = {
         status: sum(x["status"] == status for x in comparison_values)
