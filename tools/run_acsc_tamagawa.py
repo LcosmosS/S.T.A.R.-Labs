@@ -846,6 +846,18 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         status: sum(x["representative_invariance"]["overall"] == status for x in curve_values)
         for status in ("PASS", "FAIL", "UNRESOLVED")
     }
+    invariance_by_engine = {
+        engine: {
+            status: sum(x["representative_invariance"][field] == status for x in curve_values)
+            for status in ("PASS", "FAIL", "UNRESOLVED")
+        }
+        for engine, field in (
+            ("sage_pari", "sage"),
+            ("magma", "magma"),
+            ("cross_engine", "cross_engine"),
+            ("overall", "overall"),
+        )
+    }
     if magma_engine["status"] == "AVAILABLE" and not any(engine_counts[x] for x in ("DISAGREEMENT", "MAGMA_UNAVAILABLE", "SAGE_UNAVAILABLE")):
         report_status = "COMPLETE" if invariance_counts["FAIL"] == invariance_counts["UNRESOLVED"] == 0 else "COMPUTED_WITH_INVARIANCE_FAILURES"
     elif magma_engine["status"] == "FAILED":
@@ -879,6 +891,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "collision_pair_results": pair_results,
         "summary": {
             "representative_invariance_status_counts": invariance_counts,
+            "representative_invariance_by_engine": invariance_by_engine,
             "engine_comparison_status_counts": engine_counts,
             "local_only_pair_status_counts": local_counts,
             "sage_pari_diagnostic_pair_status_counts": sage_counts,

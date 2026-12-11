@@ -64,6 +64,11 @@ jobs:
           assert sum(summary["joint_pair_status_counts"].values()) == 111
           assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
           assert report["provenance"]["source_verification"]["verified"] is True
+          invariance = summary["representative_invariance_by_engine"]
+          assert sum(invariance["sage_pari"].values()) == 222
+          assert sum(invariance["magma"].values()) == 222
+          assert sum(invariance["cross_engine"].values()) == 222
+          assert sum(invariance["overall"].values()) == 222
           assert sum(summary["additional_local_separation_beyond_torsion"]["status_counts"].values()) == 89
           assert sum(summary["additional_sage_pari_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
           assert sum(summary["additional_magma_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
