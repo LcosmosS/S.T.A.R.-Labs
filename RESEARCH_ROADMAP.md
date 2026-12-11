@@ -179,6 +179,18 @@ Potential outputs include:
 
 At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
 
+The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The four-coordinate core signature's non-injectivity is refuted under the stated witness premises; rational torsion separates 22 of the 111 collision pairs.
+
+ACSC-TAMAGAWA-001 v0.2 is now complete for the fixed cohort under a dual-algorithm Sage check. PARI and Sage's generic Tate implementation agreed on all 1,560 representative/prime rows; all 222 classes passed the three-representative invariance checks. The full local tuple separates 95/111 original collision pairs. Of the 89 pairs not separated by torsion, local data additionally separate 73; 16 are not separated by either torsion or local data; none remain unresolved. The two algorithms are distinct paths within the same SageMath software stack, not independent software-stack replication.
+
+No candidate has been added to the ACSC signature. The highest-leverage next mathematical dependency is now the geometry of the arithmetic representation: specify the target space and its structure independently, define the map into it, distinguish intrinsic from imposed metrics/topology, and prove the properties claimed or construct counterexamples. Do not introduce another invariant merely because it separates more members of this finite cohort.
+
+This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.
+
+
+
+At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
+
 The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The core signature's non-injectivity is refuted under the stated witness premises; rational torsion separates 22 of the 111 collision pairs.
 
 PR #13 completed the Sage/PARI baseline for ACSC-TAMAGAWA-001: 1,560 local rows and 222/222 representative-invariance checks. The hosted environment had no licensed Magma executable, so its pair-separation differences remain single-algorithm diagnostics only.
