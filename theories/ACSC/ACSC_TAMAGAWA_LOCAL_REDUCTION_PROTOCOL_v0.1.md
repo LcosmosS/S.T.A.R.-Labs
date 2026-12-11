@@ -130,7 +130,7 @@ Use SageMath's rational-field local-data interface with the PARI implementation 
 data = E.local_data(p, algorithm="pari", proof=True)
 ~~~
 
-For $E/\\mathbb Q$, Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
+For $E/\mathbb Q$, Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result. This is **not** described as a Sage-generic Tate computation.
 
 For every bad prime record:
 
@@ -246,7 +246,7 @@ Canonical encodings:
 - Weierstrass coefficients and any rational quantities: reduced rational strings;
 - absent or uncertified information: explicit status and reason, never a fabricated numerical default.
 
-The report must include every target pair exactly once. Its summary counts must reconcile with the 111 pair records. The full prime-indexed local tuples must be retained; a product of Tamagawa numbers alone is insufficient.
+The report must include every target pair exactly once. Its summary counts must reconcile with the 111 pair records. The summary must keep three distinct measures: cross-engine verified local-only classifications, cross-engine verified incremental classifications among the 89 torsion-unseparated pairs, and the joint core-plus-torsion-plus-local classification. Sage/PARI-only and Magma-only diagnostic classifications must also be reported separately and explicitly marked as single-engine diagnostics. The full prime-indexed local tuples must be retained; a product of Tamagawa numbers alone is insufficient.
 
 ## 7. Decision rule and next steps
 

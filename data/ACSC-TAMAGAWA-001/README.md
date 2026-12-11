@@ -22,7 +22,7 @@ sage -python tools/run_acsc_tamagawa.py \
 
 Set `MAGMA_EXECUTABLE` or put `magma` on `PATH` to enable the independent Magma computation. Magma and its license are not distributed with this repository.
 
-The GitHub Actions workflow runs SageMath 10.10. If Magma is not available to that runner, it commits a partial Sage-only diagnostic report: Magma agreement is marked unavailable; local-only and incremental local separation remain `UNRESOLVED`; the 22 already-certified torsion separations remain identified separately. A partial report is not a completed two-engine experiment.
+The GitHub Actions workflow runs SageMath 10.10's explicit PARI-backed rational local-data path. If Magma is not available to that runner, it commits a partial Sage/PARI diagnostic report: Magma agreement is marked unavailable; cross-engine verified local-only and incremental local separation remain `UNRESOLVED`; the 22 already-certified torsion separations remain identified separately. Sage/PARI-only diagnostic differences are listed separately and are not promoted to verified separations. A partial report is not a completed two-engine experiment.
 
 ## Output contract
 
