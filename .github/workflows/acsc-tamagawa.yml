@@ -43,46 +43,78 @@ jobs:
       - name: Run local reduction and Tamagawa screen
         env:
           MAGMA_EXECUTABLE: ${{ vars.MAGMA_EXECUTABLE }}
-          ACSC_IMPLEMENTATION_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
         run: |
           sage -python tools/run_acsc_tamagawa.py \
             --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
-            --output reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json \
+            --output "$ACSC_GENERATED_REPORT" \
             --allow-missing-magma
-      - name: Validate report scope and accounting
+      - name: Validate generated report and committed report
+        env:
+          ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
+          ACSC_COMMITTED_REPORT: reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
         run: |
           sage -python - <<'PY'
           import json
+          import os
           from pathlib import Path
-          report = json.loads(Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json").read_text())
-          scope = report["scope"]
-          summary = report["summary"]
+
+          generated = json.loads(Path(os.environ["ACSC_GENERATED_REPORT"]).read_text())
+          committed_path = Path(os.environ["ACSC_COMMITTED_REPORT"])
+          if not committed_path.is_file():
+              raise SystemExit("Committed Tamagawa report is missing; commit the generated artifact.")
+          committed = json.loads(committed_path.read_text())
+          if committed != generated:
+              expected = generated["environment"]["implementation_fingerprint"]["sha256"]
+              actual = committed.get("environment", {}).get("implementation_fingerprint", {}).get("sha256")
+              raise SystemExit(
+                  "Committed report is stale or differs from fresh output. "
+                  f"Expected implementation fingerprint {expected}; committed {actual}. "
+                  "Download the workflow artifact and commit its JSON."
+              )
+
+          scope = generated["scope"]
+          summary = generated["summary"]
           assert scope["collision_pairs"] == 111
           assert scope["rational_isomorphism_classes"] == 222
           assert scope["expected_representative_models"] == 666
-          assert len(report["collision_pair_results"]) == 111
-          assert len(report["curves"]) == 222
+          assert len(generated["collision_pair_results"]) == 111
+          assert len(generated["curves"]) == 222
           assert sum(summary["local_only_pair_status_counts"].values()) == 111
           assert sum(summary["joint_pair_status_counts"].values()) == 111
           assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
-          assert report["provenance"]["source_verification"]["verified"] is True
-          assert report["environment"]["implementation_commit_sha"] == "${{ github.event.pull_request.head.sha || github.sha }}"
+          assert generated["provenance"]["source_verification"]["verified"] is True
+
           sage_rows = summary["sage_local_row_status_counts"]
-          assert sage_rows["ERROR"] == 0
+          assert sage_rows["ERROR"] == 0, "Sage local computations contain errors"
+          assert sage_rows["UNAVAILABLE"] == 0
           assert sage_rows["OK"] == scope["model_prime_rows_expected"]
           assert summary["representative_invariance_by_engine"]["sage_pari"] == {
               "PASS": 222, "FAIL": 0, "UNRESOLVED": 0
           }
+
           magma_rows = summary["magma_local_row_status_counts"]
-          if report["environment"]["magma"]["status"] == "AVAILABLE":
-              assert magma_rows["ERROR"] == 0
+          magma_status = generated["environment"]["magma"]["status"]
+          if magma_status == "AVAILABLE":
+              assert magma_rows["ERROR"] == 0, "Magma local computations contain errors"
               assert magma_rows["UNAVAILABLE"] == 0
               assert magma_rows["OK"] == scope["model_prime_rows_expected"]
+              assert generated["protocol"]["status"] in {
+                  "COMPLETE", "TWO_ENGINE_DISAGREEMENT", "COMPUTED_WITH_INVARIANCE_FAILURES"
+              }
           else:
-              assert report["environment"]["magma"]["status"] == "UNAVAILABLE"
+              assert magma_status == "UNAVAILABLE"
+              assert generated["protocol"]["status"] == "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"
               assert magma_rows["OK"] == 0
               assert magma_rows["ERROR"] == 0
               assert magma_rows["UNAVAILABLE"] == scope["model_prime_rows_expected"]
+              assert summary["local_only_pair_status_counts"] == {
+                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 111
+              }
+              assert summary["additional_local_separation_beyond_torsion"]["status_counts"] == {
+                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 89
+              }
+
           invariance = summary["representative_invariance_by_engine"]
           assert sum(invariance["sage_pari"].values()) == 222
           assert sum(invariance["magma"].values()) == 222
@@ -91,11 +123,20 @@ jobs:
           assert sum(summary["additional_local_separation_beyond_torsion"]["status_counts"].values()) == 89
           assert sum(summary["additional_sage_pari_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
           assert sum(summary["additional_magma_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
+
+          fingerprint = generated["environment"]["implementation_fingerprint"]
+          assert fingerprint["algorithm"] == "sha256"
+          assert set(fingerprint["files"]) == {
+              "tools/run_acsc_tamagawa.py",
+              "tools/acsc_tamagawa_magma.template.m",
+              "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+          }
           PY
       - name: Upload reproducible local-data report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: acsc-tamagawa-local-reduction-report
-          path: reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json
-          if-no-files-found: error
+          path: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
+          if-no-files-found: ignore
           retention-days: 90
