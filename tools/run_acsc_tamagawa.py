@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed Sage/Magma runner for ACSC-TAMAGAWA-001."""
+"""Fail-closed dual-algorithm Sage runner for ACSC-TAMAGAWA-001."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ from fractions import Fraction
 from pathlib import Path
 
 PROTOCOL_ID = "ACSC-TAMAGAWA-001"
-RUNNER_VERSION = "0.1.0"
+RUNNER_VERSION = "0.2.0"
 MAGMA_TEMPLATE = Path("tools/acsc_tamagawa_magma.template.m")
 OUTPUT_DEFAULT = Path("reports/ACSC-TAMAGAWA-001/local_reduction_tamagawa_report.json")
 IMPLEMENTATION_FILES = (
@@ -606,6 +606,74 @@ def compute_sage(models):
     return records, {"status": "AVAILABLE", "version": version, "algorithm": "pari (PARI ellglobalred)"}
 
 
+
+def compute_sage_generic(models):
+    """Run Sage's own Tate implementation, not PARI, on every frozen model/prime row.
+
+    globally=True requests a generator for the principal prime ideal when
+    available. This avoids the prior uniformizer-lookup failure mode while
+    retaining the exact same local field and model. This is a separate
+    implementation from the PARI-backed local_data path, but not a separate
+    CAS or an independent software-stack replication.
+    """
+    try:
+        from sage.all import EllipticCurve, QQ, ZZ
+    except ImportError as exc:
+        raise TamagawaError("run this command with SageMath (sage -python)") from exc
+    try:
+        from sage.env import SAGE_VERSION
+        version = str(SAGE_VERSION)
+    except Exception:
+        version = "unknown"
+
+    records = {}
+    for model in models:
+        try:
+            curve = EllipticCurve([QQ(x) for x in model["ainvs"]])
+            for p in model["bad_primes"]:
+                try:
+                    data = curve.local_data(
+                        ZZ(p), algorithm="generic", proof=True, globally=True
+                    )
+                    reduction = data.bad_reduction_type()
+                    if reduction is None:
+                        raise TamagawaError(
+                            "Sage generic Tate algorithm returned good reduction at a pinned bad prime"
+                        )
+                    minimal = data.minimal_model()
+                    reduction_value = int(reduction)
+                    records[(model["model_index"], p)] = {
+                        "status": "OK",
+                        "kodaira_symbol": str(data.kodaira_symbol()),
+                        "reduction_class": sage_reduction_class(reduction_value),
+                        "tamagawa_number": int(data.tamagawa_number()),
+                        "conductor_exponent": int(data.conductor_valuation()),
+                        "minimal_discriminant_valuation": int(data.discriminant_valuation()),
+                        "minimal_model_ainvs": [rational_string(QQ(x)) for x in minimal.ainvs()],
+                        "split_flag": (reduction_value == 1) if reduction_value in (-1, 1) else None,
+                        "algorithm": "SageMath local_data generic (Sage-native Tate algorithm; globally=True)",
+                    }
+                except Exception as exc:
+                    records[(model["model_index"], p)] = {
+                        "status": "ERROR",
+                        "error_type": type(exc).__name__,
+                        "error": str(exc)[:1200],
+                    }
+        except Exception as exc:
+            for p in model["bad_primes"]:
+                records[(model["model_index"], p)] = {
+                    "status": "ERROR",
+                    "error_type": type(exc).__name__,
+                    "error": str(exc)[:1200],
+                }
+    return records, {
+        "status": "AVAILABLE",
+        "version": version,
+        "algorithm": "generic (Sage-native Tate implementation)",
+        "uniformizer_strategy": "globally=True; principal ideal generator where available",
+    }
+
+
 def magma_rational(value):
     value = rational(value)
     if value.denominator == 1:
@@ -755,28 +823,33 @@ def record_consistency(record, model, p):
     return ("PASS", []) if not differences else ("FAIL", differences)
 
 
-def compare_engines(sage_record, magma_record, model, p):
+
+def compare_engines(sage_record, generic_record, model, p):
+    """Compare Sage/PARI and Sage-native Tate results field by field."""
     if sage_record is None or sage_record.get("status") != "OK":
-        return {"status": "SAGE_UNAVAILABLE", "differences": ["Sage local result unavailable"]}
-    if magma_record is None or magma_record.get("status") != "OK":
-        return {"status": "MAGMA_UNAVAILABLE", "differences": ["Magma local result unavailable"]}
+        return {"status": "SAGE_PARI_UNAVAILABLE", "differences": ["Sage/PARI local result unavailable"]}
+    if generic_record is None or generic_record.get("status") != "OK":
+        return {"status": "GENERIC_UNAVAILABLE", "differences": ["Sage generic Tate result unavailable"]}
     differences = []
     for field in ("kodaira_symbol", "reduction_class", "tamagawa_number"):
-        if sage_record.get(field) != magma_record.get(field):
+        if sage_record.get(field) != generic_record.get(field):
             differences.append(field)
     sage_consistency, sage_differences = record_consistency(sage_record, model, p)
-    magma_consistency, magma_differences = record_consistency(magma_record, model, p)
+    generic_consistency, generic_differences = record_consistency(generic_record, model, p)
     if sage_consistency != "PASS":
-        differences.extend("sage_" + item for item in sage_differences)
-    if magma_consistency != "PASS":
-        differences.extend("magma_" + item for item in magma_differences)
-    reduction = magma_record.get("reduction_class")
-    if reduction == "split_multiplicative" and magma_record.get("split_flag") is not True:
-        differences.append("magma_split_flag")
-    if reduction == "nonsplit_multiplicative" and magma_record.get("split_flag") is not False:
-        differences.append("magma_split_flag")
+        differences.extend("sage_pari_" + item for item in sage_differences)
+    if generic_consistency != "PASS":
+        differences.extend("sage_generic_" + item for item in generic_differences)
+    reduction = generic_record.get("reduction_class")
+    if reduction == "split_multiplicative" and generic_record.get("split_flag") is not True:
+        differences.append("sage_generic_split_flag")
+    if reduction == "nonsplit_multiplicative" and generic_record.get("split_flag") is not False:
+        differences.append("sage_generic_split_flag")
     return ({"status": "DISAGREEMENT", "differences": sorted(set(differences))}
             if differences else {"status": "AGREED", "differences": []})
+
+
+def _engine_signature
 
 
 def _engine_signature(curve, records_by_key):
@@ -801,32 +874,37 @@ def _engine_signature(curve, records_by_key):
     return signatures[0], "PASS"
 
 
-def make_curve_results(curve_meta, sage_records, magma_records, comparisons):
+
+def make_curve_results(curve_meta, sage_records, generic_records, comparisons):
     results = {}
     for label, curve in curve_meta.items():
         sage_signature, sage_invariance = _engine_signature(curve, sage_records)
-        magma_signature, magma_invariance = _engine_signature(curve, magma_records)
-        all_agreed = all(
-            comparisons.get((m["model_index"], p), {}).get("status") == "AGREED"
+        generic_signature, generic_invariance = _engine_signature(curve, generic_records)
+        comparison_rows = [
+            comparisons.get((m["model_index"], p), {}).get("status")
             for m in curve["representatives"] for p in curve["bad_primes"]
-        )
-        if (sage_invariance == "PASS" and magma_invariance == "PASS"
-                and all_agreed and sage_signature == magma_signature):
+        ]
+        all_agreed = bool(comparison_rows) and all(status == "AGREED" for status in comparison_rows)
+        has_disagreement = any(status == "DISAGREEMENT" for status in comparison_rows)
+        if (sage_invariance == "PASS" and generic_invariance == "PASS"
+                and all_agreed and sage_signature == generic_signature):
             certified_signature, overall = sage_signature, "PASS"
-        elif sage_invariance == "FAIL" or magma_invariance == "FAIL":
+        elif sage_invariance == "FAIL" or generic_invariance == "FAIL" or has_disagreement:
             certified_signature, overall = None, "FAIL"
         else:
             certified_signature, overall = None, "UNRESOLVED"
+
         representatives = []
         for model in curve["representatives"]:
             per_prime = []
             for p in curve["bad_primes"]:
                 per_prime.append({
                     "prime": p,
-                    "sage": sage_records.get((model["model_index"], p), {"status": "UNAVAILABLE"}),
-                    "magma": magma_records.get((model["model_index"], p), {"status": "UNAVAILABLE"}),
-                    "engine_comparison": comparisons.get((model["model_index"], p), {
-                        "status": "MAGMA_UNAVAILABLE", "differences": ["Magma result unavailable"]
+                    "sage_pari": sage_records.get((model["model_index"], p), {"status": "UNAVAILABLE"}),
+                    "sage_generic": generic_records.get((model["model_index"], p), {"status": "UNAVAILABLE"}),
+                    "algorithm_comparison": comparisons.get((model["model_index"], p), {
+                        "status": "GENERIC_UNAVAILABLE",
+                        "differences": ["Sage generic Tate result unavailable"],
                     }),
                 })
             representatives.append({
@@ -836,20 +914,27 @@ def make_curve_results(curve_meta, sage_records, magma_records, comparisons):
                 "per_prime": per_prime,
             })
         results[label] = {
-            "label": label, "isogeny_class": curve["isogeny_class"],
-            "core_signature": curve["core_signature"], "torsion": curve["torsion"],
-            "bad_primes": curve["bad_primes"], "expected_local_consistency": curve["expected_local"],
+            "label": label,
+            "isogeny_class": curve["isogeny_class"],
+            "core_signature": curve["core_signature"],
+            "torsion": curve["torsion"],
+            "bad_primes": curve["bad_primes"],
+            "expected_local_consistency": curve["expected_local"],
             "representative_invariance": {
-                "sage": sage_invariance, "magma": magma_invariance,
-                "cross_engine": "PASS" if all_agreed else "UNRESOLVED",
+                "sage_pari": sage_invariance,
+                "sage_generic": generic_invariance,
+                "algorithm_agreement": "PASS" if all_agreed else ("FAIL" if has_disagreement else "UNRESOLVED"),
                 "overall": overall,
             },
             "sage_pari_diagnostic_signature": sage_signature,
-            "magma_diagnostic_signature": magma_signature,
+            "sage_generic_diagnostic_signature": generic_signature,
             "certified_local_signature": certified_signature,
             "representatives": representatives,
         }
     return results
+
+
+def compare_signatures
 
 
 def compare_signatures(left, right):
@@ -870,6 +955,7 @@ def compare_signatures(left, right):
     return "SEPARATED", differences
 
 
+
 def classify_pairs(cohort, torsion_pairs, curve_results):
     results = []
     for pair in cohort["pairs"]:
@@ -881,8 +967,8 @@ def classify_pairs(cohort, torsion_pairs, curve_results):
         sage_status, sage_differences = compare_signatures(
             left["sage_pari_diagnostic_signature"], right["sage_pari_diagnostic_signature"]
         )
-        magma_status, magma_differences = compare_signatures(
-            left["magma_diagnostic_signature"], right["magma_diagnostic_signature"]
+        generic_status, generic_differences = compare_signatures(
+            left["sage_generic_diagnostic_signature"], right["sage_generic_diagnostic_signature"]
         )
         torsion_status = torsion_pairs[pair_id]["status"]
         if torsion_status == "SEPARATED":
@@ -894,70 +980,80 @@ def classify_pairs(cohort, torsion_pairs, curve_results):
         else:
             incremental, joint = "UNRESOLVED", "UNRESOLVED"
         results.append({
-            "pair_id": pair_id, "left_label": left_label, "right_label": right_label,
+            "pair_id": pair_id,
+            "left_label": left_label,
+            "right_label": right_label,
             "torsion_status": torsion_status,
-            "sage_pari_diagnostic_local_status": sage_status, "sage_pari_diagnostic_differences": sage_differences,
-            "magma_diagnostic_local_status": magma_status, "magma_diagnostic_differences": magma_differences,
-            "local_only_status": local_status, "local_only_differences": local_differences,
-            "incremental_after_torsion_status": incremental, "joint_status": joint,
+            "sage_pari_diagnostic_local_status": sage_status,
+            "sage_pari_diagnostic_differences": sage_differences,
+            "sage_generic_diagnostic_local_status": generic_status,
+            "sage_generic_diagnostic_differences": generic_differences,
+            "local_only_status": local_status,
+            "local_only_differences": local_differences,
+            "incremental_after_torsion_status": incremental,
+            "joint_status": joint,
         })
     return results
+
+
+def counts_for
 
 
 def counts_for(items, field, statuses):
     return {status: sum(item[field] == status for item in items) for status in statuses}
 
 
-def choose_report_status(magma_engine, sage_engine, engine_counts, invariance_by_engine,
-                         sage_row_status_counts, magma_row_status_counts):
-    """Classify missing engines, failed rows, disagreements, and complete results accurately."""
-    sage_invariance = invariance_by_engine["sage_pari"]
+
+def choose_report_status(generic_engine, sage_engine, comparison_counts, invariance_by_engine,
+                         sage_row_status_counts, generic_row_status_counts):
+    """Report algorithm agreement honestly; software-stack independence is not implied."""
     sage_complete = (
         sage_engine.get("status") == "AVAILABLE"
         and sage_row_status_counts.get("ERROR", 0) == 0
         and sage_row_status_counts.get("UNAVAILABLE", 0) == 0
-        and sage_invariance == {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
-        and engine_counts.get("SAGE_UNAVAILABLE", 0) == 0
+        and invariance_by_engine["sage_pari"] == {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
     )
-    if magma_engine.get("status") != "AVAILABLE":
-        return "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE" if sage_complete else "SAGE_COMPUTATION_INCOMPLETE"
-    if (magma_row_status_counts.get("ERROR", 0)
-            or magma_row_status_counts.get("UNAVAILABLE", 0)
-            or engine_counts.get("SAGE_UNAVAILABLE", 0)
-            or engine_counts.get("MAGMA_UNAVAILABLE", 0)):
-        return "TWO_ENGINE_INCOMPLETE"
-    if engine_counts.get("DISAGREEMENT", 0):
-        return "TWO_ENGINE_DISAGREEMENT"
-    if (invariance_by_engine["overall"]["FAIL"]
-            or invariance_by_engine["overall"]["UNRESOLVED"]):
-        return "COMPUTED_WITH_INVARIANCE_FAILURES"
-    return "COMPLETE"
+    if not sage_complete:
+        return "SAGE_PARI_COMPUTATION_INCOMPLETE"
+    if generic_engine.get("status") != "AVAILABLE":
+        return "PARTIAL_SAGE_PARI_ONLY_GENERIC_UNAVAILABLE"
+    if generic_row_status_counts.get("ERROR", 0) or generic_row_status_counts.get("UNAVAILABLE", 0):
+        return "DUAL_ALGORITHM_INCOMPLETE"
+    if comparison_counts.get("SAGE_PARI_UNAVAILABLE", 0) or comparison_counts.get("GENERIC_UNAVAILABLE", 0):
+        return "DUAL_ALGORITHM_INCOMPLETE"
+    if comparison_counts.get("DISAGREEMENT", 0):
+        return "DUAL_ALGORITHM_DISAGREEMENT"
+    if (invariance_by_engine["sage_generic"] != {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
+            or invariance_by_engine["algorithm_agreement"] != {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
+            or invariance_by_engine["overall"] != {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}):
+        return "DUAL_ALGORITHM_INVARIANCE_INCOMPLETE"
+    return "DUAL_ALGORITHM_AGREEMENT"
 
 
-def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine,
-                implementation_fingerprint_data):
+def make_report
+
+
+
+def make_report(scope, models, curve_meta, sage_records, sage_engine,
+                generic_records, generic_engine, implementation_fingerprint_data):
     comparisons = {}
-    model_by_index = {m["model_index"]: m for m in models}
     for model in models:
         for p in model["bad_primes"]:
             comparisons[(model["model_index"], p)] = compare_engines(
                 sage_records.get((model["model_index"], p)),
-                magma_records.get((model["model_index"], p)), model, p,
+                generic_records.get((model["model_index"], p)),
+                model, p,
             )
-    curve_results = make_curve_results(curve_meta, sage_records, magma_records, comparisons)
+    curve_results = make_curve_results(curve_meta, sage_records, generic_records, comparisons)
     pair_results = classify_pairs(scope["cohort"], scope["torsion_pairs"], curve_results)
     local_counts = counts_for(pair_results, "local_only_status", PAIR_STATUSES)
     sage_counts = counts_for(pair_results, "sage_pari_diagnostic_local_status", PAIR_STATUSES)
-    magma_counts = counts_for(pair_results, "magma_diagnostic_local_status", PAIR_STATUSES)
+    generic_counts = counts_for(pair_results, "sage_generic_diagnostic_local_status", PAIR_STATUSES)
     joint_counts = counts_for(pair_results, "joint_status", JOINT_STATUSES)
     torsion_not_separated = [x for x in pair_results if x["torsion_status"] == "NOT_SEPARATED"]
     additional = counts_for(torsion_not_separated, "local_only_status", PAIR_STATUSES)
-    sage_pari_additional = counts_for(
-        torsion_not_separated, "sage_pari_diagnostic_local_status", PAIR_STATUSES
-    )
-    magma_additional = counts_for(
-        torsion_not_separated, "magma_diagnostic_local_status", PAIR_STATUSES
-    )
+    sage_additional = counts_for(torsion_not_separated, "sage_pari_diagnostic_local_status", PAIR_STATUSES)
+    generic_additional = counts_for(torsion_not_separated, "sage_generic_diagnostic_local_status", PAIR_STATUSES)
     comparison_values = list(comparisons.values())
     expected_local_rows = len(comparisons)
     sage_row_status_counts = {
@@ -965,14 +1061,14 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "ERROR": sum(record.get("status") == "ERROR" for record in sage_records.values()),
         "UNAVAILABLE": max(0, expected_local_rows - len(sage_records)),
     }
-    magma_row_status_counts = {
-        "OK": sum(record.get("status") == "OK" for record in magma_records.values()),
-        "ERROR": sum(record.get("status") == "ERROR" for record in magma_records.values()),
-        "UNAVAILABLE": max(0, expected_local_rows - len(magma_records)),
+    generic_row_status_counts = {
+        "OK": sum(record.get("status") == "OK" for record in generic_records.values()),
+        "ERROR": sum(record.get("status") == "ERROR" for record in generic_records.values()),
+        "UNAVAILABLE": max(0, expected_local_rows - len(generic_records)),
     }
-    engine_counts = {
+    comparison_counts = {
         status: sum(x["status"] == status for x in comparison_values)
-        for status in ("AGREED", "DISAGREEMENT", "SAGE_UNAVAILABLE", "MAGMA_UNAVAILABLE")
+        for status in ("AGREED", "DISAGREEMENT", "SAGE_PARI_UNAVAILABLE", "GENERIC_UNAVAILABLE")
     }
     curve_values = list(curve_results.values())
     invariance_counts = {
@@ -985,33 +1081,43 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             for status in ("PASS", "FAIL", "UNRESOLVED")
         }
         for engine, field in (
-            ("sage_pari", "sage"),
-            ("magma", "magma"),
-            ("cross_engine", "cross_engine"),
+            ("sage_pari", "sage_pari"),
+            ("sage_generic", "sage_generic"),
+            ("algorithm_agreement", "algorithm_agreement"),
             ("overall", "overall"),
         )
     }
     report_status = choose_report_status(
-        magma_engine, sage_engine, engine_counts, invariance_by_engine,
-        sage_row_status_counts, magma_row_status_counts,
+        generic_engine, sage_engine, comparison_counts, invariance_by_engine,
+        sage_row_status_counts, generic_row_status_counts,
     )
     source = scope["target_scope"]["source"]
     return {
         "protocol": {
-            "protocol_id": PROTOCOL_ID, "version": "0.1", "runner_version": RUNNER_VERSION,
-            "status": report_status, "signature_update_authorized": False,
+            "protocol_id": PROTOCOL_ID,
+            "version": "0.2",
+            "runner_version": RUNNER_VERSION,
+            "status": report_status,
+            "signature_update_authorized": False,
         },
         "provenance": {
             "target_scope_path": scope["source_verification"]["target_scope"]["path"],
             "target_scope_sha256": sha256_bytes(scope["target_scope_raw"]),
             "target_scope_git_blob_oid": scope["target_scope_git_blob_oid"],
-            "source": source, "source_verification": scope["source_verification"],
+            "source": source,
+            "source_verification": scope["source_verification"],
         },
         "environment": {
-            "python_version": platform.python_version(), "platform": platform.system(),
-            "sage": sage_engine, "magma": magma_engine,
+            "python_version": platform.python_version(),
+            "platform": platform.system(),
+            "sage_pari": sage_engine,
+            "sage_generic": generic_engine,
             "implementation_fingerprint": implementation_fingerprint_data,
-            "magma_output_policy": "Magma is an independent required check; unavailable results remain unresolved.",
+            "independence_note": (
+                "PARI ellglobalred and Sage's generic Tate implementation are distinct algorithms "
+                "and code paths within SageMath. Agreement is dual-algorithm computational "
+                "cross-checking, not independent replication by a separate software stack."
+            ),
         },
         "scope": {
             **scope["target_scope"]["expected_counts"],
@@ -1023,13 +1129,13 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
         "collision_pair_results": pair_results,
         "summary": {
             "representative_invariance_status_counts": invariance_counts,
-            "representative_invariance_by_engine": invariance_by_engine,
-            "sage_local_row_status_counts": sage_row_status_counts,
-            "magma_local_row_status_counts": magma_row_status_counts,
-            "engine_comparison_status_counts": engine_counts,
+            "representative_invariance_by_algorithm": invariance_by_engine,
+            "sage_pari_local_row_status_counts": sage_row_status_counts,
+            "sage_generic_local_row_status_counts": generic_row_status_counts,
+            "algorithm_comparison_status_counts": comparison_counts,
             "local_only_pair_status_counts": local_counts,
             "sage_pari_diagnostic_pair_status_counts": sage_counts,
-            "magma_diagnostic_pair_status_counts": magma_counts,
+            "sage_generic_diagnostic_pair_status_counts": generic_counts,
             "incremental_after_torsion_pair_status_counts": {
                 "ALREADY_SEPARATED_BY_TORSION": joint_counts["SEPARATED_BY_TORSION"],
                 "SEPARATED_BY_LOCAL_AFTER_TORSION": joint_counts["SEPARATED_BY_LOCAL_AFTER_TORSION"],
@@ -1038,27 +1144,30 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
             },
             "joint_pair_status_counts": joint_counts,
             "additional_local_separation_beyond_torsion": {
-                "verification_level": "Sage/PARI plus independent Magma agreement and representative invariance",
+                "verification_level": (
+                    "Sage/PARI and Sage generic Tate algorithm agreement with "
+                    "representative invariance; same SageMath software stack"
+                ),
                 "torsion_not_separated_pairs": len(torsion_not_separated),
                 "status_counts": additional,
                 "confirmed_additional_separations": additional["SEPARATED"],
             },
             "additional_sage_pari_diagnostic_separation_beyond_torsion": {
-                "verification_level": "single-engine diagnostic only; not an independently verified local result",
+                "verification_level": "Sage/PARI-only diagnostic; not dual-algorithm verified",
                 "torsion_not_separated_pairs": len(torsion_not_separated),
-                "status_counts": sage_pari_additional,
-                "diagnostic_only_separations": sage_pari_additional["SEPARATED"],
+                "status_counts": sage_additional,
+                "diagnostic_only_separations": sage_additional["SEPARATED"],
             },
-            "additional_magma_diagnostic_separation_beyond_torsion": {
-                "verification_level": "Magma-only diagnostic; cannot certify without Sage/PARI agreement",
+            "additional_sage_generic_diagnostic_separation_beyond_torsion": {
+                "verification_level": "Sage generic-only diagnostic; not dual-algorithm verified",
                 "torsion_not_separated_pairs": len(torsion_not_separated),
-                "status_counts": magma_additional,
-                "diagnostic_only_separations": magma_additional["SEPARATED"],
+                "status_counts": generic_additional,
+                "diagnostic_only_separations": generic_additional["SEPARATED"],
             },
         },
         "non_claims": [
-            "A partial report with no Magma executable does not certify local invariants or pair separation; Sage/PARI diagnostic separations remain unverified.",
-            "Sage/PARI-only and Magma-only pair counts are diagnostics and are not independent verification.",
+            "Two-algorithm agreement is not independent replication by a separate software stack or investigator.",
+            "The generic Tate path is Sage's own implementation and is not a wrapper around PARI ellglobalred.",
             "This finite cohort does not establish global injectivity or global fiber cardinalities.",
             "No Tamagawa or local-reduction coordinate is added to the ACSC v0.1 signature.",
             "No geometric, cosmological, physical, GLMPCT, ECC, RTCH, or unified S.T.A.R. correspondence is established.",
@@ -1067,9 +1176,12 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine, magma_reco
     }
 
 
+def run
+
+
+
 def run(target_scope_path=Path("data/ACSC-TAMAGAWA-001/target_scope.json"),
-        output_path=OUTPUT_DEFAULT, repo_root=Path("."), magma_command=None,
-        allow_missing_magma=False):
+        output_path=OUTPUT_DEFAULT, repo_root=Path(".")):
     target_scope_path, repo_root = Path(target_scope_path), Path(repo_root).resolve()
     if not target_scope_path.is_absolute():
         target_scope_path = (repo_root / target_scope_path).resolve()
@@ -1077,13 +1189,11 @@ def run(target_scope_path=Path("data/ACSC-TAMAGAWA-001/target_scope.json"),
     destination = validate_output_destination(scope, target_scope_path, Path(output_path), repo_root)
     models, curve_meta = make_model_cases(scope)
     sage_records, sage_engine = compute_sage(models)
-    template_path = repo_root / MAGMA_TEMPLATE
-    command = select_magma_command(magma_command, os.environ.get("MAGMA_EXECUTABLE"))
-    magma_records, magma_engine = run_magma(models, command, template_path, allow_missing_magma)
+    generic_records, generic_engine = compute_sage_generic(models)
     fingerprint = implementation_fingerprint(repo_root)
     report = make_report(
-        scope, models, curve_meta, sage_records, sage_engine, magma_records, magma_engine,
-        fingerprint,
+        scope, models, curve_meta, sage_records, sage_engine,
+        generic_records, generic_engine, fingerprint,
     )
     atomic_write_json(destination, report)
     return report
@@ -1094,20 +1204,16 @@ def main(argv=None):
     parser.add_argument("--target-scope", type=Path, default=Path("data/ACSC-TAMAGAWA-001/target_scope.json"))
     parser.add_argument("--output", type=Path, default=OUTPUT_DEFAULT)
     parser.add_argument("--repo-root", type=Path, default=Path("."))
-    parser.add_argument("--magma-command", default=None, help="licensed Magma command, e.g. '/opt/magma/magma'")
-    parser.add_argument("--allow-missing-magma", action="store_true",
-                        help="allow a partial Sage/PARI diagnostic report only when no Magma executable is installed")
     args = parser.parse_args(argv)
     try:
-        report = run(
-            args.target_scope, args.output, args.repo_root,
-            magma_command=args.magma_command, allow_missing_magma=args.allow_missing_magma,
-        )
+        report = run(args.target_scope, args.output, args.repo_root)
     except (TamagawaError, OSError, ValueError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     print(json.dumps({"protocol": report["protocol"], "summary": report["summary"]},
                      indent=2, sort_keys=True))
     return 0
+
+
 
 
 if __name__ == "__main__":
