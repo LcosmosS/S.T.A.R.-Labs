@@ -113,11 +113,19 @@ A passing functional-equation check supports the consistency of the registry's g
 
 ### 4.4 What Route C can say about the wild term
 
-If the newform match is certified through the Sturm bound and its level is independently sourced, \(f_p^{\rm form}=v_p(N_f)\) is an external anchor for the local conductor exponent. Independently classify the reduction of the exact local minimal model and set \(\epsilon_p=0\), \(1\), or \(2\) for good, multiplicative, or additive reduction respectively. Then
+If the newform match is certified through the Sturm bound and its level is independently sourced, \(f_p^{\rm form}=v_p(N_f)\) is an external anchor for the local conductor exponent. Independently produce and certify a \(p\)-minimal integral Weierstrass model. For this certified model, classify the reduction using exact invariant valuations, without reading the Tate candidate's Kodaira or Swan fields:
+\[
+\begin{array}{ll}
+v_p(\Delta_{\min})=0 &: \text{good reduction},\\
+v_p(\Delta_{\min})>0,\quad v_p(c_4)=0 &: \text{multiplicative reduction},\\
+v_p(\Delta_{\min})>0,\quad v_p(c_4)>0 &: \text{additive reduction}.
+\end{array}
+\]
+Here \(v_p(c_4)=+\infty\) when \(c_4=0\). The p-minimality certificate must state the exact model, its \(c_4,c_6,\Delta\), the valuations, and the independent minimization check used; a model supplied only as an unverified output of the same Tate routine is insufficient. Set \(\epsilon_p=0\), \(1\), or \(2\) for good, multiplicative, or additive reduction respectively. Then
 \[
 \delta_p^{\rm form}=v_p(N_f)-\epsilon_p.
 \]
-For the 222 additive rows at \(p=2\), and the 16 additive rows at \(p=3\), this specializes to \(\delta_p^{\rm form}=v_p(N_f)-2\). For good or multiplicative rows at these primes, the wild term must be zero. A negative result, or a nonzero wild term on a non-additive row, is a contradiction requiring investigation. This gives an independent wild-exponent value when the newform-level provenance and local reduction classification both pass. The reduction class must be verified from the exact local minimal model without using the candidate Swan field. If the newform level was copied from the same curve-conductor field, or if the reduction class is not independently certified, Route C is only a reference comparison and the row remains unresolved for independent wild validation.
+For the 222 additive rows at \(p=2\), and the 16 additive rows at \(p=3\), this specializes to \(\delta_p^{\rm form}=v_p(N_f)-2\). For good or multiplicative rows at these primes, the wild term must be zero. A negative result, or a nonzero wild term on a non-additive row, is a contradiction requiring investigation. This gives an independent wild-exponent value when the newform-level provenance and local reduction classification both pass. The p-minimality and reduction-class certificates must be generated independently of the candidate Swan field and the Tate routine's reported Kodaira/Swan output. If the newform level was copied from the same curve-conductor field, or if the reduction class is not independently certified, Route C is only a reference comparison and the row remains unresolved for independent wild validation.
 
 ## 5. Route D — direct local ramification filtration
 
