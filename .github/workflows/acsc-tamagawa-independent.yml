@@ -29,10 +29,26 @@ jobs:
     name: Standalone Python Tate implementation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Download exact PR source snapshot (SHA-256 repository compatibility)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/star-labs-source.zip"
+          extract_dir="${RUNNER_TEMP}/star-labs-source"
+          mkdir -p "$extract_dir"
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$SOURCE_REPO/zipball/$SOURCE_REF" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract_dir"
+          source_root="$(find "$extract_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          rsync -a "$source_root/" "$GITHUB_WORKSPACE/"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -62,10 +78,26 @@ jobs:
     runs-on: ubuntu-latest
     needs: python-engine
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Download exact PR source snapshot (SHA-256 repository compatibility)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/star-labs-source.zip"
+          extract_dir="${RUNNER_TEMP}/star-labs-source"
+          mkdir -p "$extract_dir"
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$SOURCE_REPO/zipball/$SOURCE_REF" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract_dir"
+          source_root="$(find "$extract_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          rsync -a "$source_root/" "$GITHUB_WORKSPACE/"
       - uses: julia-actions/setup-julia@v2
         with:
           version: "1.10"
@@ -99,10 +131,26 @@ jobs:
     runs-on: ubuntu-latest
     needs: [python-engine, hecke-engine]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Download exact PR source snapshot (SHA-256 repository compatibility)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/star-labs-source.zip"
+          extract_dir="${RUNNER_TEMP}/star-labs-source"
+          mkdir -p "$extract_dir"
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$SOURCE_REPO/zipball/$SOURCE_REF" \
+            --output "$archive"
+          unzip -q "$archive" -d "$extract_dir"
+          source_root="$(find "$extract_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          rsync -a "$source_root/" "$GITHUB_WORKSPACE/"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
