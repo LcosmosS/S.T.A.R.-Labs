@@ -583,7 +583,7 @@ def compute_sage(models):
                 try:
                     # SageMath 10.10's generic Tate path over QQ attempts to call
                     # QQ.uniformizer(). Use the explicit rational-field PARI path.
-                    # PARI ellglobalred accepts rational Weierstrass input models,
+                    # PARI elllocalred accepts rational Weierstrass input models,
                     # including nonintegral representatives in this frozen cohort.
                     data = curve.local_data(p, algorithm="pari", proof=True)
                     reduction = data.bad_reduction_type()
@@ -598,7 +598,7 @@ def compute_sage(models):
                         "conductor_exponent": int(data.conductor_valuation()),
                         "minimal_discriminant_valuation": int(data.discriminant_valuation()),
                         "minimal_model_ainvs": [rational_string(QQ(x)) for x in minimal.ainvs()],
-                        "algorithm": "SageMath local_data pari (PARI ellglobalred)",
+                        "algorithm": "SageMath local_data pari (PARI elllocalred; Sage global minimal model separately)",
                     }
                 except Exception as exc:
                     records[(model["model_index"], p)] = {
@@ -609,7 +609,7 @@ def compute_sage(models):
                 records[(model["model_index"], p)] = {
                     "status": "ERROR", "error_type": type(exc).__name__, "error": str(exc)[:1200],
                 }
-    return records, {"status": "AVAILABLE", "version": version, "algorithm": "pari (PARI ellglobalred)"}
+    return records, {"status": "AVAILABLE", "version": version, "algorithm": "pari (PARI elllocalred; Sage global minimal-model step separately)"}
 
 
 
@@ -1108,7 +1108,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine,
             "sage_generic": generic_engine,
             "implementation_fingerprint": implementation_fingerprint_data,
             "independence_note": (
-                "PARI ellglobalred and Sage's generic Tate implementation are distinct algorithms "
+                "PARI elllocalred supplies the local conductor exponent, Kodaira symbol, and Tamagawa number; Sage computes the global minimal-model discriminant valuation separately. Sage's generic Tate implementation is a distinct algorithm "
                 "and code paths within SageMath. Agreement is dual-algorithm computational "
                 "cross-checking, not independent replication by a separate software stack."
             ),
@@ -1161,7 +1161,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine,
         },
         "non_claims": [
             "Two-algorithm agreement is not independent replication by a separate software stack or investigator.",
-            "The generic Tate path is Sage's own implementation and is not a wrapper around PARI ellglobalred.",
+            "The generic Tate path is Sage's own implementation and is not a wrapper around PARI elllocalred.",
             "This finite cohort does not establish global injectivity or global fiber cardinalities.",
             "No Tamagawa or local-reduction coordinate is added to the ACSC v0.1 signature.",
             "No geometric, cosmological, physical, GLMPCT, ECC, RTCH, or unified S.T.A.R. correspondence is established.",
