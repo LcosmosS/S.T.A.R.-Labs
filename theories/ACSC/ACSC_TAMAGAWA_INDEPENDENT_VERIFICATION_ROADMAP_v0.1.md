@@ -163,7 +163,7 @@ where `m_p` is the number of geometric irreducible components of the special fib
 
 The component count `m_p` is not the Tamagawa number `c_p`. Do not conflate geometric components with the number of rational points in the component group.
 
-The Python implementation should obtain `f_p` from the Tate-algorithm branch logic and use Ogg's formula as a separate assertion. If `f_p` is defined by applying Ogg's formula, checking the same formula afterward is circular and does not count as an independent consistency check.
+Ogg's formula is retained only as an internal consistency identity, because the Kodaira symbol/component count and minimal discriminant valuation are outputs of the same Tate run. For `p>=5`, independently recompute `f_p` from the invariant valuations of an independently checked p-minimal model: zero when `v_p(Delta_min)=0`, one when `v_p(c4)=0`, and two otherwise. For `p=2,3`, `f_p-epsilon_p` is only a Tate-derived wild-exponent candidate until an external newform-level/functional-equation check or a definition-level Swan computation validates it. The newform reference registry remains a separate outstanding artifact.
 
 ### 4.3 Representative and transformation invariance
 
