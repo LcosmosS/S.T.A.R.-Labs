@@ -202,3 +202,7 @@ PR #14 completed the Sage generic Tate path as a second algorithmic cross-check.
 After the v0.2 report, claim register, README and protocol reconcile, the next ACSC milestone should return to the mathematical geometry of the representation rather than immediately introducing another arithmetic coordinate.
 
 This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.
+
+## ACSC-TAMAGAWA-001: independent software verification status
+
+PR #15 carries the follow-on standalone Python/Hecke implementation. The Python engine and Hecke adapter are separate software paths; the dedicated workflow is the acceptance gate. Treat the result as pending until all 1,560 frozen model/prime rows pass in both engines, the five local invariant fields agree, reference conductor/discriminant valuations match, and three-representative invariance passes. The input matrix reuses the PR #14 frozen cohort and is not independent source data. The LMFDB local-data snapshot and optional eclib path remain deferred. This work does not authorize a signature update or create a new ACSC theorem-level result.
