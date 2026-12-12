@@ -39,7 +39,7 @@ The final report must distinguish the following:
 |---|---|---|---|
 | A | Python/Hecke field agreement | Separate implementations returned the same prescribed fields on the frozen input | Correctness of both implementations, independent input truth, or independent Swan conductor |
 | B | Ogg identity | Internal structural consistency among local outputs | Independent derivation of the conductor exponent |
-| C | Independent newform level and coefficient match | An independently sourced global modular-form level; its exact prime factorization supplies candidate local exponents \(v_p(N_f)\) | By itself, the local inertia filtration or independent derivation of the tame term |
+| C | Independent newform level and exact coefficient match, plus independently certified additive reduction | The exact factorization supplies each local conductor exponent; for these additive p=2,3 cases, the tame baseline is \(\epsilon_p=2\), so \(\delta_p=v_p(N_f)-2\) | By itself, it does not compute the local inertia filtration; independence is lost if the level was copied from the curve-conductor/local-Tate record or additive reduction was not independently checked |
 | D | Direct local ramification filtration | The Artin conductor and Swan term from the local Galois representation, if the representation and filtration are certified | Anything not covered by the exact local-field and representation certificate |
 | E | Independent agreement of C and D with Tate outputs | Strong local conductor corroboration with separately sourced global and local arithmetic | A proof of every program or a physical ACSC correspondence |
 
@@ -63,7 +63,7 @@ The local result table must have one row for every target curve at each of \(p=2
 - direct ramification-filtration Swan value \(\delta_p^{\rm ram}\), when certified;
 - evidence source IDs, exact hashes, software versions, and status.
 
-Use only `VERIFIED_AGREEMENT`, `CONTRADICTION`, or `UNRESOLVED` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are `UNRESOLVED\), not zero.
+Use only `VERIFIED_AGREEMENT`, `CONTRADICTION`, or `UNRESOLVED` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are `UNRESOLVED`, not zero.
 
 ## 4. Route C — newform-level anchor
 
@@ -113,11 +113,11 @@ A passing functional-equation check supports the consistency of the registry's g
 
 ### 4.4 What Route C can say about the wild term
 
-If the newform match and its exact level are independently validated, \(f_p^{\rm form}\) is an external anchor for the local conductor exponent. To infer
+If the newform match is certified through the Sturm bound and its level is independently sourced, \(f_p^{\rm form}=v_p(N_f)\) is an external anchor for the local conductor exponent. Every target row in this protocol at \(p=2\) or \(p=3\) is additive. For an independently verified additive reduction class, the tame term is \(\epsilon_p=2\). Therefore
 \[
-\delta_p=f_p^{\rm form}-\epsilon_p
+\delta_p^{\rm form}=v_p(N_f)-2.
 \]
-as an independent wild value, the tame term \(\epsilon_p\) must itself have a separately certified derivation (for example, from the inertia-invariant calculation in Route D). Subtracting a tame term taken only from the same Tate output would not independently validate the wild term.
+This gives an independent wild-exponent value when the additive classification and newform-level provenance both pass and the result is nonnegative. The additive classification must be verified from the exact local minimal model without using the candidate Swan field. If the newform level was copied from the same curve-conductor field, or if additive reduction is not independently certified, Route C is only a reference comparison and the row remains unresolved for independent wild validation.
 
 ## 5. Route D — direct local ramification filtration
 
@@ -181,12 +181,13 @@ For each curve and each \(p=2,3\), compare:
 
 Assign:
 
-- **VERIFIED_AGREEMENT:** the exact newform match/level anchor and the local ramification certificate both pass, \(f_p^{\rm form}=f_p^{\rm ram}=f_p^{\rm Tate}\), and \(\delta_p^{\rm ram}=\delta_p^{\rm candidate}\).
+- **VERIFIED_NEWFORM_LEVEL:** the exact q-expansion matches through the Sturm bound; the newform level comes from a source independent of the curve-conductor/local-Tate record; additive reduction is independently confirmed; \(v_p(N_f)\) agrees with the Tate/Python/Hecke total exponent; and \(\delta_p^{\rm form}=v_p(N_f)-2\) agrees with the candidate.
+- **VERIFIED_RAMIFICATION:** the direct local representation/ramification certificate determines \(\epsilon_p\), \(\delta_p\), and \(f_p\) with a certified wild-inertia filtration; its exact \(\delta_p\) agrees with the candidate.
+- **VERIFIED_CROSSCHECK:** both Route C and Route D pass and their exact \(f_p\), \(\epsilon_p\), and \(\delta_p\) values agree with each other and with the local algorithm outputs.
 - **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
-- **UNRESOLVED:** any required source, mapping, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
+- **UNRESOLVED:** any required source, form match, additive-classification proof, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
 
-A newform-level match without Route D may be reported as `FORM_LEVEL_MATCH_ONLY`; it must not be labelled independent Swan certification. A local ramification result without a validated newform association may be reported as `LOCAL_RAMIFICATION_CERTIFIED_ONLY`, with its exact scope. The fully verified label requires both routes.
-
+A newform-level match without the independent additive-classification and source-provenance gates may be reported as FORM_LEVEL_MATCH_ONLY; it is not independent Swan certification. A local ramification result without a validated newform association may be reported as LOCAL_RAMIFICATION_CERTIFIED_ONLY, with its exact scope. Either complete Route C or complete Route D can independently resolve a row; completing both yields the stronger cross-check status.
 ## 7. Ogg identity and LMFDB local data
 
 Ogg's formula
@@ -197,7 +198,7 @@ is retained as an internal structural check only when the terms are produced by 
 
 The [LMFDB `ec_localdata` schema](https://www.lmfdb.org/api/ec_localdata/) exposes conductor and discriminant valuations, Kodaira symbols, reduction type, root numbers, and Tamagawa numbers. A frozen copy is useful as a comparison corpus if query, timestamp, raw response, schema, and hashes are recorded. It remains reference data, not an independent Tate computation or direct ramification-filtration calculation.
 
-The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) explicitly distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. This is the mathematical scope addressed here.
+The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. The decomposition of the tame baseline as 0, 1, or 2 for good, multiplicative, or additive reduction is also summarized in [MathWorld's elliptic-curve conductor reference](https://mathworld.wolfram.com/EllipticCurveConductor.html). For this frozen cohort, the relevant 2- and 3-adic rows are additive, so an independently certified additive classification fixes the tame baseline at 2.
 
 ## 8. Machine-readable deliverables
 
