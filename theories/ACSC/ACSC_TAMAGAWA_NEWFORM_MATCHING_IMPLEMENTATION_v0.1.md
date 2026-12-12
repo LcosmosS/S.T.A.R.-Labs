@@ -104,7 +104,7 @@ The registry field q_expansion_coefficient_range must be 1..B. The coefficient S
 
     a_1,a_2,...,a_B\n
 
-where every coefficient is a base-10 integer, commas are the only separators, and one final line feed is included. The tool verifies the registry hash, the raw-source-response hash, the source-reported level/weight/character/orbit dimension, the exact coefficient match, and the optional short good-prime fingerprint.
+where every coefficient is a base-10 integer, commas are the only separators, and one final line feed is included. The tool verifies each raw-source-response hash, the per-row coefficient-sequence hash, the source-reported level/weight/character/orbit dimension, the exact coefficient match, and the optional short good-prime fingerprint. The complete normalized registry-file SHA-256 is recorded separately in the source manifest after the registry is populated; this validator does not itself read or verify that manifest hash.
 
 The good-prime fingerprint is validated independently of the Sturm range. The protocol's default fingerprint primes are all rational primes $q\le31$ not dividing the candidate level. A fingerprint prime can exceed the Sturm bound; in that case the validator computes $a_q(E)$ directly by exact point counting rather than indexing the Sturm coefficient vector.
 
