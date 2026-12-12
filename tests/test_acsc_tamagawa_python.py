@@ -1,0 +1,111 @@
+from fractions import Fraction
+import unittest
+
+from tools.acsc_tamagawa_python import finite_field_root_count, tate_local
+from tools.build_acsc_tamagawa_independent_inputs import transform_ainvs
+
+
+class FiniteFieldRootCountTests(unittest.TestCase):
+    def test_gcd_root_count_matches_exhaustive_enumeration(self):
+        polynomials = ([1, 0, 1], [0, 1, 1], [1, 1, 1],
+                       [1, 2, 0, 1], [0, 0, 0, 1], [1, 0, 0, 1])
+        for p in (2, 3, 5, 7, 11):
+            for coefficients in polynomials:
+                expected = sum(
+                    sum(c * pow(x, i, p) for i, c in enumerate(coefficients)) % p == 0
+                    for x in range(p)
+                )
+                self.assertEqual(finite_field_root_count(coefficients, p), expected,
+                                 (p, coefficients))
+
+    def test_zero_polynomial_is_rejected(self):
+        with self.assertRaises(ValueError):
+            finite_field_root_count([0, 0, 0], 5)
+
+
+class TateLocalAlgorithmTests(unittest.TestCase):
+    # Expected values are copied from examples in the pinned Hecke 0.41.4
+    # test suite; these fixtures do not invoke Hecke at runtime.
+    FIXTURES = (
+        ([1, 1, 0, 40050, 7557750], (
+            (2, "I1", 1, 1, "nonsplit_multiplicative"),
+            (3, "I2", 1, 2, "nonsplit_multiplicative"),
+            (5, "III*", 2, 2, "additive"),
+            (13, "IV*", 2, 1, "additive"),
+            (17, "I0", 0, 1, "good"),
+        )),
+        ([1, 1, 0, -20700, 1134000], (
+            (2, "I5", 1, 1, "nonsplit_multiplicative"),
+            (3, "I10", 1, 2, "nonsplit_multiplicative"),
+            (5, "III*", 2, 2, "additive"),
+        )),
+        ([0, 0, 0, 2, 2], (
+            (2, "II", 6, 1, "additive"),
+            (5, "I1", 1, 1, "nonsplit_multiplicative"),
+            (7, "I1", 1, 1, "nonsplit_multiplicative"),
+        )),
+        ([0, 0, 0, 0, -1], (
+            (2, "II", 4, 1, "additive"),
+            (3, "III", 2, 2, "additive"),
+        )),
+        ([0, 0, 0, 108, 0], (
+            (2, "I2*", 6, 2, "additive"),
+            (3, "III*", 2, 2, "additive"),
+        )),
+        ([0, -1, 0, -208, 1412], (
+            (2, "I0*", 5, 2, "additive"),
+            (5, "IV*", 2, 3, "additive"),
+        )),
+        ([0, 0, 0, 0, -9], (
+            (2, "II", 4, 1, "additive"),
+            (3, "IV", 5, 1, "additive"),
+        )),
+        ([0, 0, 0, 75, 657625], (
+            (2, "IV", 2, 1, "additive"),
+            (3, "III", 2, 2, "additive"),
+            (5, "I5*", 2, 4, "additive"),
+            (17, "I1", 1, 1, "split_multiplicative"),
+            (521, "I1", 1, 1, "nonsplit_multiplicative"),
+        )),
+        ([1, 0, 4, 7, 14], (
+            (3, "I2", 1, 2, "split_multiplicative"),
+            (19433, "I1", 1, 1, "nonsplit_multiplicative"),
+        )),
+        ([0, 0, 0, 1, Fraction(1, 2)], (
+            (2, "II*", 6, 1, "additive"),
+            (43, "I1", 1, 1, "nonsplit_multiplicative"),
+        )),
+    )
+
+    def test_reference_fixtures_cover_residue_characteristics_and_kodaira_families(self):
+        for ainvs, expected_rows in self.FIXTURES:
+            for p, symbol, conductor, tamagawa, reduction in expected_rows:
+                with self.subTest(p=p, ainvs=ainvs):
+                    result = tate_local(ainvs, p)
+                    self.assertEqual(result.kodaira_symbol, symbol)
+                    self.assertEqual(result.conductor_exponent, conductor)
+                    self.assertEqual(result.tamagawa_number, tamagawa)
+                    self.assertEqual(result.reduction_class, reduction)
+                    self.assertTrue(result.ogg_identity_holds)
+
+    def test_rational_affine_representative_is_handled_exactly(self):
+        base = [0, 1, 0, -2, -2]  # 128.b1 in the locked source cohort
+        transformations = (
+            {"u": "1", "r": "0", "s": "0", "t": "0"},
+            {"u": "1", "r": "1", "s": "0", "t": "0"},
+            {"u": "2", "r": "1/3", "s": "-1/2", "t": "2/5"},
+        )
+        for p in (2,):
+            results = [tate_local(transform_ainvs(base, spec), p) for spec in transformations]
+            self.assertEqual(len({tuple(sorted(result.invariant_payload().items())) for result in results}), 1)
+            self.assertEqual(results[0].minimal_discriminant_valuation, 7)
+
+    def test_input_shape_and_prime_are_checked(self):
+        with self.assertRaises(ValueError):
+            tate_local([0, 0, 0, 0], 5)
+        with self.assertRaises(ValueError):
+            tate_local([0, 0, 0, 1, 1], 9)
+
+
+if __name__ == "__main__":
+    unittest.main()
