@@ -11,13 +11,20 @@ from pathlib import Path
 from tools.acsc_tamagawa_python import ENGINE_VERSION, TateAlgorithmError, tate_local
 
 
+def spreadsheet_safe_cell(value: object) -> object:
+    """Prefix spreadsheet formula initiators in generated CSV text fields."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\\t", "\\r"):
+        return "'" + value
+    return value
+
+
 def write_csv(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0]) if rows else ["model_index", "label", "representative_id", "p", "status"]
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: spreadsheet_safe_cell(value) for key, value in row.items()} for row in rows)
 
 
 def main() -> int:
