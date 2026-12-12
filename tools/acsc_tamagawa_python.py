@@ -214,6 +214,11 @@ class LocalReduction:
     minimal_model_ainvs: tuple[str, ...]
     minimalization_rounds: int
     ogg_identity_holds: bool
+    tate_branch_conductor_exponent: int
+    tame_epsilon_p: int
+    wild_swan_exponent_candidate: int
+    independent_tame_conductor_exponent: int | None
+    conductor_derivation: str
 
     def invariant_payload(self) -> dict[str, object]:
         """Fields compared across implementations; model coefficients are excluded."""
@@ -224,6 +229,8 @@ class LocalReduction:
             "conductor_exponent": self.conductor_exponent,
             "minimal_discriminant_valuation": self.minimal_discriminant_valuation,
             "tamagawa_number": self.tamagawa_number,
+            "tame_epsilon_p": self.tame_epsilon_p,
+            "wild_swan_exponent_candidate": self.wild_swan_exponent_candidate,
         }
 
 
@@ -246,7 +253,8 @@ def tate_local(ainvs: Sequence[object], p: int) -> LocalReduction:
     a = _integralize_at_p(tuple(map(Q, ainvs)), p)
     _require_integral(a, p, "initial scaling")
 
-    for iteration in range(64):
+    iteration = 0
+    while True:
         inv = _invariants(a)
         v_delta = int(valuation(inv["delta"], p))
         if v_delta < 0:
@@ -353,7 +361,9 @@ def tate_local(ainvs: Sequence[object], p: int) -> LocalReduction:
             a = _translate(a, r=p*r)
 
             m, mx, my, cp = 1, p*p, p*p, 0
-            for _ in range(128):
+            # v_p(Delta_min)=m+6 for an I_m* fibre; this valuation gives a
+            # mathematical termination bound instead of an arbitrary cap.
+            while m + 6 <= v_delta:
                 a2t = a[1] / p
                 a3t = a[2] / my
                 a4t = a[3] / (p*mx)
@@ -433,26 +443,57 @@ def tate_local(ainvs: Sequence[object], p: int) -> LocalReduction:
                 and valuation(a[2], p) >= 3 and valuation(a[3], p) >= 4
                 and valuation(a[4], p) >= 6):
             raise TateAlgorithmError("Step 11 reached without the required p^i divisibility")
+        previous_v_delta = v_delta
         a = tuple(coefficient / (p**weight)
                   for coefficient, weight in zip(a, (1, 2, 3, 4, 6)))
         _require_integral(a, p, "Step 11 minimal-model scaling")
-
-    raise TateAlgorithmError("Tate algorithm exceeded the 64-iteration minimalization guard")
+        reduced_v_delta = int(valuation(_invariants(a)["delta"], p))
+        if reduced_v_delta != previous_v_delta - 12:
+            raise TateAlgorithmError(
+                "Step 11 did not reduce the discriminant valuation by exactly 12"
+            )
+        iteration += 1
 
 
 def _finish(p: int, ainvs: Sequence[Fraction], symbol: str, reduction: str,
             split: bool | None, conductor_exponent: int, tamagawa_number: int,
             v_delta: int, component_count: int, step: int) -> LocalReduction:
+    # Ogg links outputs from this same Tate calculation. It is an internal
+    # consistency check only, not an independent conductor derivation.
     ogg_f = v_delta + 1 - component_count
-    # The branch formulae return the conductor exponent.  Ogg's identity is
-    # checked separately as a structural consistency assertion; it is not an
-    # independent derivation of the conductor exponent in this implementation.
     ogg_ok = conductor_exponent == ogg_f
     if not ogg_ok:
         raise TateAlgorithmError(
             f"Ogg consistency failed for {symbol} at p={p}: f={conductor_exponent}, "
             f"vDelta={v_delta}, m={component_count}"
         )
+
+    tame_epsilon = 0 if reduction == "good" else (1 if "multiplicative" in reduction else 2)
+    wild_candidate = int(conductor_exponent) - tame_epsilon
+    if wild_candidate < 0:
+        raise TateAlgorithmError("Tate branch conductor exponent is below epsilon_p")
+    independent_tame = None
+    if p >= 5:
+        inv = _invariants(ainvs)
+        vc4 = valuation(inv["c4"], p)
+        vc6 = valuation(inv["c6"], p)
+        vd = valuation(inv["delta"], p)
+        # For p>3, the invariant-valuation criterion independently checks
+        # p-minimality; the tame conductor is then 0/1/2 by reduction type.
+        is_p_minimal = not (vc4 >= 4 and vc6 >= 6 and vd >= 12)
+        if not is_p_minimal:
+            raise TateAlgorithmError("p>=5 invariant criterion detects a non-minimal output model")
+        independent_tame = 0 if vd == 0 else (1 if vc4 == 0 else 2)
+        if independent_tame != conductor_exponent:
+            raise TateAlgorithmError(
+                f"p>=5 independent invariant conductor check disagrees: "
+                f"branch={conductor_exponent}, invariant={independent_tame}"
+            )
+        if wild_candidate != 0:
+            raise TateAlgorithmError("wild exponent must vanish for p>=5")
+        derivation = "p_gt_3_minimal_invariant_criterion"
+    else:
+        derivation = "tate_branch_wild_candidate_pending_independent_swan_or_functional_equation"
     return LocalReduction(
         prime=p, kodaira_symbol=symbol, reduction_class=reduction, split=split,
         conductor_exponent=int(conductor_exponent),
@@ -460,6 +501,11 @@ def _finish(p: int, ainvs: Sequence[Fraction], symbol: str, reduction: str,
         tamagawa_number=int(tamagawa_number), component_count=int(component_count),
         minimal_model_ainvs=tuple(_fraction_text(x) for x in ainvs),
         minimalization_rounds=int(step), ogg_identity_holds=ogg_ok,
+        tate_branch_conductor_exponent=int(conductor_exponent),
+        tame_epsilon_p=int(tame_epsilon),
+        wild_swan_exponent_candidate=int(wild_candidate),
+        independent_tame_conductor_exponent=independent_tame,
+        conductor_derivation=derivation,
     )
 
 
