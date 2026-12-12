@@ -87,6 +87,15 @@ class TateLocalAlgorithmTests(unittest.TestCase):
                     self.assertEqual(result.tamagawa_number, tamagawa)
                     self.assertEqual(result.reduction_class, reduction)
                     self.assertTrue(result.ogg_identity_holds)
+                    expected_epsilon = 0 if reduction == "good" else (1 if "multiplicative" in reduction else 2)
+                    self.assertEqual(result.tame_epsilon_p, expected_epsilon)
+                    self.assertEqual(result.tate_branch_conductor_exponent,
+                                     result.tame_epsilon_p + result.wild_swan_exponent_candidate)
+                    if p >= 5:
+                        self.assertEqual(result.wild_swan_exponent_candidate, 0)
+                        self.assertEqual(result.independent_tame_conductor_exponent, conductor)
+                    else:
+                        self.assertIsNone(result.independent_tame_conductor_exponent)
 
     def test_rational_affine_representative_is_handled_exactly(self):
         base = [0, 1, 0, -2, -2]  # 128.b1 in the locked source cohort
@@ -99,6 +108,26 @@ class TateLocalAlgorithmTests(unittest.TestCase):
             results = [tate_local(transform_ainvs(base, spec), p) for spec in transformations]
             self.assertEqual(len({tuple(sorted(result.invariant_payload().items())) for result in results}), 1)
             self.assertEqual(results[0].minimal_discriminant_valuation, 7)
+
+    def test_p_ge_5_tame_exponent_has_separate_invariant_derivation(self):
+        # Hecke's pinned fixture has additive reduction at p=5.
+        result = tate_local([1, 1, 0, 40050, 7557750], 5)
+        self.assertEqual(result.tame_epsilon_p, 2)
+        self.assertEqual(result.wild_swan_exponent_candidate, 0)
+        self.assertEqual(result.independent_tame_conductor_exponent, 2)
+        self.assertEqual(result.conductor_derivation, "p_gt_3_minimal_invariant_criterion")
+
+    def test_p2_p3_wild_term_is_explicitly_only_a_candidate(self):
+        result2 = tate_local([0, 0, 0, 0, -1], 2)
+        result3 = tate_local([0, 0, 0, 0, -1], 3)
+        for result in (result2, result3):
+            self.assertGreaterEqual(result.wild_swan_exponent_candidate, 0)
+            self.assertEqual(
+                result.tate_branch_conductor_exponent,
+                result.tame_epsilon_p + result.wild_swan_exponent_candidate,
+            )
+            self.assertIsNone(result.independent_tame_conductor_exponent)
+            self.assertIn("pending_independent_swan", result.conductor_derivation)
 
     def test_input_shape_and_prime_are_checked(self):
         with self.assertRaises(ValueError):
