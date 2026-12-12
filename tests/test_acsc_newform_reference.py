@@ -7,7 +7,6 @@ import unittest
 from pathlib import Path
 
 from tools.validate_acsc_newform_reference import (
-    REGISTRY_COLUMNS,
     canonical_coefficients,
     curve_coefficients,
     sha256,
@@ -24,6 +23,7 @@ def fixture():
     coefficients, local = curve_coefficients(ainvs, 32, bound)
     raw_record = {
         "label": "32.2.a.a",
+        "char_orbit_label": "a",
         "level": 32,
         "weight": 2,
         "dim": 1,
