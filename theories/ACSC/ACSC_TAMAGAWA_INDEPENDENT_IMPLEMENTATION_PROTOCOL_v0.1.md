@@ -76,7 +76,7 @@ For \(\ell\geq3\), \(\ell\ne p\), the wild term can be obtained from the Swan co
 
 The input builder pins `target_scope.json` and `representative_cohort.json` independently with SHA-256 file hashes and repository SHA-256 Git blob object IDs. It verifies the exact labels, collision pairs, rational-affine transformations, 222 classes, 111 pairs, 666 models, and 1,560 model/prime rows. The generated matrix is derived from the frozen PR #14 cohort; it is not an independent source dataset.
 
-The Hecke adapter is pinned to version 0.41.4, source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`. The generated dependency Manifest is retained with CI artifacts; it is not a committed lockfile until separately added and used with `Pkg.instantiate()` without re-resolving.
+The Hecke adapter is pinned to version 0.41.4, source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`. The application Project.toml and complete Manifest.toml are committed under julia/acsc-tamagawa; CI validates the pinned Hecke version and repository revision before calling Pkg.instantiate() without dependency re-resolution.
 
 The comparator requires exact `(model_index,p)` coverage, unique keys, nonempty required local invariants, matching curve and representative identities, agreement of Kodaira symbol, reduction type, \(f_p\), \(v_p(\Delta_{\min})\), Tamagawa number, \(\epsilon_p\), and the candidate \(\delta_p\). It checks \(f_p=\epsilon_p+\delta_p\), requires \(\delta_p=0\) for \(p\geq5\), and checks the independent tame exponent wherever available. Raw minimal-model coefficients are diagnostics only and are not compared literally.
 
