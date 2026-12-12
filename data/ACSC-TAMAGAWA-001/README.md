@@ -76,3 +76,7 @@ No local coordinate is added to the ACSC signature. A green pull-request computa
 ## Report/code binding and reproducibility
 
 The report records a SHA-256 implementation fingerprint over the active runner and v0.2 protocol. The report and the fingerprint itself are excluded from the fingerprint inputs. The Sage computation job is read-only and validates provenance, full row counts, every field-level algorithm comparison, representative invariance, and pair accounting. A separate publisher job runs only after successful same-repository PR validation; it commits the exact generated JSON artifact to the PR branch and dispatches a fresh read-only run to verify full report equality on the updated head. Fork PRs do not receive repository write permissions.
+
+## Independent Python/Hecke follow-on
+
+The implementation is tracked in PR #15. The standard-library Python engine and pinned Hecke.jl adapter are executed by a separate workflow. Do not infer cross-engine agreement from the existing PR #14 SageMath results or from Python unit fixtures. Report the independent result only after the workflow artifact demonstrates 1,560/1,560 rows per engine, no errors or mismatches, exact agreement on the prescribed local invariant fields, and representative invariance. The cohort is reused from PR #14; it is not a newly acquired independent dataset. Ogg's formula is a structural consistency check, not an independent conductor computation. No ACSC signature update is authorized.
