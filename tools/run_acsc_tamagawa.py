@@ -1110,7 +1110,7 @@ def make_report(scope, models, curve_meta, sage_records, sage_engine,
             "implementation_fingerprint": implementation_fingerprint_data,
             "independence_note": (
                 "PARI elllocalred supplies the local conductor exponent, Kodaira symbol, and Tamagawa number; Sage computes the global minimal-model discriminant valuation separately. Sage's generic Tate implementation is a distinct algorithm "
-                "and code paths within SageMath. Agreement is dual-algorithm computational "
+                "and code path within SageMath. Agreement is dual-algorithm computational "
                 "cross-checking, not independent replication by a separate software stack."
             ),
         },
