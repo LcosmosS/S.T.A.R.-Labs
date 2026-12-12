@@ -40,7 +40,8 @@ end
 
 function csv_cell(value)
     s = string(value)
-    if !isempty(s) && first(s) in ('=', '+', '-', '@', '\\t', '\\r')
+    safe_prefix = lstrip(s)
+    if !isempty(safe_prefix) && first(safe_prefix) in ('=', '+', '-', '@')
         s = "'" * s
     end
     s = replace(s, "\\" => "\\\\", "\"" => "\"\"")
