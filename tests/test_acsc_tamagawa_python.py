@@ -117,6 +117,19 @@ class TateLocalAlgorithmTests(unittest.TestCase):
         self.assertEqual(result.independent_tame_conductor_exponent, 2)
         self.assertEqual(result.conductor_derivation, "p_gt_3_minimal_invariant_criterion")
 
+    def test_highly_scaled_model_minimizes_without_iteration_cap(self):
+        # This is a 70-step non-minimal scaling of y^2=x^3+x+1 at p=5.
+        # It exercises more than the former hard-coded 64 outer iterations.
+        p = 5
+        scale_power = 70
+        result = tate_local([0, 0, 0, p ** (4 * scale_power), p ** (6 * scale_power)], p)
+        self.assertEqual(result.reduction_class, "good")
+        self.assertEqual(result.kodaira_symbol, "I0")
+        self.assertEqual(result.conductor_exponent, 0)
+        self.assertEqual(result.minimal_discriminant_valuation, 0)
+        self.assertGreater(result.minimalization_rounds, 64)
+        self.assertEqual(result.independent_tame_conductor_exponent, 0)
+
     def test_p2_p3_wild_term_is_explicitly_only_a_candidate(self):
         result2 = tate_local([0, 0, 0, 0, -1], 2)
         result3 = tate_local([0, 0, 0, 0, -1], 3)
