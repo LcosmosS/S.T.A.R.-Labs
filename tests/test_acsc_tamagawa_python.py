@@ -129,6 +129,36 @@ class TateLocalAlgorithmTests(unittest.TestCase):
             self.assertIsNone(result.independent_tame_conductor_exponent)
             self.assertIn("pending_independent_swan", result.conductor_derivation)
 
+    def test_modular_functional_equation_t_split_smoke(self):
+        import mpmath as mp
+        from tools.check_acsc_modular_functional_equation import (
+            build_coefficients, central_value,
+        )
+
+        # E: y^2 = x^3 - x has conductor 32 and a known attached newform
+        # root number +1. This smoke test exercises the AFE machinery only;
+        # the full 222-class registry remains a separate sourced data gate.
+        ainvs = [0, 0, 0, -1, 0]
+        bad_rows = [
+            {"p": "2", "label": "32.a", "representative_id": rid,
+             "reduction_class": "additive", "conductor_exponent": "5",
+             "kodaira_symbol": "III*", "tamagawa_number": "2"}
+            for rid in ("rep1", "rep2", "rep3")
+        ]
+        old_dps = mp.mp.dps
+        try:
+            mp.mp.dps = 80
+            coefficients = build_coefficients(ainvs, 32, bad_rows, 400)
+            t1 = central_value(coefficients, 32, 1, mp.mpf(1), mp)
+            t12 = central_value(coefficients, 32, 1, mp.mpf("1.2"), mp)
+            from tools.check_acsc_modular_functional_equation import geometric_tail_bound
+            c = 2 * mp.pi / mp.sqrt(32)
+            tail1 = geometric_tail_bound(c, mp.mpf(1), 400, mp)
+            tail12 = geometric_tail_bound(c, mp.mpf("1.2"), 400, mp)
+            self.assertLessEqual(abs(t1 - t12), tail1 + tail12 + mp.mpf("1e-70"))
+        finally:
+            mp.mp.dps = old_dps
+
     def test_input_shape_and_prime_are_checked(self):
         with self.assertRaises(ValueError):
             tate_local([0, 0, 0, 0], 5)
