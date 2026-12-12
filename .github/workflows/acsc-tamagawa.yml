@@ -34,11 +34,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.head_ref || github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Capture computation checkout revision
         id: capture_sha
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          COMPUTATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "sha=$COMPUTATION_SHA" >> "$GITHUB_OUTPUT"
       - name: Record SageMath environment
         run: |
           sage --version
