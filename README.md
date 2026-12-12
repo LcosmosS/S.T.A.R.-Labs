@@ -99,6 +99,12 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md)
 - [ACSC-TAMAGAWA-001 independent Python/Hecke implementation protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md)
 - [ACSC geometry specification v0.1](theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md)
+- [ACSC image topology addendum v0.1](theories/ACSC/ACSC_IMAGE_TOPOLOGY_ADDENDUM_v0.1.md)
+- [ACSC independent metric proposal v0.1](theories/ACSC/ACSC_INDEPENDENT_METRIC_PROPOSAL_v0.1.md)
+- [ACSC-TAMAGAWA-001 exact newform matching implementation v0.1](theories/ACSC/ACSC_TAMAGAWA_NEWFORM_MATCHING_IMPLEMENTATION_v0.1.md)
+- [ACSC newform-reference validator](tools/validate_acsc_newform_reference.py)
+- [ACSC newform-reference validator tests](tests/test_acsc_newform_reference.py)
+- [ACSC newform source-manifest template](data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json)
 - [ACSC-TAMAGAWA-001 independent wild-conductor evidence protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
@@ -157,3 +163,14 @@ The Python/Hecke path introduced in PR #15 was cleanly integrated onto `main` th
 The [ACSC geometry specification v0.1](theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md) formalizes the existing four-coordinate representation without changing it. The feature map induces a pseudometric on rational-isomorphism classes and a genuine metric on the quotient by equality of signatures; that quotient is isometric to its weighted image in $\mathbb R^4$. The image is countable, so it cannot be a positive-dimensional manifold under the inherited Euclidean subspace topology. No intrinsic metric on the original arithmetic domain or physical correspondence is claimed. ACSC-C016 records only this quotient-image result; ACSC-C005, C008, and C009 retain their existing negative/open statuses.
 
 The [wild-conductor evidence protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md) separates an independently sourced newform-level anchor from a direct local ramification-filtration calculation. A header-only [newform registry template](data/ACSC-TAMAGAWA-001/newform_reference.template.csv) is committed; no newform records or p=2,3 Swan values have been fabricated. An independently sourced newform level matched by exact q-expansion through the Sturm bound, combined with an independently verified local reduction class, can resolve the local exponent and wild term; alternatively, a certified local ramification-filtration calculation can do so directly. Completing both routes gives the strongest cross-check. A numerical functional-equation check alone is not local Swan verification. Until at least one full route passes for a row, the PR #15 p=2,3 wild values remain candidates only.
+
+
+## ACSC image topology, independent metric, and wild-conductor implementation
+
+The [image topology addendum](theories/ACSC/ACSC_IMAGE_TOPOLOGY_ADDENDUM_v0.1.md) strengthens the representation-level geometry result: because the first coordinate is $\log N_E$, every compact subset of the feature image contains only curves of bounded conductor. Shafarevich finiteness then implies that the full image is locally finite, closed, and discrete in its inherited Euclidean topology. This does not define a topology on the original rational-isomorphism domain that separates members of a common signature fiber; the refuted injectivity claim remains refuted.
+
+The [independent metric proposal](theories/ACSC/ACSC_INDEPENDENT_METRIC_PROPOSAL_v0.1.md) defines a candidate metric from a uniquely selected global minimal integral Weierstrass coefficient tuple. It does not use the ACSC feature coordinates as metric coordinates. The selection height, lexicographic tie-break, signed-log transform, and Euclidean norm are declared choices, so the construction is not presented as the unique natural metric on elliptic curves. Its canonicalization has not yet been implemented or verified on the frozen cohort.
+
+The [exact newform matching implementation](theories/ACSC/ACSC_TAMAGAWA_NEWFORM_MATCHING_IMPLEMENTATION_v0.1.md) adds a source-pinned validation path for Route C of the wild-conductor protocol. It compares exact weight-two q-expansions through the Sturm bound using LMFDB mf_newforms records and the frozen 222-class cohort. The registry remains unpopulated; no newform matches or $p=2,3$ Swan exponents are reported. The validator can report only FORM_LEVEL_MATCH_ONLY; independent p-minimality, local reduction classification, and complete tame/wild/total agreement with Python and Hecke remain separate promotion gates.
+
+The newform validator's regression tests are synthetic fixtures only. They do not populate the 222-row registry or constitute scientific evidence for a wild-conductor result.

@@ -1,0 +1,39 @@
+name: ACSC Newform Reference Validator
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/acsc-newform-reference.yml"
+      - "tools/validate_acsc_newform_reference.py"
+      - "tests/test_acsc_newform_reference.py"
+      - "data/ACSC-TAMAGAWA-001/newform_reference.template.csv"
+      - "data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json"
+      - "data/ACSC-TAMAGAWA-001/target_scope.json"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "theories/ACSC/ACSC_TAMAGAWA_NEWFORM_MATCHING_IMPLEMENTATION_v0.1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acsc-newform-reference-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Exact newform matching regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: |
+          python -m py_compile \
+            tools/validate_acsc_newform_reference.py \
+            tests/test_acsc_newform_reference.py
+      - name: Run exact coefficient and fail-closed tests
+        run: python -m unittest discover -s tests -p 'test_acsc_newform_reference.py' -v
