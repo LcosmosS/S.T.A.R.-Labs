@@ -38,7 +38,7 @@ $$
 
 Choose an integer $C\ge1$ with $C\ge e^M$.
 
-Let $T_C$ be the finite set of rational primes not exceeding $C$. If $N_E\le C$, every prime of bad reduction divides $N_E$, so $E$ has good reduction at every prime outside $T_C$.
+Let $T_C$ be the finite set of places of $\mathbb Q$ consisting of the real place and the finite primes not exceeding $C$. If $N_E\le C$, every prime of bad reduction divides $N_E$, so $E$ has good reduction at every finite prime outside $T_C$.
 
 Shafarevich's finiteness theorem for elliptic curves over number fields states that, for a fixed finite set of places $T$, there are only finitely many isomorphism classes over the number field having good reduction outside $T$. Apply it with $K=\mathbb Q$ and $T=T_C$. There are only finitely many rational-isomorphism classes with conductor at most $C$.
 
