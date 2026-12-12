@@ -23,6 +23,16 @@ class FiniteFieldRootCountTests(unittest.TestCase):
             finite_field_root_count([0, 0, 0], 5)
 
 
+class SpreadsheetCsvSafetyTests(unittest.TestCase):
+    def test_formula_prefixes_are_neutralized_after_leading_whitespace(self):
+        from tools.run_acsc_tamagawa_python import spreadsheet_safe_cell
+
+        for value in ("=1+1", " +cmd", "\\t=1+1", "-1", "@SUM(A1:A2)"):
+            safe = spreadsheet_safe_cell(value)
+            self.assertTrue(str(safe).startswith("'"))
+        self.assertEqual(spreadsheet_safe_cell("I2"), "I2")
+
+
 class TateLocalAlgorithmTests(unittest.TestCase):
     # Expected values are copied from examples in the pinned Hecke 0.41.4
     # test suite; these fixtures do not invoke Hecke at runtime.
