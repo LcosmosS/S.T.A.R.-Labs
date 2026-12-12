@@ -11,7 +11,7 @@ This directory contains the frozen target-scope lock and implementation notes fo
 
 The original mathematical and prospective specification is preserved in theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md. PR #14 adds theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md, which replaces the unavailable Magma requirement with a dual-algorithm Sage check:
 
-1. SageMath local_data(p, algorithm=pari, proof=True), using PARI ellglobalred.
+1. SageMath `local_data(p, algorithm="pari", proof=True)`, using PARI `elllocalred` for local conductor/Kodaira/Tamagawa data; Sage's global minimal-model calculation supplies the minimal-discriminant valuation separately.
 2. SageMath local_data(p, algorithm=generic, proof=True, globally=True), using Sage's generic number-field local-data implementation and principal prime-ideal generators.
 
 The two paths are different algorithms and code paths within SageMath. Agreement is a dual-algorithm computational cross-check, not independent replication by a separate software system or investigator. Magma remains a deferred possible third-system check; the active v0.2 workflow does not require or invoke it.
@@ -47,11 +47,21 @@ The joint pair classification is 22 already separated by torsion, 73 additionall
 
 The result is finite-cohort evidence only. It does not establish global injectivity, a canonical geometric structure, a physical correspondence, or permission to change the ACSC signature.
 
-## Proposed independent verification extension
+## Independent Python/Hecke implementation — PR #15
 
-The proposed follow-on is documented in [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](../../theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md). It plans a separately authored pure-Python Tate implementation using exact integer-backed arithmetic, a pinned Hecke.jl local-data comparison, a committed LMFDB `ec_localdata` JSON/CSV snapshot used offline by CI, and an optional later eclib driver. It also specifies independent conductor-identity and Ogg-formula checks, finite-field root counting, and deterministic Weierstrass-transformation invariance tests.
+The implementation design is specified in [ACSC-TAMAGAWA-001 independent implementation protocol v0.1](../../theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md), under the staged plan in the [independent verification roadmap](../../theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md).
 
-This is a planning document only. The active v0.2 execution continues to use the two existing SageMath algorithms. The Python engine, Hecke comparison, LMFDB snapshot, and eclib driver have not been implemented or executed by PR #14; they must be introduced as a separately versioned follow-on without changing the v0.2 report or its historical status.
+PR #15 adds:
+
+- `tools/acsc_tamagawa_python.py`: standard-library-only exact rational Tate algorithm with explicit characteristic-2/3 branches and finite-field polynomial root counting;
+- `tools/build_acsc_tamagawa_independent_inputs.py`: SHA/blob-verified construction of the exact 1,560-row matrix from the frozen PR #14 scope and cohort;
+- `tools/run_acsc_tamagawa_python.py`: per-row Python execution, frozen conductor/discriminant checks, and three-representative invariance checks;
+- `julia/acsc-tamagawa/run_hecke.jl`: Hecke 0.41.4 adapter pinned to source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`;
+- `tools/compare_acsc_tamagawa_engines.py` and `.github/workflows/acsc-tamagawa-independent.yml`: exact key coverage and field comparison across the two engines.
+
+The standard-library fixture tests cover the Kodaira families, selected Tamagawa branches, split/nonsplit multiplicative reduction, characteristics 2 and 3, and the frozen rational-affine input. They pass in the local test run for this PR. The authoritative 1,560-row Python/Hecke result remains pending the PR workflow; no independent cross-implementation agreement is claimed before that workflow passes. The resolved Julia Manifest is retained as a workflow artifact, but is not yet a committed repository lockfile.
+
+The Python/Hecke work does not change the Sage v0.2 runner, workflow, report, or historical status. The frozen offline LMFDB `ec_localdata` dataset, additional seeded rational transformations, and optional eclib driver remain deferred. Ogg's identity is recorded as a structural consistency check, not an independent derivation of the conductor exponent.
 
 ## Output contract
 
