@@ -1,6 +1,6 @@
 # ACSC-TAMAGAWA-001: Independent Python/Hecke Implementation Protocol v0.1.1
 
-**Status:** implementation candidate; full-cohort execution and independent wild-conductor verification remain pending.
+**Status:** Full-cohort Python/Hecke software comparison passed; independent wild-conductor verification remains pending.
 **Parent protocol:** `ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md`.
 **Scope:** fixed-cohort software validation only. This protocol does not authorize an ACSC signature change.
 

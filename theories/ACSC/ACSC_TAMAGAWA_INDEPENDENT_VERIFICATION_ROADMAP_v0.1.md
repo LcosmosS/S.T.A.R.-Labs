@@ -1,7 +1,7 @@
 # ACSC-TAMAGAWA-001 — Independent implementation and verification roadmap
 
 **Document version:** 0.1  
-**Status:** Implemented in part by PR #15; full-cohort engine comparison and later reference-data stages remain pending  
+**Status:** Python/Hecke full-cohort comparison passed in PR #15; independent reference-data and wild-conductor stages remain pending  
 **Research track:** Arithmetic–Cosmic Structure Conjecture (ACSC)  
 **Related protocol:** `ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md`
 
@@ -242,14 +242,14 @@ Any error, missing row, disagreement, or unsupported case must remain explicit a
 | Stage | Artifact | Current state / completion condition |
 |---|---|---|
 | 1 | Tate algorithm specification | Implemented in `ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md`; mathematical source-to-code traceability recorded |
-| 2 | Pure-Python local engine | Candidate implemented with exact rational arithmetic; full 1,560-row execution and frozen conductor checks pending PR #15 CI |
+| 2 | Pure-Python local engine | Implemented with exact rational arithmetic; 1,560-row execution, frozen conductor checks, and representative invariance passed in PR #15 CI |
 | 3 | Branch/edge-case test suite | Local fixtures cover the nine Kodaira families, selected Tamagawa values 1–4, split/nonsplit multiplicative cases, and `p=2,3`; broader branch completeness remains a review obligation |
-| 4 | Metamorphic test suite | Three locked PR #14 representatives are included in the matrix; full 222-class run pending CI; further deterministic seeded transformations remain pending |
-| 5 | Hecke comparison harness | Adapter pinned to Hecke 0.41.4 source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`; application Project and full Manifest committed; full comparison pending PR #15 CI |
+| 4 | Metamorphic test suite | Three locked PR #14 representatives were checked across the full 222-class cohort; further deterministic seeded transformations remain pending |
+| 5 | Hecke comparison harness | Adapter pinned to Hecke 0.41.4 source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`; application Project and full Manifest committed; 1,560-row comparison passed with zero disagreements |
 | 6 | Frozen LMFDB corpus | Not implemented in PR #15; requires raw JSON/CSV, retrieval metadata, hashes, exact row coverage, and offline regression |
 | 7 | Optional eclib driver | Deferred; requires pinned source and confirmation that its local Tate calculation is not delegated to PARI |
 
-The implementation status is deliberately staged. The standalone Python engine, input builder, Hecke adapter, and three-job CI workflow are present in PR #15. The local standard-library fixture suite passes, but the 1,560-row end-to-end result is pending the PR workflow. The LMFDB snapshot, broader seeded transformation suite, and optional eclib path are not complete. None of these items changes the completed v0.2 Sage result or supersedes the separate mathematical priority of defining the geometry of the ACSC arithmetic representation.
+The implementation status is deliberately staged. The standalone Python engine, input builder, Hecke adapter, and three-job CI workflow are present in PR #15. The full 1,560-row Python and Hecke runs, frozen-reference checks, representative invariance checks, and exact field comparison have passed. The LMFDB snapshot, broader seeded transformation suite, and optional eclib path are not complete. None of these items changes the completed v0.2 Sage result or supersedes the separate mathematical priority of defining the geometry of the ACSC arithmetic representation.
 
 ## 7. Evidence labels and non-claims
 
@@ -264,4 +264,4 @@ This roadmap does not establish global injectivity, global fiber cardinalities, 
 
 ## Implementation status (PR #15)
 
-The proposed standalone Python/Hecke path has been promoted into implementation candidate code in PR #15: standard-library Python Tate engine, pinned Hecke.jl adapter, cohort-input builder, result runners/comparator, and a separate workflow. This does not supersede the proposed scope or non-claims above. Full-cohort execution and cross-engine agreement remain pending until the dedicated workflow passes all 1,560 rows and representative-invariance checks. The LMFDB reference snapshot and optional eclib comparison remain deferred.
+The proposed standalone Python/Hecke path has been implemented in PR #15: standard-library Python Tate engine, pinned Hecke.jl adapter, cohort-input builder, result runners/comparator, and a separate workflow. The dedicated workflow passed all 1,560 rows per engine, exact field comparison, frozen-reference checks, and three-representative invariance. The LMFDB reference snapshot and optional eclib comparison remain deferred.

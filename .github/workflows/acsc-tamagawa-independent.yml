@@ -54,7 +54,9 @@ jobs:
           python-version: "3.12"
       - name: Install numerical functional-equation dependency
         run: python -m pip install -r requirements-functional-equation.txt
-      - name: Compile and run standard-library tests
+      - name: Verify tests without site packages (optional mpmath absent)
+        run: python -S -m unittest discover -s tests -p 'test_acsc_tamagawa_python.py' -v
+      - name: Compile and run tests with the optional dependency installed
         run: |
           python -m py_compile tools/acsc_tamagawa_python.py tools/build_acsc_tamagawa_independent_inputs.py tools/run_acsc_tamagawa_python.py tools/compare_acsc_tamagawa_engines.py tools/check_acsc_modular_functional_equation.py
           python -m unittest discover -s tests -p 'test_acsc_tamagawa_python.py' -v
