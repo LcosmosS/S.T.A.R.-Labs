@@ -23,11 +23,16 @@ function normalise_reduction_type(value)
     error("unsupported Hecke reduction enum: $(repr(value))")
 end
 
-function valuation_integer(n::Integer, p::Int)
-    n == 0 && return typemax(Int)
-    x = abs(BigInt(n)); v = 0
+function valuation_integer(n, p::Int)
+    # Hecke/Nemo returns ZZRingElem for rational numerators and denominators;
+    # normalize through its exact decimal representation rather than requiring
+    # the value to subtype Julia's built-in Integer.
+    x = abs(parse(BigInt, string(n)))
+    x == 0 && return typemax(Int)
+    v = 0
     while x % p == 0
-        x ÷= p; v += 1
+        x ÷= p
+        v += 1
     end
     return v
 end
