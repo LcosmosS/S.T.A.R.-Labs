@@ -1,7 +1,7 @@
 # ACSC-TAMAGAWA-001 — Independent implementation and verification roadmap
 
 **Document version:** 0.1  
-**Status:** Proposed follow-on work; not implemented or executed by PR #14  
+**Status:** Python/Hecke full-cohort comparison passed in PR #15; independent reference-data and wild-conductor stages remain pending  
 **Research track:** Arithmetic–Cosmic Structure Conjecture (ACSC)  
 **Related protocol:** `ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md`
 
@@ -11,7 +11,7 @@ PR #14's executed result remains the v0.2 dual-algorithm SageMath result. It com
 
 That result is a **dual-algorithm computational cross-check within SageMath**. It is not independent replication by a second software stack or investigator.
 
-This roadmap proposes a subsequent, separately versioned verification extension. It does not change, replace, reclassify, or retroactively strengthen the v0.2 result. In particular, it does not modify:
+This roadmap governs a separately versioned verification extension now being implemented in PR #15. It does not change, replace, reclassify, or retroactively strengthen the v0.2 result. The implementation contract is recorded in `ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md`. In particular, it does not modify:
 
 - `tools/run_acsc_tamagawa.py`;
 - `tests/test_acsc_tamagawa.py`;
@@ -21,11 +21,11 @@ This roadmap proposes a subsequent, separately versioned verification extension.
 
 The existing `signature_update_authorized: false` status remains in force. No local coordinate is added to the ACSC signature by this roadmap.
 
-## 2. Proposed verification architecture
+## 2. Verification architecture
 
 ### 2.1 Primary implementation — standalone pure-Python Tate algorithm
 
-Implement Tate's algorithm from the published mathematical references, not by translating or adapting SageMath, PARI/GP, Hecke.jl, or eclib source code.
+The PR #15 Python engine implements Tate's algorithm from the published mathematical references, not by translating or adapting SageMath, PARI/GP, Hecke.jl, or eclib source code.
 
 The implementation target is:
 
@@ -59,7 +59,7 @@ The implementation document should give a step-to-code traceability table, ident
 
 ### 2.2 Independent runtime comparison — Hecke.jl
 
-Hecke.jl is a concrete second software implementation to evaluate as the first external runtime oracle. Its public API exposes the required local data:
+Hecke.jl is the separate software implementation used as the external runtime oracle in PR #15. Its public API exposes the required local data:
 
 ~~~julia
 using Hecke
@@ -77,7 +77,7 @@ ld.reduction_type
 
 The inspected source implements `tates_algorithm_local` in Hecke's own `src/EllCrv/LocalData.jl`. The `EllipticCurveLocalData` structure exposes the local minimal model, Kodaira symbol, conductor valuation, minimal-discriminant valuation, Tamagawa number, and reduction type. The source handles `p=2` and `p=3` explicitly and describes its implementation with reference to Cremona and Silverman. The returned minimal model is useful diagnostic output, but its raw coefficients must not be compared for literal equality: two correct implementations may choose models related by an integral coordinate translation.
 
-The corresponding test file includes rational-curve local-data examples and transformation-invariance tests, including primes 2, 3, 5, 11, and 13. This is evidence that the API and test surface exist; it is not evidence that Hecke has yet been run against this repository's frozen 1,560-row cohort.
+The pinned source and test suite establish the adapter API and provide reference fixtures. PR #15 adds a Julia adapter that invokes this API over the frozen 1,560-row input matrix. The PR workflow, not source inspection or the Python fixture suite, determines whether full-cohort Hecke execution and Python/Hecke agreement have been demonstrated.
 
 For reproducibility, the first integration should pin:
 
@@ -163,7 +163,7 @@ where `m_p` is the number of geometric irreducible components of the special fib
 
 The component count `m_p` is not the Tamagawa number `c_p`. Do not conflate geometric components with the number of rational points in the component group.
 
-The Python implementation should obtain `f_p` from the Tate-algorithm branch logic and use Ogg's formula as a separate assertion. If `f_p` is defined by applying Ogg's formula, checking the same formula afterward is circular and does not count as an independent consistency check.
+Ogg's formula is retained only as an internal consistency identity, because the Kodaira symbol/component count and minimal discriminant valuation are outputs of the same Tate run. For `p>=5`, independently recompute `f_p` from the invariant valuations of an independently checked p-minimal model: zero when `v_p(Delta_min)=0`, one when `v_p(c4)=0`, and two otherwise. For `p=2,3`, `f_p-epsilon_p` is only a Tate-derived wild-exponent candidate until an external newform-level/functional-equation check or a definition-level Swan computation validates it. The newform reference registry remains a separate outstanding artifact.
 
 ### 4.3 Representative and transformation invariance
 
@@ -215,7 +215,7 @@ Treat LMFDB as an external reference dataset, not as a separate implementation o
 
 ## 5. CI layout and acceptance criteria
 
-The future workflow should separate three jobs:
+PR #15 adds `.github/workflows/acsc-tamagawa-independent.yml` with three jobs: a standard-library Python run, a pinned Hecke run, and an exact cross-engine comparison. The Hecke job validates the committed `Manifest.toml` against the exact Hecke 0.41.4 source revision and calls `Pkg.instantiate()` without re-resolving dependencies. The offline LMFDB regression job described below remains pending.
 
 1. **Python standalone job:** run the standard-library-only implementation and its tests under `actions/setup-python`; no Sage, PARI, Julia, Magma, network access, or third-party dependency is required.
 2. **Hecke comparison job:** use a pinned Julia/Hecke environment to independently compute the same fixed local rows, then compare the serialized outputs field by field.
@@ -229,7 +229,7 @@ Acceptance requires:
 - explicit, passing fixtures for every Kodaira family and every Tamagawa branch;
 - dedicated `p=2` and `p=3` edge cases;
 - exact conductor identity against the pinned reference conductor and complete prime support;
-- Ogg's formula passing independently of the conductor-exponent calculation;
+- Ogg's identity checked as a structural consistency condition (not represented as an independent derivation of `f_p`), with the returned exponent also compared against the frozen global conductor;
 - exact invariance under all fixed and generated admissible transformations;
 - Python/Hecke field-level agreement with zero unclassified rows;
 - frozen-snapshot hash, completeness, uniqueness, and comparison checks passing;
@@ -239,17 +239,17 @@ Any error, missing row, disagreement, or unsupported case must remain explicit a
 
 ## 6. Staged implementation plan
 
-| Stage | Artifact | Completion condition |
+| Stage | Artifact | Current state / completion condition |
 |---|---|---|
-| 1 | Tate algorithm specification | All eleven steps and exceptional branches mapped to Silverman/Cremona; exact conventions and input domain fixed |
-| 2 | Pure-Python local engine | Exact local minimal model, `v_p(Delta_min)`, `f_p`, Kodaira symbol, reduction class, and `c_p` |
-| 3 | Branch/edge-case test suite | All Kodaira families and Tamagawa branches covered; dedicated `p=2,3` fixtures |
-| 4 | Metamorphic test suite | Fixed and deterministic generated isomorphisms preserve all invariant local fields |
-| 5 | Hecke comparison harness | Exact agreement on the existing 1,560 model/prime rows |
-| 6 | Frozen LMFDB corpus | Pinned raw JSON/CSV, retrieval metadata, hashes, exact row coverage, offline field comparison |
-| 7 | Optional eclib driver | Pinned source and C++ driver provide a verified third local-data comparison |
+| 1 | Tate algorithm specification | Implemented in `ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md`; mathematical source-to-code traceability recorded |
+| 2 | Pure-Python local engine | Implemented with exact rational arithmetic; 1,560-row execution, frozen conductor checks, and representative invariance passed in PR #15 CI |
+| 3 | Branch/edge-case test suite | Local fixtures cover the nine Kodaira families, selected Tamagawa values 1–4, split/nonsplit multiplicative cases, and `p=2,3`; broader branch completeness remains a review obligation |
+| 4 | Metamorphic test suite | Three locked PR #14 representatives were checked across the full 222-class cohort; further deterministic seeded transformations remain pending |
+| 5 | Hecke comparison harness | Adapter pinned to Hecke 0.41.4 source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`; application Project and full Manifest committed; 1,560-row comparison passed with zero disagreements |
+| 6 | Frozen LMFDB corpus | Not implemented in PR #15; requires raw JSON/CSV, retrieval metadata, hashes, exact row coverage, and offline regression |
+| 7 | Optional eclib driver | Deferred; requires pinned source and confirmation that its local Tate calculation is not delegated to PARI |
 
-This is a follow-on verification milestone, not a reason to delay or revise the completed v0.2 result. It does not supersede the separate mathematical priority of defining the geometry of the ACSC arithmetic representation.
+The implementation status is deliberately staged. The standalone Python engine, input builder, Hecke adapter, and three-job CI workflow are present in PR #15. The full 1,560-row Python and Hecke runs, frozen-reference checks, representative invariance checks, and exact field comparison have passed. The LMFDB snapshot, broader seeded transformation suite, and optional eclib path are not complete. None of these items changes the completed v0.2 Sage result or supersedes the separate mathematical priority of defining the geometry of the ACSC arithmetic representation.
 
 ## 7. Evidence labels and non-claims
 
@@ -261,3 +261,7 @@ Report these outcomes separately:
 - **Scientific conclusion:** finite-cohort local-reduction findings for the fixed 222-class cohort only.
 
 This roadmap does not establish global injectivity, global fiber cardinalities, a canonical geometry, an arithmetic-to-cosmological correspondence, or any GLMPCT, ECC, RTCH, or unified S.T.A.R. physical theory. It does not authorize a signature update. No future implementation result should be described as independent investigator replication unless a separate investigator has actually reproduced it.
+
+## Implementation status (PR #15)
+
+The proposed standalone Python/Hecke path has been implemented in PR #15: standard-library Python Tate engine, pinned Hecke.jl adapter, cohort-input builder, result runners/comparator, and a separate workflow. The dedicated workflow passed all 1,560 rows per engine, exact field comparison, frozen-reference checks, and three-representative invariance. The LMFDB reference snapshot and optional eclib comparison remain deferred.
