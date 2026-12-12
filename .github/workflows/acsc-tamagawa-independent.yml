@@ -1,0 +1,104 @@
+name: ACSC Independent Python-Hecke Local Reduction
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/acsc-tamagawa-independent.yml"
+      - "data/ACSC-TAMAGAWA-001/**"
+      - "data/ACSC-TORSION-001/**"
+      - "tools/acsc_tamagawa_python.py"
+      - "tools/build_acsc_tamagawa_independent_inputs.py"
+      - "tools/run_acsc_tamagawa_python.py"
+      - "tools/compare_acsc_tamagawa_engines.py"
+      - "tests/test_acsc_tamagawa_python.py"
+      - "julia/acsc-tamagawa/**"
+      - "theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acsc-independent-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  python-engine:
+    name: Standalone Python Tate implementation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run standard-library tests
+        run: |
+          python -m py_compile tools/acsc_tamagawa_python.py tools/build_acsc_tamagawa_independent_inputs.py tools/run_acsc_tamagawa_python.py tools/compare_acsc_tamagawa_engines.py
+          python -m unittest discover -s tests -p 'test_acsc_tamagawa_python.py' -v
+      - name: Build frozen input matrix
+        run: python tools/build_acsc_tamagawa_independent_inputs.py --output-csv independent-inputs.csv --output-metadata independent-inputs-metadata.json
+      - name: Run standalone Python implementation
+        run: python tools/run_acsc_tamagawa_python.py --input independent-inputs.csv --output-csv python-local-results.csv --summary python-local-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-python-artifacts
+          path: |
+            independent-inputs.csv
+            independent-inputs-metadata.json
+            python-local-results.csv
+            python-local-summary.json
+          if-no-files-found: error
+
+  hecke-engine:
+    name: Pinned Hecke.jl local Tate implementation
+    runs-on: ubuntu-latest
+    needs: python-engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.10"
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-python-artifacts
+      - name: Resolve exact Hecke source revision
+        run: julia --project=julia/acsc-tamagawa -e 'using Pkg; Pkg.develop(PackageSpec(url="https://github.com/thofma/Hecke.jl", rev="6db2ba3dcee80d76f98e945f6dc6a44394c5cc47")); Pkg.resolve(); Pkg.instantiate()'
+      - name: Verify Hecke version and run local Tate algorithm
+        env:
+          ACSC_INPUT_CSV: independent-inputs.csv
+          ACSC_HECKE_CSV: hecke-local-results.csv
+        run: julia --project=julia/acsc-tamagawa julia/acsc-tamagawa/run_hecke.jl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-hecke-artifacts
+          path: hecke-local-results.csv
+          if-no-files-found: error
+
+  compare-engines:
+    name: Exact Python-Hecke field comparison
+    runs-on: ubuntu-latest
+    needs: [python-engine, hecke-engine]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-python-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-hecke-artifacts
+      - name: Compare exact keys and invariant fields
+        run: python tools/compare_acsc_tamagawa_engines.py --input independent-inputs.csv --python python-local-results.csv --hecke hecke-local-results.csv --output engine-comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-engine-comparison
+          path: engine-comparison.json
+          if-no-files-found: error
