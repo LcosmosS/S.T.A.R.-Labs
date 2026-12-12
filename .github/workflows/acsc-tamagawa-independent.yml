@@ -10,6 +10,8 @@ on:
       - "tools/build_acsc_tamagawa_independent_inputs.py"
       - "tools/run_acsc_tamagawa_python.py"
       - "tools/compare_acsc_tamagawa_engines.py"
+      - "tools/check_acsc_modular_functional_equation.py"
+      - "requirements-functional-equation.txt"
       - "tests/test_acsc_tamagawa_python.py"
       - "julia/acsc-tamagawa/**"
       - "theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md"
@@ -28,20 +30,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install numerical functional-equation dependency
+        run: python -m pip install -r requirements-functional-equation.txt
       - name: Compile and run standard-library tests
         run: |
-          python -m py_compile tools/acsc_tamagawa_python.py tools/build_acsc_tamagawa_independent_inputs.py tools/run_acsc_tamagawa_python.py tools/compare_acsc_tamagawa_engines.py
+          python -m py_compile tools/acsc_tamagawa_python.py tools/build_acsc_tamagawa_independent_inputs.py tools/run_acsc_tamagawa_python.py tools/compare_acsc_tamagawa_engines.py tools/check_acsc_modular_functional_equation.py
           python -m unittest discover -s tests -p 'test_acsc_tamagawa_python.py' -v
       - name: Build frozen input matrix
         run: python tools/build_acsc_tamagawa_independent_inputs.py --output-csv independent-inputs.csv --output-metadata independent-inputs-metadata.json
       - name: Run standalone Python implementation
         run: python tools/run_acsc_tamagawa_python.py --input independent-inputs.csv --output-csv python-local-results.csv --summary python-local-summary.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: independent-python-artifacts
           path: |
@@ -49,7 +52,7 @@ jobs:
             independent-inputs-metadata.json
             python-local-results.csv
             python-local-summary.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
   hecke-engine:
     name: Pinned Hecke.jl local Tate implementation
@@ -57,8 +60,6 @@ jobs:
     needs: python-engine
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: julia-actions/setup-julia@v2
         with:
           version: "1.10"
@@ -72,14 +73,20 @@ jobs:
           ACSC_INPUT_CSV: independent-inputs.csv
           ACSC_HECKE_CSV: hecke-local-results.csv
         run: julia --project=julia/acsc-tamagawa julia/acsc-tamagawa/run_hecke.jl
+      - name: Preserve generated Julia dependency lock
+        if: always()
+        run: |
+          mkdir -p artifacts
+          test ! -f julia/acsc-tamagawa/Manifest.toml || cp julia/acsc-tamagawa/Manifest.toml artifacts/Hecke-Manifest.toml
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: independent-hecke-artifacts
           path: |
             hecke-local-results.csv
             julia/acsc-tamagawa/Project.toml
-            julia/acsc-tamagawa/Manifest.toml
-          if-no-files-found: error
+            artifacts/Hecke-Manifest.toml
+          if-no-files-found: warn
 
   compare-engines:
     name: Exact Python-Hecke field comparison
@@ -87,8 +94,6 @@ jobs:
     needs: [python-engine, hecke-engine]
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -101,7 +106,8 @@ jobs:
       - name: Compare exact keys and invariant fields
         run: python tools/compare_acsc_tamagawa_engines.py --input independent-inputs.csv --python python-local-results.csv --hecke hecke-local-results.csv --output engine-comparison.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: independent-engine-comparison
           path: engine-comparison.json
-          if-no-files-found: error
+          if-no-files-found: warn
