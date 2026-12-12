@@ -144,3 +144,7 @@ The PostgreSQL password is not stored in the repository. The SQL acquisition wor
 ## Licensing
 
 See [LICENSE](LICENSE). Third-party datasets, libraries, publications, and other external materials remain subject to their own licenses and terms. Their provenance and permitted use must be recorded before inclusion.
+
+## ACSC-TAMAGAWA-001 independent Python/Hecke path
+
+PR #15 adds a standard-library Python Tate implementation, a pinned Hecke.jl adapter, a frozen-cohort input builder, and a separate CI comparison workflow. This is an implementation candidate only: no full 1,560-row Python/Hecke agreement is claimed until the independent workflow completes with exact row coverage, zero errors, zero disagreements, and representative-invariance checks. The PR #14 SageMath v0.2 result remains a dual-algorithm cross-check within SageMath. No ACSC signature update is authorized.
