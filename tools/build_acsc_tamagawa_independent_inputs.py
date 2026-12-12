@@ -70,6 +70,13 @@ def valuation_integer(n: int, p: int) -> int:
     return v
 
 
+def valuation_q(value: Fraction, p: int) -> int | float:
+    value = q(value)
+    if value == 0:
+        return math.inf
+    return valuation_integer(abs(value.numerator), p) - valuation_integer(value.denominator, p)
+
+
 def factor_support(n: int) -> list[int]:
     n = abs(int(n))
     if n <= 0:
@@ -160,6 +167,8 @@ def main() -> int:
               "reference_conductor", "reference_abs_minimal_discriminant"]
     rows = []
     model_count = 0
+    additive_at_2 = []
+    additive_at_3 = []
     for curve in cohort["curves"]:
         label = safe_csv_text(curve["label"], "curve label")
         core = curve["core_signature"]
@@ -171,6 +180,10 @@ def main() -> int:
             raise SystemExit(f"{label}: conductor/discriminant support mismatch")
         base = tuple(map(q, curve["ainvs"]))
         c4, delta = invariants(base)
+        if valuation_q(delta, 2) > 0 and valuation_q(c4, 2) > 0:
+            additive_at_2.append(label)
+        if valuation_q(delta, 3) > 0 and valuation_q(c4, 3) > 0:
+            additive_at_3.append(label)
         if abs(delta) != abs_disc:
             raise SystemExit(f"{label}: base-model discriminant differs from frozen minimal discriminant")
         if c4**3 / delta != q(core["j_invariant"]):
@@ -197,6 +210,10 @@ def main() -> int:
                     "reference_conductor": conductor,
                     "reference_abs_minimal_discriminant": abs_disc,
                 })
+    if len(additive_at_2) != 222 or len(additive_at_3) != 16:
+        raise SystemExit(f"frozen wild-prime cohort counts changed: p2={len(additive_at_2)}, p3={len(additive_at_3)}")
+    if not set(additive_at_3).issubset(set(additive_at_2)):
+        raise SystemExit("p=3 additive classes are not a subset of p=2 additive classes")
     if model_count != EXPECTED_MODELS or len(rows) != EXPECTED_ROWS:
         raise SystemExit(f"frozen matrix size mismatch: models={model_count}, rows={len(rows)}")
     args.output_csv.parent.mkdir(parents=True, exist_ok=True)
@@ -219,6 +236,10 @@ def main() -> int:
         "collision_pair_count": EXPECTED_PAIRS,
         "model_count": model_count,
         "model_prime_row_count": len(rows),
+        "additive_class_count_p2": len(additive_at_2),
+        "additive_class_count_p3": len(additive_at_3),
+        "additive_labels_p2": additive_at_2,
+        "additive_labels_p3": additive_at_3,
         "bad_prime_incidence_count_per_representative_set": len(rows) // len(cohort['transformations']),
         "representative_transformations": cohort["transformations"],
         "input_csv_path": args.output_csv.as_posix(),
