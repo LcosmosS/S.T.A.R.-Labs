@@ -382,11 +382,21 @@ def validate_reference(
             )
             if len(fingerprint_primes) != len(fingerprint_values):
                 raise ValidationError("good-prime fingerprint prime/value lengths differ")
+            if len(set(fingerprint_primes)) != len(fingerprint_primes):
+                raise ValidationError("good-prime fingerprint contains duplicate primes")
+            bad_primes = {q for q, _ in prime_factors(level)}
             for p, value in zip(fingerprint_primes, fingerprint_values):
-                if not is_prime(p) or p in {q for q, _ in prime_factors(level)} or p > bound:
-                    raise ValidationError(f"fingerprint prime {p} is not an admissible good prime")
-                if curve_coeffs[p-1] != value or form_coefficients[p-1] != value:
+                if not is_prime(p) or p > 31 or p in bad_primes:
+                    raise ValidationError(
+                        f"fingerprint prime {p} must be prime, at most 31, and not divide the level"
+                    )
+                reduction, _, model_ap = local_reduction_data(ainvs, p)
+                if reduction != "good":
+                    raise ValidationError(f"fingerprint prime {p} is not good for the supplied model")
+                if model_ap != value:
                     raise ValidationError(f"good-prime fingerprint mismatch at p={p}")
+            if row["nebentypus_label"] != record.get("char_orbit_label", ""):
+                raise ValidationError(f"{label}: nebentypus label differs from the source record")
 
             results.append({
                 "curve_label": label,
