@@ -50,6 +50,15 @@ def require_ok_local_results(rows: list[dict[str, str]]) -> None:
         )
 
 
+def count_pass_rows(rows: list[dict]) -> int:
+    """Count only rows with both explicit positive verdicts; ERROR rows are non-passes."""
+    return sum(
+        1 for row in rows
+        if row.get("level_matches_local_product") is True
+        and row.get("functional_equation_numerical_check_passes") is True
+    )
+
+
 def validate_cohort_labels(curves: list[dict], references: list[dict[str, str]]) -> list[str]:
     labels = [curve["label"] for curve in curves]
     if len(labels) != 222 or len(set(labels)) != 222:
@@ -400,7 +409,7 @@ def main() -> int:
         "test": "external_newform_level_and_central_functional_equation",
         "reference_registry_sha256": reference_sha,
         "curve_count": len(report_rows),
-        "pass_count": sum(row.get("level_matches_local_product") and row.get("functional_equation_numerical_check_passes") for row in report_rows),
+        "pass_count": count_pass_rows(report_rows),
         "failure_count": len(failures),
         "failures": failures,
         "rows": report_rows,

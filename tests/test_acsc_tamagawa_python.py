@@ -208,6 +208,26 @@ class TateLocalAlgorithmTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-OK rows"):
             require_ok_local_results([{"status": "OK"}, {"status": "MISMATCH"}])
 
+    def test_modular_checker_counts_error_rows_as_zero_passes(self):
+        from tools.check_acsc_modular_functional_equation import count_pass_rows
+
+        report_rows = [
+            {
+                "level_matches_local_product": True,
+                "functional_equation_numerical_check_passes": True,
+            },
+            {"curve_label": "bad.1", "status": "ERROR", "error": "ValueError: invalid representatives"},
+            {
+                "level_matches_local_product": False,
+                "functional_equation_numerical_check_passes": True,
+            },
+            {
+                "level_matches_local_product": True,
+                "functional_equation_numerical_check_passes": False,
+            },
+        ]
+        self.assertEqual(count_pass_rows(report_rows), 1)
+
     def test_modular_checker_rejects_duplicate_cohort_labels(self):
         from tools.check_acsc_modular_functional_equation import validate_cohort_labels
 
