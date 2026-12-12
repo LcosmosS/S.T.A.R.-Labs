@@ -96,7 +96,8 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [ACSC exact torsion certification for unresolved curves v0.1](theories/ACSC/ACSC_TORSION_UNRESOLVED_CERTIFICATION_v0.1.md)
 - [ACSC-TAMAGAWA-001 local reduction and Tamagawa protocol v0.1 (original specification)](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md)
 - [ACSC-TAMAGAWA-001 dual-algorithm amendment v0.2](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md)
-- [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1 (proposed follow-on)](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md)
+- [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md)
+- [ACSC-TAMAGAWA-001 independent Python/Hecke implementation protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
@@ -113,13 +114,13 @@ The PR #10 and PR #11 torsion experiments completed the fixed 222-class screen: 
 
 PR #13 executed the SageMath 10.10 PARI-backed local-data path for ACSC-TAMAGAWA-001. It completed all 1,560 representative/prime rows and passed 222/222 Sage/PARI representative-invariance checks. Magma was unavailable, so the original v0.1 report correctly retained a partial status and its Sage/PARI differences were diagnostics only.
 
-PR #14 added SageMath's generic Tate implementation with `globally=True` as a second algorithmic path alongside the PARI `ellglobalred` path. The dual-algorithm run completed all 1,560 rows in both paths, with zero errors, zero unavailable rows, and 1,560/1,560 field-level agreements. All 222 rational-isomorphism classes passed representative-invariance checks under each algorithm and the algorithm comparison.
+PR #14 added SageMath's generic Tate implementation with `globally=True` as a second algorithmic path alongside the PARI-backed `elllocalred` path (with Sage's global minimal-model step supplying the minimal-discriminant valuation separately). The dual-algorithm run completed all 1,560 rows in both paths, with zero errors, zero unavailable rows, and 1,560/1,560 field-level agreements. All 222 rational-isomorphism classes passed representative-invariance checks under each algorithm and the algorithm comparison.
 
 On the fixed 111 collision-pair cohort, the full local tuple separates 95 pairs and leaves 16 not separated. Among the 89 pairs not already separated by torsion, local data separate 73 and leave 16 not separated; zero pairs are unresolved. The joint classification is 22 separated by torsion, 73 additionally separated by local data, and 16 not separated by either. These results are dual-algorithm verified within one SageMath software stack; they are **not** independent replication by a second computer algebra system or investigator. The Magma adapter remains a deferred possible third-system check.
 
 The result is recorded in the [ACSC-TAMAGAWA-001 report](reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json) under status `DUAL_ALGORITHM_AGREEMENT`. No Tamagawa or local-reduction coordinate has been added to the ACSC signature. The result is limited to the frozen source snapshot and does not establish global injectivity, a canonical geometric structure, or a physical/cosmological correspondence.
 
-A proposed follow-on verification plan is recorded in [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md). It proposes a separately authored standard-library-only Python Tate implementation, Hecke.jl as the first separate software implementation for field-level comparison, a frozen offline LMFDB `ec_localdata` snapshot, and eclib as an optional later comparison. This roadmap is planning only: it does not change the v0.2 runner, protocol, report, workflow, or dual-Sage result.
+PR #15 introduces a separately authored standard-library-only Python Tate engine, a Hecke.jl adapter pinned to source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`, a frozen 1,560-row input builder, and a three-job Python/Hecke comparison workflow. The local standard-library fixture suite passes; the 1,560-row engine comparison is not claimed until the PR workflow completes successfully. The resolved Julia dependency Manifest is preserved as a CI artifact but is not yet committed as a repository lockfile. The offline LMFDB `ec_localdata` snapshot, additional seeded transformations, and optional eclib comparison remain deferred. The PR #14 v0.2 runner, protocol, report, and Sage dual-algorithm result remain unchanged.
 
 The repository has no asserted unified S.T.A.R. physical theory. Mathematical specification, proof, counterexample analysis, and reproducibility remain prior to physical interpretation.
 
