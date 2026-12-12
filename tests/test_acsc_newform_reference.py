@@ -12,6 +12,7 @@ from tools.validate_acsc_newform_reference import (
     curve_coefficients,
     sha256,
     sturm_bound_weight_two,
+    local_reduction_data,
     validate_reference,
 )
 
@@ -32,7 +33,10 @@ def fixture():
     }
     raw = (json.dumps(raw_record, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
     record_sha = sha256(raw)
-    fingerprint_primes = [3, 5, 7]
+    fingerprint_primes = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+    fingerprint_values = [
+        local_reduction_data(ainvs, p)[2] for p in fingerprint_primes
+    ]
     row = {
         "curve_label": "32.a1",
         "isogeny_class_label": "32.a",
@@ -42,7 +46,7 @@ def fixture():
         "level": "32",
         "root_number": "1",
         "good_prime_fingerprint_primes": ";".join(map(str, fingerprint_primes)),
-        "good_prime_fingerprint_values": ";".join(str(coefficients[p - 1]) for p in fingerprint_primes),
+        "good_prime_fingerprint_values": ";".join(map(str, fingerprint_values)),
         "sturm_bound": str(bound),
         "q_expansion_coefficient_range": f"1..{bound}",
         "q_expansion_through_sturm_sha256": sha256(canonical_coefficients(coefficients)),
