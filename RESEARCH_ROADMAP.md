@@ -206,3 +206,16 @@ This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathemati
 ## ACSC-TAMAGAWA-001: independent software verification status
 
 PR #15 carries a standalone Python Tate engine and a pinned Hecke.jl adapter. Its acceptance gate requires all 1,560 frozen model/prime rows, exact invariant agreement, frozen conductor/discriminant references, and three-representative invariance. The conductor is recorded as `f_p = epsilon_p + delta_p`: for `p>=5`, the tame exponent is independently recomputed from the invariant valuations of each engine's p-minimal model; for `p=2,3`, the wild term remains only a Tate-derived candidate. Ogg is only an internal identity. The cohort has 222/222 additive classes at p=2 and 16/222 at p=3. The external newform level/root-number registry needed to run the functional-equation gate across all 222 classes is absent, so no independent wild-exponent result is claimed. The input matrix reuses the PR #14 cohort and is not independent source data. LMFDB local-data snapshot acquisition and optional eclib remain deferred. No signature update or theorem-level ACSC result follows.
+
+
+## ACSC geometry and wild-conductor evidence: v0.1 specifications
+
+Two bounded artifacts now define the next mathematical and arithmetic work.
+
+1. **Representation geometry:** \`theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md\` separates the rational-isomorphism domain, the \(\mathcal A_0\) feature image, and the quotient by equal signatures. It proves the induced quotient-image isometry and records the countability obstruction to a positive-dimensional manifold under the inherited subspace topology. It deliberately does not assert an intrinsic metric on the original domain, a canonical completion, or a physical target.
+
+2. **Wild conductor:** \`theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md\` requires two distinct routes: (C) a source-pinned normalized newform registry and exact level/coefficient match; (D) a local Galois-representation ramification-filtration certificate. A global level/root-number check alone is not a local Swan calculation. The newform template is header-only until source records are collected.
+
+The 222-row target remains frozen. The additive subsets are 222 classes at \(p=2\) and 16 at \(p=3\). Every p=2,3 curve/prime row must end as \`VERIFIED_AGREEMENT\`, \`CONTRADICTION\`, or \`UNRESOLVED\`; absent records and uncertified finite-level stabilization cannot be interpreted as zero. Full independent wild-conductor verification requires both evidence routes, and no signature update is authorized.
+
+The next execution sequence is: freeze the independently sourced newform records and coefficient fingerprints; validate the level factorization against each local Tate exponent; develop the local-field/representation certificate separately for potentially good and potentially multiplicative cases; only then compare the exact Swan sums with the Python and Hecke candidates. If the \(\ell\)-adic inertia action cannot be certified from finite-level data, preserve the result as unresolved instead of promoting empirical stabilization.
