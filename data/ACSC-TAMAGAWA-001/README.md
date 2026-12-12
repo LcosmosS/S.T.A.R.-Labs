@@ -61,7 +61,7 @@ reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json
 
 It reports Sage/PARI local-only diagnostics, Sage-generic local-only diagnostics, dual-algorithm certified local-only classifications, incremental classifications among the 89 pairs not separated by torsion, the joint core + torsion + local result, representative invariance, and per-field algorithm comparisons.
 
-No local coordinate is added to the ACSC signature. A green workflow means code, output schema, and report freshness passed; the report's scientific status must still be read before claiming an outcome.
+No local coordinate is added to the ACSC signature. A green pull-request computation run does not by itself establish report freshness: the publisher dispatches a separate read-only `workflow_dispatch` run after publishing the generated artifact. Check that dispatched run's conclusion and branch revision before claiming the committed report is fresh. The read-only dispatch run fails if the committed report is missing or differs from the freshly generated JSON. In all cases, the report's scientific status must still be read before claiming an outcome.
 
 ## Report/code binding and reproducibility
 
