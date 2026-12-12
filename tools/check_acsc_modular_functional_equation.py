@@ -177,6 +177,27 @@ def geometric_tail_bound(c: mp.mpf, t: mp.mpf, truncation: int, mp_module=mp) ->
     return (mp_module.mpf(2) / c) * (first + second)
 
 
+def choose_truncation(level: int, tail_tolerance: mp.mpf, max_bound: int,
+                      dps: int) -> int:
+    """Choose the smallest geometric AFE truncation meeting both t-tail targets."""
+    if level <= 0 or max_bound < 1 or tail_tolerance <= 0:
+        raise ValueError("level, maximum truncation and tail tolerance must be positive")
+    with mp.workdps(dps):
+        c = 2 * mp.pi / mp.sqrt(level)
+        candidate = min(64, max_bound)
+        while True:
+            tail1 = geometric_tail_bound(c, mp.mpf(1), candidate, mp)
+            tail12 = geometric_tail_bound(c, mp.mpf("1.2"), candidate, mp)
+            if max(tail1, tail12) <= tail_tolerance:
+                return candidate
+            if candidate == max_bound:
+                break
+            candidate = min(max_bound, candidate * 2)
+    raise ValueError(
+        f"AFE tail tolerance {tail_tolerance} not reached by M={max_bound}"
+    )
+
+
 def central_value(coefficients: list[int], level: int, root_number: int,
                   t: mp.mpf, dps: int) -> tuple[mp.mpf, mp.mpf]:
     with mp.workdps(dps):
@@ -193,45 +214,54 @@ def central_value(coefficients: list[int], level: int, root_number: int,
 
 
 def verify_curve(label: str, ainvs: list[object], reference: dict[str, str],
-                 local_rows: list[dict[str, str]], bound: int, dps: int) -> dict:
+                 local_rows: list[dict[str, str]], max_bound: int, dps: int,
+                 tail_tolerance: str) -> dict:
     level = int(reference["level"])
     root = int(reference["root_number"])
     if root not in (-1, 1):
         raise ValueError(f"{label}: root_number must be -1 or +1")
-    coeffs, ap_rows = build_coefficients(ainvs, level, local_rows, bound)
-    t1, tail1 = central_value(coeffs, level, root, mp.mpf(1), dps)
-    t2, tail2 = central_value(coeffs, level, root, mp.mpf("1.2"), dps)
-    t1_hi, _ = central_value(coeffs, level, root, mp.mpf(1), 2*dps)
-    t2_hi, _ = central_value(coeffs, level, root, mp.mpf("1.2"), 2*dps)
-    precision_guard = max(abs(t1-t1_hi), abs(t2-t2_hi))
-    discrepancy = abs(t1-t2)
-    allowed = tail1 + tail2 + 10*precision_guard
-    local_product = math.prod(
-        int(p) ** int(group[0]["conductor_exponent"])
-        for p, group in _group_by_prime(local_rows).items()
-    )
-    return {
-        "curve_label": label,
-        "newform_label": reference["newform_label"],
-        "independent_newform_level": level,
-        "local_conductor_product": local_product,
-        "root_number": root,
-        "source_url": reference["source_url"],
-        "source_file_sha256": reference["source_sha256"],
-        "bound_M": bound,
-        "precision_dps": dps,
-        "lambda_t1": mp.nstr(t1, dps),
-        "lambda_t1_2": mp.nstr(t2, dps),
-        "parameter_discrepancy": mp.nstr(discrepancy, dps),
-        "tail_bound_t1": mp.nstr(tail1, dps),
-        "tail_bound_t1_2": mp.nstr(tail2, dps),
-        "precision_guard": mp.nstr(precision_guard, dps),
-        "allowed_discrepancy": mp.nstr(allowed, dps),
-        "level_matches_local_product": level == local_product,
-        "functional_equation_numerical_check_passes": discrepancy <= allowed,
-        "a_p_sources": ap_rows,
-        "non_claim": "This global numerical test does not identify an individual local Swan exponent.",
-    }
+    with mp.workdps(2*dps):
+        tolerance = mp.mpf(tail_tolerance)
+        bound = choose_truncation(level, tolerance, max_bound, dps)
+        coeffs, ap_rows = build_coefficients(ainvs, level, local_rows, bound)
+        t1, tail1 = central_value(coeffs, level, root, mp.mpf(1), dps)
+        t2, tail2 = central_value(coeffs, level, root, mp.mpf("1.2"), dps)
+        t1_hi, _ = central_value(coeffs, level, root, mp.mpf(1), 2*dps)
+        t2_hi, _ = central_value(coeffs, level, root, mp.mpf("1.2"), 2*dps)
+        precision_guard = max(abs(t1-t1_hi), abs(t2-t2_hi))
+        discrepancy = abs(t1-t2)
+        allowed = tail1 + tail2 + 10*precision_guard
+        local_product = math.prod(
+            int(p) ** int(group[0]["conductor_exponent"])
+            for p, group in _group_by_prime(local_rows).items()
+        )
+        passed = (
+            tail1 <= tolerance and tail2 <= tolerance
+            and discrepancy <= allowed
+        )
+        return {
+            "curve_label": label,
+            "newform_label": reference["newform_label"],
+            "independent_newform_level": level,
+            "local_conductor_product": local_product,
+            "root_number": root,
+            "source_url": reference["source_url"],
+            "source_file_sha256": reference["source_sha256"],
+            "bound_M": bound,
+            "requested_tail_tolerance": mp.nstr(tolerance, dps),
+            "precision_dps": dps,
+            "lambda_t1": mp.nstr(t1, dps),
+            "lambda_t1_2": mp.nstr(t2, dps),
+            "parameter_discrepancy": mp.nstr(discrepancy, dps),
+            "tail_bound_t1": mp.nstr(tail1, dps),
+            "tail_bound_t1_2": mp.nstr(tail2, dps),
+            "precision_guard": mp.nstr(precision_guard, dps),
+            "allowed_discrepancy": mp.nstr(allowed, dps),
+            "level_matches_local_product": level == local_product,
+            "functional_equation_numerical_check_passes": passed,
+            "a_p_sources": ap_rows,
+            "non_claim": "This global numerical test does not identify an individual local Swan exponent.",
+        }
 
 
 def _group_by_prime(rows):
@@ -248,8 +278,9 @@ def main() -> int:
     parser.add_argument("--newform-reference", type=Path, required=True)
     parser.add_argument("--expected-reference-sha256", required=True)
     parser.add_argument("--output", type=Path, default=Path("functional-equation-report.json"))
-    parser.add_argument("--bound", type=int, default=800)
+    parser.add_argument("--bound", type=int, default=10000, help="maximum AFE truncation; the actual bound is chosen from the tail target")
     parser.add_argument("--dps", type=int, default=60)
+    parser.add_argument("--tail-tolerance", default="1e-30")
     args = parser.parse_args()
 
     reference_raw = args.newform_reference.read_bytes()
@@ -281,7 +312,7 @@ def main() -> int:
         label = curve["label"]
         try:
             result = verify_curve(label, curve["ainvs"], by_reference[label],
-                                  by_label.get(label, []), args.bound, args.dps)
+                                  by_label.get(label, []), args.bound, args.dps, args.tail_tolerance)
             report_rows.append(result)
             if not result["level_matches_local_product"] or not result["functional_equation_numerical_check_passes"]:
                 failures.append(label)
