@@ -12,8 +12,8 @@ from tools.acsc_tamagawa_python import ENGINE_VERSION, TateAlgorithmError, tate_
 
 
 def spreadsheet_safe_cell(value: object) -> object:
-    """Prefix spreadsheet formula initiators in generated CSV text fields."""
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\\t", "\\r"):
+    """Prefix spreadsheet formula initiators, including after leading whitespace."""
+    if isinstance(value, str) and value.lstrip(" \\t\\r\\n")[:1] in ("=", "+", "-", "@"):
         return "'" + value
     return value
 
