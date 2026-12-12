@@ -13,7 +13,7 @@ version = "0.52.0"
     [deps.AbstractAlgebra.extensions]
     IJuliaExt = "IJulia"
     SparseArraysExt = "SparseArrays"
-    TestExt = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+    TestExt = "Test"
 
     [deps.AbstractAlgebra.weakdeps]
     IJulia = "7073ff75-c697-5162-941a-fcdaad2a7d2a"
@@ -81,9 +81,9 @@ uuid = "3e1990a7-5d81-5526-99ce-9ba3ff248f21"
 version = "0.41.4"
 
     [deps.Hecke.extensions]
-    GAPExt = "c863536a-3901-11e9-33e7-d5cd0df7b904"
-    PolymakeExt = "d720cf60-89b5-51f5-aff5-213f193123e7"
-    SparseArraysExt = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+    GAPExt = "GAP"
+    PolymakeExt = "Polymake"
+    SparseArraysExt = "SparseArrays"
 
     [deps.Hecke.weakdeps]
     GAP = "c863536a-3901-11e9-33e7-d5cd0df7b904"
