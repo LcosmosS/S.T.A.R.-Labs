@@ -46,9 +46,12 @@ def main() -> int:
     input_keys = [(row["model_index"], row["p"]) for row in inputs]
     if len(set(input_keys)) != len(input_keys):
         raise SystemExit("input CSV contains duplicate (model_index,p) keys")
-    expected_representatives = {str(x) for x in metadata.get("representative_transformations", [])}
-    if not expected_representatives:
-        raise SystemExit("input metadata has no pinned representative transformation IDs")
+    expected_representatives = {str(x["id"]) for x in metadata.get("representative_transformations", [])}
+    if len(expected_representatives) != 3:
+        raise SystemExit("input metadata must pin three distinct representative IDs")
+    unexpected_representatives = sorted({row["representative_id"] for row in inputs} - expected_representatives)
+    if unexpected_representatives:
+        raise SystemExit(f"input CSV contains unpinned representative IDs: {unexpected_representatives}")
 
     outputs: list[dict] = []
     failures = []
