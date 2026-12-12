@@ -185,7 +185,7 @@ Assign:
 - **VERIFIED_RAMIFICATION:** the direct local representation/ramification certificate determines \(\epsilon_p\), \(\delta_p\), and \(f_p\) with a certified wild-inertia filtration; its exact \(\delta_p\) agrees with the candidate.
 - **VERIFIED_CROSSCHECK:** both Route C and Route D pass and their exact \(f_p\), \(\epsilon_p\), and \(\delta_p\) values agree with each other and with the local algorithm outputs.
 - **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
-- **UNRESOLVED:** any required source, form match, additive-classification proof, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
+- **UNRESOLVED:** any required source, form match, local reduction-classification proof, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
 
 A newform-level match without the independent additive-classification and source-provenance gates may be reported as FORM_LEVEL_MATCH_ONLY; it is not independent Swan certification. A local ramification result without a validated newform association may be reported as LOCAL_RAMIFICATION_CERTIFIED_ONLY, with its exact scope. Either complete Route C or complete Route D can independently resolve a row; completing both yields the stronger cross-check status.
 ## 7. Ogg identity and LMFDB local data
