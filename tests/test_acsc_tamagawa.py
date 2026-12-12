@@ -364,9 +364,13 @@ class TamagawaInvariantTests(unittest.TestCase):
                     p, algorithm="generic", proof=True, globally=True
                 )
                 self.assertEqual(record["kodaira_symbol"], str(reference.kodaira_symbol()))
-                self.assertEqual(record["reduction_class"], sage_reduction_class(
-                    int(reference.bad_reduction_type())
-                ))
+                reduction_value = int(reference.bad_reduction_type())
+                expected_reduction = {
+                    1: "split_multiplicative",
+                    -1: "nonsplit_multiplicative",
+                    0: "additive",
+                }[reduction_value]
+                self.assertEqual(record["reduction_class"], expected_reduction)
                 self.assertEqual(record["tamagawa_number"], int(reference.tamagawa_number()))
                 self.assertEqual(record["conductor_exponent"], int(reference.conductor_valuation()))
                 self.assertEqual(
