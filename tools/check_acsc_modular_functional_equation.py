@@ -168,6 +168,15 @@ def build_coefficients(ainvs: list[object], level: int,
     ]
 
 
+def geometric_tail_bound(c: mp.mpf, t: mp.mpf, truncation: int, mp_module=mp) -> mp.mpf:
+    """Conservative AFE tail bound from |a_n| <= d(n)*sqrt(n) <= 2*n."""
+    q1 = mp_module.exp(-c * t)
+    q2 = mp_module.exp(-c / t)
+    first = q1 ** (truncation + 1) / (1 - q1)
+    second = q2 ** (truncation + 1) / (1 - q2)
+    return (mp_module.mpf(2) / c) * (first + second)
+
+
 def central_value(coefficients: list[int], level: int, root_number: int,
                   t: mp.mpf, dps: int) -> tuple[mp.mpf, mp.mpf]:
     with mp.workdps(dps):
@@ -179,10 +188,7 @@ def central_value(coefficients: list[int], level: int, root_number: int,
                 x1 = c * n * t
                 x2 = c * n / t
                 total += mp.mpf(an) / (c*n) * (mp.exp(-x1) + root_number*mp.exp(-x2))
-        q1, q2 = mp.exp(-c*t), mp.exp(-c/t)
-        tail = (mp.mpf(2)/c) * (
-            q1**len(coefficients)/(1-q1) + q2**len(coefficients)/(1-q2)
-        )
+        tail = geometric_tail_bound(c, t, len(coefficients) - 1, mp)
         return +total, +tail
 
 
