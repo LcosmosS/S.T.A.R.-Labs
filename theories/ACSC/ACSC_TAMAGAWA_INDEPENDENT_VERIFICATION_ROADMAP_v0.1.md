@@ -245,7 +245,7 @@ Any error, missing row, disagreement, or unsupported case must remain explicit a
 | 2 | Pure-Python local engine | Candidate implemented with exact rational arithmetic; full 1,560-row execution and frozen conductor checks pending PR #15 CI |
 | 3 | Branch/edge-case test suite | Local fixtures cover the nine Kodaira families, selected Tamagawa values 1–4, split/nonsplit multiplicative cases, and `p=2,3`; broader branch completeness remains a review obligation |
 | 4 | Metamorphic test suite | Three locked PR #14 representatives are included in the matrix; full 222-class run pending CI; further deterministic seeded transformations remain pending |
-| 5 | Hecke comparison harness | Adapter pinned to Hecke 0.41.4 source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`; full comparison pending PR #15 CI; generated Manifest retained as an artifact, not yet tracked |
+| 5 | Hecke comparison harness | Adapter pinned to Hecke 0.41.4 source commit `6db2ba3dcee80d76f98e945f6dc6a44394c5cc47`; application Project and full Manifest committed; full comparison pending PR #15 CI |
 | 6 | Frozen LMFDB corpus | Not implemented in PR #15; requires raw JSON/CSV, retrieval metadata, hashes, exact row coverage, and offline regression |
 | 7 | Optional eclib driver | Deferred; requires pinned source and confirmation that its local Tate calculation is not delegated to PARI |
 
