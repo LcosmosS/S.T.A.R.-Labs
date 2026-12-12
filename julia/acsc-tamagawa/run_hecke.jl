@@ -39,7 +39,11 @@ function valuation_q(x, p::Int)
 end
 
 function csv_cell(value)
-    s = replace(string(value), "\\" => "\\\\", "\"" => "\"\"")
+    s = string(value)
+    if !isempty(s) && first(s) in ('=', '+', '-', '@', '\\t', '\\r')
+        s = "'" * s
+    end
+    s = replace(s, "\\" => "\\\\", "\"" => "\"\"")
     return "\"" * s * "\""
 end
 
