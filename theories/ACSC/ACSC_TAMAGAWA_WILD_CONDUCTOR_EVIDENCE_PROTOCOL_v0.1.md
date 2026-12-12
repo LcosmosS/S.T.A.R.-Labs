@@ -1,0 +1,218 @@
+# ACSC-TAMAGAWA-001 — Independent Wild-Conductor Evidence Protocol v0.1
+
+**Protocol ID:** ACSC-TAMAGAWA-WILD-001  
+**Version:** 0.1  
+**Status:** Prospective evidence-resolution protocol; no p=2 or p=3 Swan term is certified by this document  
+**Parent:** \`ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md\` and \`ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md\`  
+**Target:** The exact 222 rational-isomorphism classes in the frozen 111-pair ACSC-TAMAGAWA-001 cohort
+
+## 1. Objective and present evidence boundary
+
+For an elliptic curve \(E/\mathbb Q\) and a rational prime \(p\), write
+\[
+f_p(E)=\epsilon_p(E)+\delta_p(E),
+\]
+where \(f_p(E)=v_p(N_E)\) is the conductor exponent, \(\epsilon_p\) is the tame contribution, and \(\delta_p\) is the Swan (wild) conductor.
+
+For an elliptic curve's two-dimensional \(\ell\)-adic representation \(V_\ell(E)\), with \(\ell\ne p\), the representation-theoretic definitions are
+\[
+\epsilon_p(E)=\operatorname{codim}V_\ell(E)^{I_p},
+\qquad
+\delta_p(E)=\operatorname{Swan}_p(V_\ell(E)),
+\]
+and
+\[
+f_p(E)=\operatorname{codim}V_\ell(E)^{I_p}
+       +\operatorname{Swan}_p(V_\ell(E)).
+\]
+Here \(I_p\) is inertia in \(G_{\mathbb Q_p}\). For elliptic curves over \(\mathbb Q_p\), the wild term vanishes for \(p\ge5\); the unresolved cases in this cohort are additive reduction at \(p=2,3\).
+
+The frozen cohort contains 222 additive classes at \(p=2\) and 16 at \(p=3\), with the latter a subset of the former. PR #15's 1,560-row Python/Hecke agreement includes a field called \`wild_swan_exponent_candidate\`; the comparator explicitly reports that independent wild-exponent verification at 2 and 3 is false. That field is a candidate output, not an independent certification.
+
+This protocol resolves the evidence question, not the values themselves. It introduces no invented newform labels, root numbers, levels, or Swan exponents.
+
+## 2. Evidence layers that must not be conflated
+
+The final report must distinguish the following:
+
+| Layer | Evidence | What it can establish | What it cannot establish |
+|---|---|---|---|
+| A | Python/Hecke field agreement | Separate implementations returned the same prescribed fields on the frozen input | Correctness of both implementations, independent input truth, or independent Swan conductor |
+| B | Ogg identity | Internal structural consistency among local outputs | Independent derivation of the conductor exponent |
+| C | Independent newform level and coefficient match | An independently sourced global modular-form level; its exact prime factorization supplies candidate local exponents \(v_p(N_f)\) | By itself, the local inertia filtration or independent derivation of the tame term |
+| D | Direct local ramification filtration | The Artin conductor and Swan term from the local Galois representation, if the representation and filtration are certified | Anything not covered by the exact local-field and representation certificate |
+| E | Independent agreement of C and D with Tate outputs | Strong local conductor corroboration with separately sourced global and local arithmetic | A proof of every program or a physical ACSC correspondence |
+
+No row may be promoted from one layer to another by wording alone.
+
+## 3. Frozen cohort and row contract
+
+The target remains exactly the curve labels and three representatives pinned by:
+- \`data/ACSC-TAMAGAWA-001/target_scope.json\`;
+- \`data/ACSC-TORSION-001/representative_cohort.json\`;
+- the referenced source, fiber, and torsion hashes.
+
+No live query may expand or replace the target during validation. The expected registry has one row per unique curve label (222 rows). A newform label may legitimately recur for multiple curves in the same rational isogeny class; uniqueness is required for \`curve_label\`, not for \`newform_label\`.
+
+The local result table must have one row for every target curve at each of \(p=2\) and \(p=3\), including rows where the curve has good reduction at one of those primes. Each row records at minimum:
+- curve label and rational-isomorphism class key;
+- prime \(p\), reduction class and Kodaira symbol;
+- Tate/Python/Hecke values \(f_p,\epsilon_p,\delta_p^{\rm candidate}\), separately named by implementation;
+- independent level-derived exponent \(v_p(N_f)\), when the newform record is valid;
+- independent inertia invariant dimension and \(\epsilon_p^{\rm local}\), when certified;
+- direct ramification-filtration Swan value \(\delta_p^{\rm ram}\), when certified;
+- evidence source IDs, exact hashes, software versions, and status.
+
+Use only \`VERIFIED_AGREEMENT\`, \`CONTRADICTION\`, or \`UNRESOLVED\` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are \`UNRESOLVED\), not zero.
+
+## 4. Route C — newform-level anchor
+
+### 4.1 Registry construction
+
+Create \`data/ACSC-TAMAGAWA-001/newform_reference.csv\` from a source distinct from the local Tate outputs. The required header is supplied in \`newform_reference.template.csv\`; its current header-only state is intentional.
+
+For each of the 222 curve labels, the registry must contain:
+
+- exact \`curve_label\` and \`isogeny_class_label\`;
+- the source's normalized \`newform_label\`;
+- \`weight=2\` and trivial nebentypus (or an explicit reason why the candidate is not the expected elliptic-curve form);
+- exact positive integer \`level\`;
+- exact \`root_number\in\{-1,+1\}\`;
+- the fixed set of good primes used for the coefficient fingerprint and the corresponding exact coefficients;
+- source name, stable record URL, exact query/API request, data release or commit, retrieval timestamp in UTC;
+- SHA-256 of the raw response and of the normalized registry file;
+- a statement of how the curve/isogeny-class to newform link was established.
+
+The preferred primary source is the normalized weight-two newform record (for example, the \`mf_newforms\` source table described in the [Cremona modular-forms schema](https://github.com/JohnCremona/CMFs/blob/master/PostgresSchema.md)); an independent maintained database or archived source should be used as a second source where available. The [LMFDB elliptic-curve table](https://www.lmfdb.org/api/ec_curvedata/) and [local-data table](https://www.lmfdb.org/api/ec_localdata/) are useful for provenance-controlled reference comparisons, but an \`ec_localdata\` row is not an independently executed Tate algorithm. Record that distinction explicitly.
+
+Do not infer a newform label from a curve label string alone. Verify the association by matching the normalized newform's Hecke eigenvalues at the predeclared good-prime fingerprint set against exact point counts \(a_q(E)=q+1-\#E(\mathbb F_q)\). The default fingerprint set is all rational primes \(q\le31\) not dividing the candidate level. If the set does not uniquely identify a record, report ambiguity and expand only through a versioned protocol amendment fixed before examining local wild results.
+
+### 4.2 Level-derived exponents
+
+For a matched normalized newform \(f_E\) of level \(N_f\), define
+\[
+f_p^{\rm form}(E)=v_p(N_f).
+\]
+The exact factorization of \(N_f\) supplies each local exponent, not merely the product of an unspecified collection of local factors. Require \(N_f=N_E\) and compare \(f_p^{\rm form}\) with the Tate/Python/Hecke \(f_p\) for every bad prime, including 2 and 3.
+
+This is a global modular-form anchor whose prime factorization yields local exponents. It is independent only to the extent that the newform level and curve/newform linkage come from a separately versioned source and are not copied from the same LMFDB curve or local-data record. If provenance demonstrates that the level was simply copied from the original curve conductor field, downgrade the comparison to a database consistency check.
+
+### 4.3 Root number and functional-equation check
+
+The root number must come from the newform source record or a separate documented calculation. The PR #15 numerical functional-equation harness may be run after the full registry is frozen and hashed. Its numerical precision, truncation, tail bounds, precision stability, and decision tolerance must be included in the output.
+
+A passing functional-equation check supports the consistency of the registry's global level/root number and coefficient data. It is not, by itself, a local Swan calculation or a proof of the modularity correspondence. It must not infer a root number from a Tate output or silently replace a missing newform level with the curve-label conductor.
+
+### 4.4 What Route C can say about the wild term
+
+If the newform match and its exact level are independently validated, \(f_p^{\rm form}\) is an external anchor for the local conductor exponent. To infer
+\[
+\delta_p=f_p^{\rm form}-\epsilon_p
+\]
+as an independent wild value, the tame term \(\epsilon_p\) must itself have a separately certified derivation (for example, from the inertia-invariant calculation in Route D). Subtracting a tame term taken only from the same Tate output would not independently validate the wild term.
+
+## 5. Route D — direct local ramification filtration
+
+### 5.1 Representation and local field
+
+For each target curve and \(p\in\{2,3\}\), choose and record a prime \(\ell\ne p\), and set
+\[
+V_\ell(E)=T_\ell(E)\otimes_{\mathbb Z_\ell}\mathbb Q_\ell.
+\]
+Specify the local Weierstrass model, the exact embedding/local field conventions, the chosen \(\ell\), and the construction used to determine the inertia action.
+
+The computation must determine:
+1. \(\dim V_\ell(E)^{I_p}\), hence the tame term \(\epsilon_p^{\rm local}=2-\dim V_\ell(E)^{I_p}\);
+2. the finite wild-inertia image and its ramification filtration in a stated numbering convention;
+3. \(\dim V_\ell(E)^{P^u}\) or equivalent invariant dimensions for every nontrivial wild ramification subgroup;
+4. the exact Swan sum and resulting \(f_p^{\rm ram}\).
+
+For a finite quotient with lower ramification groups \(G_i\), the Artin-conductor formula is
+\[
+a(V)=\sum_{i\ge0}\frac{|G_i|}{|G_0|}
+                  \operatorname{codim}V^{G_i}.
+\]
+The \(i=0\) contribution is the tame term; the \(i\ge1\) contribution is the Swan term. Equivalently, in upper numbering for wild inertia,
+\[
+\operatorname{Swan}_p(V)
+=\int_{0}^{\infty}\operatorname{codim}V^{P^u}\,du.
+\]
+The protocol output must identify the exact convention and provide the ramification breaks, subgroup orders, invariant dimensions, and rational contributions. Do not mix lower and upper numbering without the Herbrand conversion.
+
+### 5.2 Finite-quotient and stabilization requirement
+
+A finite torsion calculation at a single \(\ell^n\) is not automatically the full \(\ell\)-adic representation. The implementation must either:
+- provide a proof that the selected finite quotient captures the entire wild inertia image and that the invariant dimensions used in the Swan sum are the \(\ell\)-adic invariant dimensions; or
+- demonstrate stabilization over a predeclared sequence of \(\ell^n\) levels and provide an independent mathematical bound proving that no further wild image or invariant-dimension change can occur.
+
+Empirical stabilization alone is not a certificate. If no such proof/bound is available, the row remains \`UNRESOLVED\`.
+
+The potentially good and potentially multiplicative cases must be handled separately. In a potentially good case, the extension and finite inertia action used to obtain good reduction must be specified and verified. In a potentially multiplicative case, the tame unipotent part and any quadratic twisting character must be treated explicitly; do not assume that a finite extension makes the entire Tate-module inertia image finite. The wild-inertia calculation must isolate the pro-\(p\) contribution with exact upper/lower numbering conventions.
+
+### 5.3 Independent implementation and certificates
+
+The ramification calculation must not call the Python or Hecke Tate output to obtain its group filtration, invariant dimensions, or Swan sum. It may consume the frozen curve coefficients as input. Record:
+- exact local field polynomial and coefficient precision/exact representation;
+- local field extension and Galois group presentation;
+- inertia subgroup and ramification groups/breaks;
+- representation matrices or a mathematically sufficient exact description;
+- invariant dimensions for all filtration steps;
+- exact Swan contributions and sum;
+- source derivation, software/version, code hash, and test vectors;
+- an independent implementation or a line-by-line mathematical certificate.
+
+If a full \(\ell\)-adic calculation cannot be certified, report the partial finite-level data as diagnostic only and keep the verdict unresolved.
+
+## 6. Required comparison and decision rule
+
+For each curve and each \(p=2,3\), compare:
+- Python and Hecke local algorithm outputs;
+- \(f_p^{\rm form}=v_p(N_f)\), where Route C has passed;
+- \(\epsilon_p^{\rm local}\) and \(\delta_p^{\rm ram}\), where Route D has passed;
+- \(f_p^{\rm ram}=\epsilon_p^{\rm local}+\delta_p^{\rm ram}\).
+
+Assign:
+
+- **VERIFIED_AGREEMENT:** the exact newform match/level anchor and the local ramification certificate both pass, \(f_p^{\rm form}=f_p^{\rm ram}=f_p^{\rm Tate}\), and \(\delta_p^{\rm ram}=\delta_p^{\rm candidate}\).
+- **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
+- **UNRESOLVED:** any required source, mapping, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
+
+A newform-level match without Route D may be reported as \`FORM_LEVEL_MATCH_ONLY\`; it must not be labelled independent Swan certification. A local ramification result without a validated newform association may be reported as \`LOCAL_RAMIFICATION_CERTIFIED_ONLY\`, with its exact scope. The fully verified label requires both routes.
+
+## 7. Ogg identity and LMFDB local data
+
+Ogg's formula
+\[
+f_p=v_p(\Delta_{\min})+1-m_p
+\]
+is retained as an internal structural check only when the terms are produced by the same Tate calculation. It does not independently validate a conductor exponent.
+
+The [LMFDB \`ec_localdata\` schema](https://www.lmfdb.org/api/ec_localdata/) exposes conductor and discriminant valuations, Kodaira symbols, reduction type, root numbers, and Tamagawa numbers. A frozen copy is useful as a comparison corpus if query, timestamp, raw response, schema, and hashes are recorded. It remains reference data, not an independent Tate computation or direct ramification-filtration calculation.
+
+The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) explicitly distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. This is the mathematical scope addressed here.
+
+## 8. Machine-readable deliverables
+
+Required files once data acquisition begins:
+
+1. \`data/ACSC-TAMAGAWA-001/newform_reference.csv\`: exactly 222 unique curve-label rows, raw source-response hashes and normalized registry hash.
+2. \`data/ACSC-TAMAGAWA-001/newform_source_manifest.json\`: source/release/query/retrieval metadata and exact SHA-256 hashes.
+3. \`data/ACSC-TAMAGAWA-001/wild_ramification_certificates/\`: exact per-curve/per-prime JSON certificates.
+4. \`reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json\`: deterministic aggregate report with every curve/\(p\in\{2,3\}\) row exactly once and reconciled status counts.
+5. A separately pinned implementation, dependency lock, tests, and workflow. The workflow must fail closed on missing registry rows, duplicate curve labels, nonunique newform matches, malformed hashes, source-level mismatch, missing bad-prime rows, or unresolved certification gates.
+
+No placeholder record may be interpreted as a measured value. The supplied registry template is intentionally header-only until genuine source records are obtained.
+
+## 9. Activation boundary and non-claims
+
+This protocol is prospective. It does not claim:
+- that a 222-row newform registry has been collected;
+- that the modular form for each curve has already been independently identified;
+- that a numerical functional-equation smoke test proves modularity;
+- that any \(p=2\) or \(p=3\) Swan exponent has been independently certified;
+- that Ogg's formula or an LMFDB local-data row is an independent local derivation;
+- that Python/Hecke agreement proves the Tate algorithm;
+- that the finite cohort is complete beyond its pinned scope;
+- that an ACSC signature change, injectivity theorem, or physical correspondence follows.
+
+The next action is source acquisition and validation, not another arithmetic-coordinate search.
