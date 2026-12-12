@@ -104,8 +104,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: independent-python-artifacts
-      - name: Resolve exact Hecke source revision
-        run: julia --project=julia/acsc-tamagawa -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/thofma/Hecke.jl", rev="6db2ba3dcee80d76f98e945f6dc6a44394c5cc47")); Pkg.instantiate()'
+      - name: Instantiate the committed Hecke dependency lock
+        run: |
+          julia --project=julia/acsc-tamagawa -e '
+            using Pkg, TOML
+            manifest = TOML.parsefile("julia/acsc-tamagawa/Manifest.toml")
+            hecke = only(manifest["deps"]["Hecke"])
+            hecke["version"] == "0.41.4" || error("unexpected Hecke version")
+            hecke["repo-rev"] == "6db2ba3dcee80d76f98e945f6dc6a44394c5cc47" ||
+              error("Hecke manifest is not pinned to the reviewed source commit")
+            Pkg.instantiate()
+          '
       - name: Verify Hecke version and run local Tate algorithm
         env:
           ACSC_INPUT_CSV: independent-inputs.csv
