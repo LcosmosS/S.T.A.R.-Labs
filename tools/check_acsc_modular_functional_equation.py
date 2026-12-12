@@ -16,7 +16,19 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
-import mpmath as mp
+try:
+    import mpmath as mp
+except ImportError:  # Pure validation helpers remain importable without the optional numerical dependency.
+    mp = None
+
+
+def _require_mpmath():
+    if mp is None:
+        raise RuntimeError(
+            "mpmath is required for the numerical functional-equation check; "
+            "install requirements-functional-equation.txt"
+        )
+    return mp
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -210,8 +222,9 @@ def build_coefficients(ainvs: list[object], level: int,
     ]
 
 
-def geometric_tail_bound(c: mp.mpf, t: mp.mpf, truncation: int, mp_module=mp) -> mp.mpf:
+def geometric_tail_bound(c: mp.mpf, t: mp.mpf, truncation: int, mp_module=None) -> mp.mpf:
     """Conservative AFE tail bound from |a_n| <= d(n)*sqrt(n) <= 2*n."""
+    mp_module = _require_mpmath() if mp_module is None else mp_module
     q1 = mp_module.exp(-c * t)
     q2 = mp_module.exp(-c / t)
     first = q1 ** (truncation + 1) / (1 - q1)
@@ -224,12 +237,13 @@ def choose_truncation(level: int, tail_tolerance: mp.mpf, max_bound: int,
     """Choose the smallest geometric AFE truncation meeting both t-tail targets."""
     if level <= 0 or max_bound < 1 or tail_tolerance <= 0:
         raise ValueError("level, maximum truncation and tail tolerance must be positive")
-    with mp.workdps(dps):
-        c = 2 * mp.pi / mp.sqrt(level)
+    mp_module = _require_mpmath()
+    with mp_module.workdps(dps):
+        c = 2 * mp_module.pi / mp_module.sqrt(level)
         candidate = min(64, max_bound)
         while True:
-            tail1 = geometric_tail_bound(c, mp.mpf(1), candidate, mp)
-            tail12 = geometric_tail_bound(c, mp.mpf("1.2"), candidate, mp)
+            tail1 = geometric_tail_bound(c, mp_module.mpf(1), candidate, mp_module)
+            tail12 = geometric_tail_bound(c, mp_module.mpf("1.2"), candidate, mp_module)
             if max(tail1, tail12) <= tail_tolerance:
                 return candidate
             if candidate == max_bound:
@@ -242,36 +256,38 @@ def choose_truncation(level: int, tail_tolerance: mp.mpf, max_bound: int,
 
 def central_value(coefficients: list[int], level: int, root_number: int,
                   t: mp.mpf, dps: int) -> tuple[mp.mpf, mp.mpf]:
-    with mp.workdps(dps):
-        c = 2 * mp.pi / mp.sqrt(level)
-        total = mp.mpf("0")
+    mp_module = _require_mpmath()
+    with mp_module.workdps(dps):
+        c = 2 * mp_module.pi / mp_module.sqrt(level)
+        total = mp_module.mpf("0")
         for n in range(1, len(coefficients)):
             an = coefficients[n]
             if an:
                 x1 = c * n * t
                 x2 = c * n / t
-                total += mp.mpf(an) / (c*n) * (mp.exp(-x1) + root_number*mp.exp(-x2))
-        tail = geometric_tail_bound(c, t, len(coefficients) - 1, mp)
+                total += mp_module.mpf(an) / (c*n) * (mp_module.exp(-x1) + root_number*mp_module.exp(-x2))
+        tail = geometric_tail_bound(c, t, len(coefficients) - 1, mp_module)
         return +total, +tail
 
 
 def verify_curve(label: str, ainvs: list[object], reference: dict[str, str],
                  local_rows: list[dict[str, str]], expected_representative_ids: set[str],
                  max_bound: int, dps: int, tail_tolerance: str) -> dict:
+    mp_module = _require_mpmath()
     level = int(reference["level"])
     root = int(reference["root_number"])
     if root not in (-1, 1):
         raise ValueError(f"{label}: root_number must be -1 or +1")
-    with mp.workdps(2*dps):
-        tolerance = mp.mpf(tail_tolerance)
+    with mp_module.workdps(2*dps):
+        tolerance = mp_module.mpf(tail_tolerance)
         bound = choose_truncation(level, tolerance, max_bound, dps)
         coeffs, ap_rows = build_coefficients(
             ainvs, level, local_rows, bound, expected_representative_ids
         )
-        t1, tail1 = central_value(coeffs, level, root, mp.mpf(1), dps)
-        t2, tail2 = central_value(coeffs, level, root, mp.mpf("1.2"), dps)
-        t1_hi, _ = central_value(coeffs, level, root, mp.mpf(1), 2*dps)
-        t2_hi, _ = central_value(coeffs, level, root, mp.mpf("1.2"), 2*dps)
+        t1, tail1 = central_value(coeffs, level, root, mp_module.mpf(1), dps)
+        t2, tail2 = central_value(coeffs, level, root, mp_module.mpf("1.2"), dps)
+        t1_hi, _ = central_value(coeffs, level, root, mp_module.mpf(1), 2*dps)
+        t2_hi, _ = central_value(coeffs, level, root, mp_module.mpf("1.2"), 2*dps)
         precision_guard = max(abs(t1-t1_hi), abs(t2-t2_hi))
         discrepancy = abs(t1-t2)
         allowed = tail1 + tail2 + 10*precision_guard
@@ -326,6 +342,7 @@ def main() -> int:
     parser.add_argument("--dps", type=int, default=60)
     parser.add_argument("--tail-tolerance", default="1e-30")
     args = parser.parse_args()
+    _require_mpmath()
 
     reference_raw = args.newform_reference.read_bytes()
     reference_sha = hashlib.sha256(reference_raw).hexdigest()
