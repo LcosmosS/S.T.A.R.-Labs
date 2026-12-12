@@ -37,7 +37,7 @@ The implementation target is:
 
 The local routine should accept a rational Weierstrass model and a rational prime `p`, perform the local integrality/minimality work required by the algorithm, and return at least:
 
-- exact local minimal-model coefficients, encoded as reduced rational strings;
+- local minimal-model coefficients, encoded as reduced rational strings for audit only (not a direct cross-implementation equality field);
 - minimal-discriminant valuation `v_p(Delta_min)`;
 - conductor exponent `f_p`;
 - Kodaira symbol;
@@ -75,7 +75,7 @@ ld.tamagawa_number
 ld.reduction_type
 ~~~
 
-The inspected source implements `tates_algorithm_local` in Hecke's own `src/EllCrv/LocalData.jl`. The `EllipticCurveLocalData` structure exposes the local minimal model, Kodaira symbol, conductor valuation, minimal-discriminant valuation, Tamagawa number, and reduction type. The source handles `p=2` and `p=3` explicitly and describes its implementation with reference to Cremona and Silverman.
+The inspected source implements `tates_algorithm_local` in Hecke's own `src/EllCrv/LocalData.jl`. The `EllipticCurveLocalData` structure exposes the local minimal model, Kodaira symbol, conductor valuation, minimal-discriminant valuation, Tamagawa number, and reduction type. The source handles `p=2` and `p=3` explicitly and describes its implementation with reference to Cremona and Silverman. The returned minimal model is useful diagnostic output, but its raw coefficients must not be compared for literal equality: two correct implementations may choose models related by an integral coordinate translation.
 
 The corresponding test file includes rational-curve local-data examples and transformation-invariance tests, including primes 2, 3, 5, 11, and 13. This is evidence that the API and test surface exist; it is not evidence that Hecke has yet been run against this repository's frozen 1,560-row cohort.
 
@@ -86,7 +86,7 @@ For reproducibility, the first integration should pin:
 - Julia compatibility: `1.10`;
 - the fully resolved dependency manifest used by CI.
 
-Hecke's declared direct dependencies include Nemo and AbstractAlgebra. The Julia job is therefore a separate verification environment, not part of the dependency-free Python runtime. Its output must be serialized to a stable machine-readable format and compared field by field with the Python result.
+Hecke's declared direct dependencies include Nemo and AbstractAlgebra. The Julia job is therefore a separate verification environment, not part of the dependency-free Python runtime. Its output must be serialized to a stable machine-readable format and compared field by field with the Python result for the invariant fields: bad-prime support, Kodaira symbol, reduction class (including multiplicative splitting), conductor exponent, minimal-discriminant valuation, and Tamagawa number. Exclude raw minimal-model coefficients from equality unless a separate admissible-coordinate-equivalence check is implemented and proved to accept equivalent models.
 
 The comparison is a **cross-implementation software check**. It does not constitute an independent mathematical proof or independent-investigator replication.
 
@@ -104,7 +104,7 @@ eclib is a candidate for a later third software comparison. Its C++ header expos
 - `getKodaira_code(curve, p)`: Kodaira code;
 - `conductor()`: global conductor.
 
-The constructor comment states that its input need not already be minimal and that the reduced form will be computed. A small C++ driver would still be required to serialize the local results for comparison. Before counting eclib as a third independent Tate implementation, pin the source revision and verify from the implementation and build configuration that the Tate local-data calculation is not delegated to PARI's `ellglobalred`. Do not treat the `mwrank` command-line interface alone as a structured local-data API.
+The constructor comment states that its input need not already be minimal and that the reduced form will be computed. A small C++ driver would still be required to serialize the local results for comparison. Before counting eclib as a third independent Tate implementation, pin the source revision and verify from the implementation and build configuration that the Tate local-data calculation is not delegated to PARI's `elllocalred`. Do not treat the `mwrank` command-line interface alone as a structured local-data API.
 
 Reviewed interface: [eclib curve.h](https://github.com/JohnCremona/eclib/blob/master/libsrc/eclib/curve.h)
 
@@ -112,7 +112,7 @@ eclib is optional and is not a prerequisite for the Python/Hecke milestone. Its 
 
 ### 2.4 Independence boundary for PARI/GP
 
-Installing `pari-gp` as a separate Ubuntu package does not create a second Tate implementation for this experiment: the Sage/PARI path already uses PARI's `ellglobalred` routine. A direct `pari-gp` invocation may be retained as a command-line regression check, but it must not be counted as independent software-stack replication. The separate Hecke implementation, and potentially eclib after source-level verification, provide the meaningful cross-implementation comparisons.
+Installing `pari-gp` as a separate Ubuntu package does not create a second Tate implementation for this experiment: the Sage/PARI path already uses PARI's `elllocalred` routine. A direct `pari-gp` invocation may be retained as a command-line regression check, but it must not be counted as independent software-stack replication. The separate Hecke implementation, and potentially eclib after source-level verification, provide the meaningful cross-implementation comparisons.
 
 ## 3. Exact local arithmetic and component counting
 
