@@ -583,8 +583,9 @@ def compute_sage(models):
                 try:
                     # SageMath 10.10's generic Tate path over QQ attempts to call
                     # QQ.uniformizer(). Use the explicit rational-field PARI path.
-                    # PARI elllocalred accepts rational Weierstrass input models,
-                    # including nonintegral representatives in this frozen cohort.
+                    # Sage first converts the rational input to an integral model,
+                    # then obtains local data from PARI elllocalred; this supports
+                    # the nonintegral rational-affine representatives in the cohort.
                     data = curve.local_data(p, algorithm="pari", proof=True)
                     reduction = data.bad_reduction_type()
                     if reduction is None:
