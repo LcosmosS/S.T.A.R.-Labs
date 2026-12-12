@@ -63,7 +63,7 @@ The local result table must have one row for every target curve at each of \(p=2
 - direct ramification-filtration Swan value \(\delta_p^{\rm ram}\), when certified;
 - evidence source IDs, exact hashes, software versions, and status.
 
-Use only `VERIFIED_AGREEMENT`, `CONTRADICTION`, or `UNRESOLVED` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are `UNRESOLVED`, not zero.
+Use `VERIFIED_NEWFORM_LEVEL`, `VERIFIED_RAMIFICATION`, `VERIFIED_CROSSCHECK`, `CONTRADICTION`, or `UNRESOLVED` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are `UNRESOLVED`, not zero.
 
 ## 4. Route C — newform-level anchor
 
@@ -77,7 +77,7 @@ For each of the 222 curve labels, the registry must contain:
 - the source's normalized `newform_label`;
 - `weight=2` and trivial nebentypus (or an explicit reason why the candidate is not the expected elliptic-curve form);
 - exact positive integer `level`;
-- exact `root_number\in\{-1,+1\}`;
+- exact root number, which must be either -1 or +1;
 - the fixed set of good primes used for the preliminary coefficient fingerprint and the corresponding exact coefficients;
 - the Sturm bound, full q-expansion comparison range, and SHA-256 of the canonical exact coefficient sequence;
 - source name, stable record URL, exact query/API request, data release or commit, retrieval timestamp in UTC;
@@ -198,7 +198,7 @@ is retained as an internal structural check only when the terms are produced by 
 
 The [LMFDB `ec_localdata` schema](https://www.lmfdb.org/api/ec_localdata/) exposes conductor and discriminant valuations, Kodaira symbols, reduction type, root numbers, and Tamagawa numbers. A frozen copy is useful as a comparison corpus if query, timestamp, raw response, schema, and hashes are recorded. It remains reference data, not an independent Tate computation or direct ramification-filtration calculation.
 
-The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. The decomposition of the tame baseline as 0, 1, or 2 for good, multiplicative, or additive reduction is also summarized in [MathWorld's elliptic-curve conductor reference](https://mathworld.wolfram.com/EllipticCurveConductor.html). For this frozen cohort, the relevant 2- and 3-adic rows are additive, so an independently certified additive classification fixes the tame baseline at 2.
+The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. The decomposition of the tame baseline as 0, 1, or 2 for good, multiplicative, or additive reduction is also summarized in [MathWorld's elliptic-curve conductor reference](https://mathworld.wolfram.com/EllipticCurveConductor.html). For the additive rows in this cohort at p=2 and p=3, an independently certified additive classification fixes the tame baseline at 2; the good and multiplicative rows have tame baseline 0 or 1 and no wild term.
 
 ## 8. Machine-readable deliverables
 
