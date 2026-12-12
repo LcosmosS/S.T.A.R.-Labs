@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-TAMAGAWA-NEWFORM-MATCH-001",
+  "status": "TEMPLATE_ONLY",
+  "source": {
+    "provider": "LMFDB",
+    "collection": "mf_newforms",
+    "api_documentation_url": "https://www.lmfdb.org/api/",
+    "collection_documentation_url": "https://www.lmfdb.org/api/mf_newforms/",
+    "source_data_role": "separate newform data channel; not independent investigator replication",
+    "exact_query_template": "https://www.lmfdb.org/api/mf_newforms/?label=s:<newform_label>&_format=json",
+    "retrieval_timestamp_utc": null,
+    "database_timestamp": null,
+    "software_or_data_release": null
+  },
+  "target": {
+    "target_scope_path": "data/ACSC-TAMAGAWA-001/target_scope.json",
+    "target_scope_git_blob_sha256": "63356dc558a73370c7a264aecd01e109acba02f436c6f44a1e57159a6c582a24",
+    "cohort_path": "data/ACSC-TORSION-001/representative_cohort.json",
+    "cohort_git_blob_sha256": "54e8521060596613b45831a70f1c31e708dbbbeabcd88edd8537c7dfecf84f49",
+    "expected_curve_rows": 222,
+    "raw_source_record_path_pattern": "data/ACSC-TAMAGAWA-001/newform_source_records/<curve_label>.json",
+    "required_source_record_fields": [
+      "label",
+      "level",
+      "weight",
+      "dim",
+      "char_orbit_label",
+      "char_order",
+      "char_degree",
+      "traces"
+    ],
+    "required_curve_registry_fields": [
+      "curve_label",
+      "newform_label",
+      "level",
+      "root_number",
+      "source_url",
+      "source_sha256"
+    ]
+  },
+  "integrity": {
+    "raw_response_hash_algorithm": "SHA-256",
+    "normalized_registry_path": "data/ACSC-TAMAGAWA-001/newform_reference.csv",
+    "normalized_registry_sha256": null,
+    "canonical_coefficient_serialization": "comma-separated base-10 integers a_1,...,a_B followed by one LF",
+    "coefficient_hash_algorithm": "SHA-256",
+    "manifest_hash_storage": "outside the normalized registry; no self-referential registry hash"
+  },
+  "promotion_boundary": {
+    "successful_validator_status": "FORM_LEVEL_MATCH_ONLY",
+    "independent_p_minimality_certificate_required": true,
+    "independent_local_reduction_classification_required": true,
+    "full_tame_swan_total_tuple_must_match_python_and_hecke": true,
+    "this_manifest_does_not_certify_swan_conductors": true,
+    "no_signature_or_physical_claim_is_authorized": true
+  }
+}
