@@ -39,7 +39,7 @@ The final report must distinguish the following:
 |---|---|---|---|
 | A | Python/Hecke field agreement | Separate implementations returned the same prescribed fields on the frozen input | Correctness of both implementations, independent input truth, or independent Swan conductor |
 | B | Ogg identity | Internal structural consistency among local outputs | Independent derivation of the conductor exponent |
-| C | Independent newform level and exact coefficient match, plus independently certified additive reduction | The exact factorization supplies each local conductor exponent; for these additive p=2,3 cases, the tame baseline is \(\epsilon_p=2\), so \(\delta_p=v_p(N_f)-2\) | By itself, it does not compute the local inertia filtration; independence is lost if the level was copied from the curve-conductor/local-Tate record or additive reduction was not independently checked |
+| C | Independent newform level and exact coefficient match, plus independently certified local reduction class | The exact factorization supplies each local conductor exponent; together with \(\epsilon_p=0,1,2\) for good, multiplicative, additive reduction, it gives \(\delta_p=v_p(N_f)-\epsilon_p\) | By itself, it does not compute the local inertia filtration; independence is lost if the level was copied from the curve-conductor/local-Tate record or reduction class was not independently checked |
 | D | Direct local ramification filtration | The Artin conductor and Swan term from the local Galois representation, if the representation and filtration are certified | Anything not covered by the exact local-field and representation certificate |
 | E | Independent agreement of C and D with Tate outputs | Strong local conductor corroboration with separately sourced global and local arithmetic | A proof of every program or a physical ACSC correspondence |
 
@@ -113,11 +113,11 @@ A passing functional-equation check supports the consistency of the registry's g
 
 ### 4.4 What Route C can say about the wild term
 
-If the newform match is certified through the Sturm bound and its level is independently sourced, \(f_p^{\rm form}=v_p(N_f)\) is an external anchor for the local conductor exponent. Every target row in this protocol at \(p=2\) or \(p=3\) is additive. For an independently verified additive reduction class, the tame term is \(\epsilon_p=2\). Therefore
+If the newform match is certified through the Sturm bound and its level is independently sourced, \(f_p^{\rm form}=v_p(N_f)\) is an external anchor for the local conductor exponent. Independently classify the reduction of the exact local minimal model and set \(\epsilon_p=0\), \(1\), or \(2\) for good, multiplicative, or additive reduction respectively. Then
 \[
-\delta_p^{\rm form}=v_p(N_f)-2.
+\delta_p^{\rm form}=v_p(N_f)-\epsilon_p.
 \]
-This gives an independent wild-exponent value when the additive classification and newform-level provenance both pass and the result is nonnegative. The additive classification must be verified from the exact local minimal model without using the candidate Swan field. If the newform level was copied from the same curve-conductor field, or if additive reduction is not independently certified, Route C is only a reference comparison and the row remains unresolved for independent wild validation.
+For the 222 additive rows at \(p=2\), and the 16 additive rows at \(p=3\), this specializes to \(\delta_p^{\rm form}=v_p(N_f)-2\). For good or multiplicative rows at these primes, the wild term must be zero. A negative result, or a nonzero wild term on a non-additive row, is a contradiction requiring investigation. This gives an independent wild-exponent value when the newform-level provenance and local reduction classification both pass. The reduction class must be verified from the exact local minimal model without using the candidate Swan field. If the newform level was copied from the same curve-conductor field, or if the reduction class is not independently certified, Route C is only a reference comparison and the row remains unresolved for independent wild validation.
 
 ## 5. Route D — direct local ramification filtration
 
