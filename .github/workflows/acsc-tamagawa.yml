@@ -177,6 +177,7 @@ jobs:
           REPORT_SOURCE="generated-report/acsc-tamagawa-generated-report.json"
           REPORT_DESTINATION="reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json"
           test -s "$REPORT_SOURCE"
+          test -n "$GH_COMPUTATION_SHA" || { echo "Missing computation checkout SHA; refusing report publication." >&2; exit 1; }
           git fetch origin "$GH_BRANCH"
           BRANCH_SHA="$(git rev-parse FETCH_HEAD)"
           if [[ "$BRANCH_SHA" == "$GH_COMPUTATION_SHA" ]]; then
