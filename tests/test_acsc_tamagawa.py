@@ -337,6 +337,51 @@ class TamagawaInvariantTests(unittest.TestCase):
             self.assertEqual(str(local.kodaira_symbol()), str(pari.kodaira_symbol()))
             self.assertEqual(int(local.tamagawa_number()), int(pari.tamagawa_number()))
 
+    def test_sage_generic_runner_records_each_model_prime_result(self):
+        try:
+            from sage.all import EllipticCurve, QQ
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        base_ainvs = [0, -1, 0, -1537, 23713]  # frozen cohort label 192.b1
+        affine_ainvs = transform_ainvs(base_ainvs, TRANSFORMS[2])
+        represented = EllipticCurve([QQ(x) for x in affine_ainvs])
+        models = [{
+            "model_index": 7,
+            "ainvs": affine_ainvs,
+            "bad_primes": [2, 3],
+        }]
+
+        records, engine = compute_sage_generic(models)
+
+        self.assertEqual(engine["status"], "AVAILABLE")
+        self.assertIn("generic", engine["algorithm"])
+        self.assertEqual(set(records), {(7, 2), (7, 3)})
+        for p in (2, 3):
+            with self.subTest(prime=p):
+                record = records[(7, p)]
+                self.assertEqual(record["status"], "OK")
+                reference = represented.local_data(
+                    p, algorithm="generic", proof=True, globally=True
+                )
+                self.assertEqual(record["kodaira_symbol"], str(reference.kodaira_symbol()))
+                self.assertEqual(record["reduction_class"], sage_reduction_class(
+                    int(reference.bad_reduction_type())
+                ))
+                self.assertEqual(record["tamagawa_number"], int(reference.tamagawa_number()))
+                self.assertEqual(record["conductor_exponent"], int(reference.conductor_valuation()))
+                self.assertEqual(
+                    record["minimal_discriminant_valuation"],
+                    int(reference.discriminant_valuation()),
+                )
+                self.assertEqual(
+                    record["minimal_model_ainvs"],
+                    [rational_string(QQ(x)) for x in reference.minimal_model().ainvs()],
+                )
+                self.assertEqual(
+                    record["algorithm"],
+                    "SageMath local_data generic (Sage-native Tate algorithm; globally=True)",
+                )
+
     def test_empty_magma_environment_value_falls_back_to_path_command(self):
         self.assertEqual(select_magma_command(None, ""), "magma")
         self.assertEqual(select_magma_command(None, None), "magma")
