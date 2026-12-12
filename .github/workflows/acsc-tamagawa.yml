@@ -25,7 +25,7 @@ jobs:
   local-reduction-tamagawa:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
     outputs:
-      computation_sha: ${{ steps.capture-computation-revision.outputs.sha }}
+      computation_sha: ${{ steps.capture_sha.outputs.sha }}
     runs-on: ubuntu-latest
     container:
       image: sagemath/sagemath:10.10
@@ -37,7 +37,7 @@ jobs:
           ref: ${{ github.head_ref || github.ref }}
           persist-credentials: false
       - name: Capture computation checkout revision
-        id: capture-computation-revision
+        id: capture_sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Record SageMath environment
         run: |
