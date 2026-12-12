@@ -10,7 +10,7 @@ KEY = ("model_index", "p")
 FIELDS = ("kodaira_symbol", "reduction_class", "conductor_exponent",
           "minimal_discriminant_valuation", "tamagawa_number",
           "tame_epsilon_p", "wild_swan_exponent_candidate")
-REQUIRED_ENGINE_COLUMNS = set(KEY + ("label", "representative_id", "status") + FIELDS)
+REQUIRED_ENGINE_COLUMNS = set(KEY + ("label", "representative_id", "status", "independent_tame_conductor_exponent", "conductor_derivation") + FIELDS)
 
 
 def read_rows(path: Path) -> dict[tuple[str, str], dict]:
@@ -23,7 +23,7 @@ def read_rows(path: Path) -> dict[tuple[str, str], dict]:
     indexed = {}
     for row in rows:
         key = tuple(row[k] for k in KEY)
-        if any(not value for value in key) or any(not row.get(field, "").strip() for field in FIELDS):
+        if any(not value for value in key) or any(not row.get(field, "").strip() for field in FIELDS) or not row.get("conductor_derivation", "").strip():
             raise SystemExit(f"blank required key or invariant field for {key} in {path}")
         if key in indexed:
             raise SystemExit(f"duplicate engine key {key} in {path}")
