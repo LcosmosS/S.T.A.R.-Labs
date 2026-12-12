@@ -181,7 +181,7 @@ For each curve and each \(p=2,3\), compare:
 
 Assign:
 
-- **VERIFIED_NEWFORM_LEVEL:** the exact q-expansion matches through the Sturm bound; the newform level comes from a source independent of the curve-conductor/local-Tate record; additive reduction is independently confirmed; \(v_p(N_f)\) agrees with the Tate/Python/Hecke total exponent; and \(\delta_p^{\rm form}=v_p(N_f)-2\) agrees with the candidate.
+- **VERIFIED_NEWFORM_LEVEL:** the exact q-expansion matches through the Sturm bound; the newform level comes from a source independent of the curve-conductor/local-Tate record; the local reduction class and tame term \(\epsilon_p\) are independently confirmed; \(v_p(N_f)\) agrees with the Tate/Python/Hecke total exponent; and \(\delta_p^{\rm form}=v_p(N_f)-\epsilon_p\) agrees with the candidate. For additive rows this is \(v_p(N_f)-2\); good or multiplicative rows must have zero wild term.
 - **VERIFIED_RAMIFICATION:** the direct local representation/ramification certificate determines \(\epsilon_p\), \(\delta_p\), and \(f_p\) with a certified wild-inertia filtration; its exact \(\delta_p\) agrees with the candidate.
 - **VERIFIED_CROSSCHECK:** both Route C and Route D pass and their exact \(f_p\), \(\epsilon_p\), and \(\delta_p\) values agree with each other and with the local algorithm outputs.
 - **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
