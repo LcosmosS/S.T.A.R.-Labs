@@ -215,7 +215,7 @@ Treat LMFDB as an external reference dataset, not as a separate implementation o
 
 ## 5. CI layout and acceptance criteria
 
-PR #15 adds `.github/workflows/acsc-tamagawa-independent.yml` with three jobs: a standard-library Python run, a pinned Hecke run, and an exact cross-engine comparison. The Hecke job resolves the exact source commit and retains the generated `Manifest.toml` as an artifact. The transitive dependency manifest is not yet committed as a tracked lockfile. The offline LMFDB regression job described below remains pending.
+PR #15 adds `.github/workflows/acsc-tamagawa-independent.yml` with three jobs: a standard-library Python run, a pinned Hecke run, and an exact cross-engine comparison. The Hecke job validates the committed `Manifest.toml` against the exact Hecke 0.41.4 source revision and calls `Pkg.instantiate()` without re-resolving dependencies. The offline LMFDB regression job described below remains pending.
 
 1. **Python standalone job:** run the standard-library-only implementation and its tests under `actions/setup-python`; no Sage, PARI, Julia, Magma, network access, or third-party dependency is required.
 2. **Hecke comparison job:** use a pinned Julia/Hecke environment to independently compute the same fixed local rows, then compare the serialized outputs field by field.
