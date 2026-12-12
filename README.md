@@ -98,6 +98,8 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [ACSC-TAMAGAWA-001 dual-algorithm amendment v0.2](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md)
 - [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md)
 - [ACSC-TAMAGAWA-001 independent Python/Hecke implementation protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md)
+- [ACSC geometry specification v0.1](theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md)
+- [ACSC-TAMAGAWA-001 independent wild-conductor evidence protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
@@ -148,3 +150,10 @@ See [LICENSE](LICENSE). Third-party datasets, libraries, publications, and other
 ## ACSC-TAMAGAWA-001 independent Python/Hecke path
 
 PR #15 adds a standard-library Python Tate implementation, a pinned Hecke.jl adapter, an independently SHA-256-pinned frozen-cohort input builder, a conductor decomposition and p>=5 invariant check, and a separate Python/Hecke comparison workflow. The optional functional-equation harness requires a complete, independently sourced 222-row newform reference registry; the registry is not yet present, so no p=2 or p=3 Swan conductor is independently certified. The full Python/Hecke comparison passed all 1,560 rows with zero disagreements, and workflow run 48971001853 completed all three jobs successfully from the committed Manifest without dependency re-resolution. The PR #14 SageMath v0.2 result remains a dual-algorithm cross-check within SageMath. No ACSC signature update is authorized.
+
+
+## ACSC geometry and wild-conductor evidence design
+
+The [ACSC geometry specification v0.1](theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md) formalizes the existing four-coordinate representation without changing it. The feature map induces a pseudometric on rational-isomorphism classes and a genuine metric on the quotient by equality of signatures; that quotient is isometric to its weighted image in \(\mathbb R^4\). The image is countable, so it cannot be a positive-dimensional manifold under the inherited Euclidean subspace topology. No intrinsic metric on the original arithmetic domain or physical correspondence is claimed. ACSC-C016 records only this quotient-image result; ACSC-C005, C008, and C009 retain their existing negative/open statuses.
+
+The [wild-conductor evidence protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md) separates an independently sourced newform-level anchor from a direct local ramification-filtration calculation. A header-only [newform registry template](data/ACSC-TAMAGAWA-001/newform_reference.template.csv) is committed; no newform records or p=2,3 Swan values have been fabricated. Full verification requires both validated routes, including a certified tame term and exact wild-inertia filtration. Until those gates pass, the PR #15 p=2,3 wild values remain candidates only.
