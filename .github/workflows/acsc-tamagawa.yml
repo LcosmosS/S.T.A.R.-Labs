@@ -24,6 +24,8 @@ permissions:
 jobs:
   local-reduction-tamagawa:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    outputs:
+      computation_sha: ${{ steps.capture-computation-revision.outputs.sha }}
     runs-on: ubuntu-latest
     container:
       image: sagemath/sagemath:10.10
@@ -34,6 +36,9 @@ jobs:
         with:
           ref: ${{ github.head_ref || github.ref }}
           persist-credentials: false
+      - name: Capture computation checkout revision
+        id: capture-computation-revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Record SageMath environment
         run: |
           sage --version
@@ -60,21 +65,27 @@ jobs:
 
           generated = json.loads(Path(os.environ["ACSC_GENERATED_REPORT"]).read_text())
           committed_path = Path(os.environ["ACSC_COMMITTED_REPORT"])
+          is_pull_request = os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
           if not committed_path.is_file():
+              if not is_pull_request:
+                  raise SystemExit("Read-only report-freshness verification failed: committed report is missing.")
               print("Committed report is missing; the scoped publisher job will add it after validation.")
           else:
               committed = json.loads(committed_path.read_text())
               if committed != generated:
                   expected = generated["environment"]["implementation_fingerprint"]["sha256"]
                   actual = committed.get("environment", {}).get("implementation_fingerprint", {}).get("sha256")
+                  if not is_pull_request:
+                      raise SystemExit(
+                          "Read-only report-freshness verification failed: committed report is stale. "
+                          f"Expected fingerprint {expected}; committed {actual}."
+                      )
                   print(
                       "Committed report is stale; the scoped publisher job will replace it. "
                       f"Expected fingerprint {expected}; committed {actual}."
                   )
               else:
                   print("Committed report matches the freshly generated output.")
-          if committed_path.is_file() and committed != generated and os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
-              raise SystemExit("Read-only report-freshness verification failed: committed report is stale.")
 
           scope = generated["scope"]
           summary = generated["summary"]
@@ -147,7 +158,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ needs.local-reduction-tamagawa.outputs.computation_sha }}
           persist-credentials: false
       - name: Download validated report artifact
         uses: actions/download-artifact@v4
@@ -159,25 +170,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           GH_BRANCH: ${{ github.head_ref }}
+          GH_COMPUTATION_SHA: ${{ needs.local-reduction-tamagawa.outputs.computation_sha }}
           GH_WORKFLOW: acsc-tamagawa.yml
         run: |
           set -euo pipefail
           REPORT_SOURCE="generated-report/acsc-tamagawa-generated-report.json"
           REPORT_DESTINATION="reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json"
           test -s "$REPORT_SOURCE"
-          mkdir -p "$(dirname "$REPORT_DESTINATION")"
-          cp "$REPORT_SOURCE" "$REPORT_DESTINATION"
-          git add "$REPORT_DESTINATION"
-          if git diff --cached --quiet; then
-            echo "The committed report is already current; no report commit is needed."
+          git fetch origin "$GH_BRANCH"
+          BRANCH_SHA="$(git rev-parse FETCH_HEAD)"
+          if [[ "$BRANCH_SHA" == "$GH_COMPUTATION_SHA" ]]; then
+            mkdir -p "$(dirname "$REPORT_DESTINATION")"
+            cp "$REPORT_SOURCE" "$REPORT_DESTINATION"
+            git add "$REPORT_DESTINATION"
+            if git diff --cached --quiet; then
+              echo "The report already matches the computation revision; no report commit is needed."
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "Record ACSC-TAMAGAWA-001 dual-algorithm Sage result"
+              AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER" git push --force-with-lease="refs/heads/$GH_BRANCH:$GH_COMPUTATION_SHA" origin "HEAD:refs/heads/$GH_BRANCH"
+              unset AUTH_HEADER
+            fi
+          elif [[ "$(git rev-parse "$BRANCH_SHA^" 2>/dev/null || true)" == "$GH_COMPUTATION_SHA" ]] \
+              && git show "FETCH_HEAD:$REPORT_DESTINATION" 2>/dev/null | cmp -s - "$REPORT_SOURCE"; then
+            echo "The exact report was already published for this computation revision; retrying dispatch."
+          else
+            echo "PR branch advanced beyond computation revision $GH_COMPUTATION_SHA (current $BRANCH_SHA); skipping stale report publication."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Record ACSC-TAMAGAWA-001 dual-algorithm Sage result"
-          AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER" git push origin "HEAD:$GH_BRANCH"
-          unset AUTH_HEADER
           python - <<'PY'
           import json
           import os
