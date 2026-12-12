@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,6 +18,9 @@ EXPECTED_CURVES = 222
 EXPECTED_PAIRS = 111
 EXPECTED_MODELS = 666
 EXPECTED_ROWS = 1560
+EXPECTED_TARGET_SCOPE_GIT_BLOB_OID = "63356dc558a73370c7a264aecd01e109acba02f436c6f44a1e57159a6c582a24"
+EXPECTED_COHORT_SHA256 = "526682b83d5613504c0d671dfe0cebe819ff203e82f986e564a9cfa57c247dcd"
+EXPECTED_COHORT_GIT_BLOB_OID = "54e8521060596613b45831a70f1c31e708dbbbeabcd88edd8537c7dfecf84f49"
 
 
 def q(value: object) -> Fraction:
@@ -87,6 +91,19 @@ def sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def git_blob_sha256(raw: bytes) -> str:
+    """Return the Git repository SHA-256 blob object ID."""
+    header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
+    return hashlib.sha256(header + raw).hexdigest()
+
+
+def safe_csv_text(value: object, field: str) -> str:
+    """Reject spreadsheet formula and CSV control characters in metadata."""
+    text = str(value)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", text):
+        raise SystemExit(f"unsafe {field} value in frozen cohort: {text!r}")
+    return text
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--target-scope", type=Path, default=Path("data/ACSC-TAMAGAWA-001/target_scope.json"))
@@ -99,13 +116,19 @@ def main() -> int:
     cohort_raw = args.cohort.read_bytes()
     target = json.loads(target_raw)
     cohort = json.loads(cohort_raw)
-    expected_cohort_sha = target["source"]["cohort_sha256"]
+    target_git_blob = git_blob_sha256(target_raw)
+    if target_git_blob != EXPECTED_TARGET_SCOPE_GIT_BLOB_OID:
+        raise SystemExit("target_scope.json differs from the independently pinned PR #14 file")
     actual_cohort_sha = sha256(cohort_raw)
-    if actual_cohort_sha != expected_cohort_sha:
-        raise SystemExit("cohort SHA-256 differs from PR #14 target_scope.json")
-    git_blob = hashlib.sha1(b"blob " + str(len(cohort_raw)).encode("ascii") + b"\0" + cohort_raw).hexdigest()
-    if git_blob != target["source"]["cohort_git_blob_oid"]:
-        raise SystemExit("cohort Git blob object ID differs from PR #14 target_scope.json")
+    if actual_cohort_sha != EXPECTED_COHORT_SHA256:
+        raise SystemExit("cohort SHA-256 differs from the independently pinned PR #14 cohort")
+    git_blob = git_blob_sha256(cohort_raw)
+    if git_blob != EXPECTED_COHORT_GIT_BLOB_OID:
+        raise SystemExit("cohort Git blob SHA-256 differs from the independently pinned PR #14 cohort")
+    if target["source"]["cohort_sha256"] != EXPECTED_COHORT_SHA256:
+        raise SystemExit("target scope cohort digest does not match the independent implementation pin")
+    if target["source"]["cohort_git_blob_oid"] != EXPECTED_COHORT_GIT_BLOB_OID:
+        raise SystemExit("target scope Git blob digest does not match the independent implementation pin")
     expected = target.get("expected_counts", {})
     locked_counts = {
         "source_snapshot_records": 5113,
@@ -138,7 +161,7 @@ def main() -> int:
     rows = []
     model_count = 0
     for curve in cohort["curves"]:
-        label = curve["label"]
+        label = safe_csv_text(curve["label"], "curve label")
         core = curve["core_signature"]
         conductor = int(core["conductor"])
         abs_disc = int(core["abs_minimal_discriminant"])
@@ -153,6 +176,7 @@ def main() -> int:
         if c4**3 / delta != q(core["j_invariant"]):
             raise SystemExit(f"{label}: exact model j-invariant differs from frozen source")
         for spec in cohort["transformations"]:
+            representative_id = safe_csv_text(spec["id"], "representative ID")
             model_count += 1
             model = transform_ainvs(base, spec)
             c4t, deltat = invariants(model)
@@ -163,7 +187,7 @@ def main() -> int:
                 rows.append({
                     "model_index": model_count,
                     "label": label,
-                    "representative_id": spec["id"],
+                    "representative_id": representative_id,
                     "p": p,
                     "a1": qtext(model[0]), "a2": qtext(model[1]),
                     "a3": qtext(model[2]), "a4": qtext(model[3]),
@@ -187,9 +211,7 @@ def main() -> int:
         "implementation_track": "python_hecke_independent_verification",
         "input_scope_status": "derived_from_frozen_pr14_scope",
         "target_scope_sha256": sha256(target_raw),
-        "target_scope_git_blob_oid": hashlib.sha1(
-            b"blob " + str(len(target_raw)).encode("ascii") + b"\0" + target_raw
-        ).hexdigest(),
+        "target_scope_git_blob_oid": target_git_blob,
         "cohort_sha256": actual_cohort_sha,
         "cohort_git_blob_oid": git_blob,
         "cohort_git_blob_oid_expected": target["source"]["cohort_git_blob_oid"],
