@@ -261,3 +261,7 @@ Report these outcomes separately:
 - **Scientific conclusion:** finite-cohort local-reduction findings for the fixed 222-class cohort only.
 
 This roadmap does not establish global injectivity, global fiber cardinalities, a canonical geometry, an arithmetic-to-cosmological correspondence, or any GLMPCT, ECC, RTCH, or unified S.T.A.R. physical theory. It does not authorize a signature update. No future implementation result should be described as independent investigator replication unless a separate investigator has actually reproduced it.
+
+## Implementation status (PR #15)
+
+The proposed standalone Python/Hecke path has been promoted into implementation candidate code in PR #15: standard-library Python Tate engine, pinned Hecke.jl adapter, cohort-input builder, result runners/comparator, and a separate workflow. This does not supersede the proposed scope or non-claims above. Full-cohort execution and cross-engine agreement remain pending until the dedicated workflow passes all 1,560 rows and representative-invariance checks. The LMFDB reference snapshot and optional eclib comparison remain deferred.
