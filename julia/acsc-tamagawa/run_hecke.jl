@@ -55,6 +55,7 @@ function main()
 
     lines = readlines(INPUT_PATH)
     isempty(lines) && error("empty frozen input matrix")
+    length(lines) - 1 == 1560 || error("expected 1,560 frozen input rows; found $(length(lines)-1)")
     header = csv_fields(lines[1])
     index = Dict(name => i for (i, name) in enumerate(header))
     required = ["model_index", "label", "representative_id", "p",
@@ -63,7 +64,7 @@ function main()
     all(haskey(index, name) for name in required) || error("missing required input columns")
 
     open(OUTPUT_PATH, "w") do io
-        println(io, "model_index,label,representative_id,p,status,kodaira_symbol,reduction_class,conductor_exponent,minimal_discriminant_valuation,tamagawa_number,tame_epsilon_p,wild_swan_exponent_candidate,independent_tame_conductor_exponent,expected_conductor_exponent,expected_minimal_discriminant_valuation,minimal_model_diagnostic,error")
+        println(io, "model_index,label,representative_id,p,status,kodaira_symbol,reduction_class,conductor_exponent,minimal_discriminant_valuation,tamagawa_number,tame_epsilon_p,wild_swan_exponent_candidate,independent_tame_conductor_exponent,conductor_derivation,expected_conductor_exponent,expected_minimal_discriminant_valuation,minimal_model_diagnostic,error")
         for line in lines[2:end]
             isempty(strip(line)) && continue
             row = csv_fields(line)
@@ -106,13 +107,16 @@ function main()
                 end
                 status = (string(conductor_value) == expected_f && string(vdelta_value) == expected_v) ? "OK" : "MISMATCH"
                 diagnostic = replace(join(string.(model_ainvs), "|"), "," => ";")
+                independent_tame_output = ismissing(independent_tame) ? "" : string(independent_tame)
+                derivation = p >= 5 ? "p_gt_3_minimal_invariant_criterion" :
+                    "tate_branch_wild_candidate_pending_independent_swan_or_functional_equation"
                 values = (model, label, representative, p, status, kodaira, reduction,
                           conductor_value, vdelta_value, cp, epsilon, delta_candidate,
-                          independent_tame, expected_f, expected_v, diagnostic, "")
+                          independent_tame_output, derivation, expected_f, expected_v, diagnostic, "")
                 println(io, join(csv_cell.(values), ","))
             catch err
                 message = replace(sprint(showerror, err), "\n" => " ")
-                values = (model, label, representative, p, "ERROR", "", "", "", "", "", "", "", "", expected_f, expected_v, "", message)
+                values = (model, label, representative, p, "ERROR", "", "", "", "", "", "", "", "", "", expected_f, expected_v, "", message)
                 println(io, join(csv_cell.(values), ","))
             end
         end
