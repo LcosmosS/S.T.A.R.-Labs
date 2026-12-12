@@ -87,6 +87,8 @@ The metric is a candidate source metric, not an intrinsic metric supplied unique
 - The signed-log transform and Euclidean norm are declared scale choices.
 - Other complete canonicalizations or coefficient norms generally produce different metrics.
 
+The image $\Psi_W(X)$ lies in $\eta(\mathbb Z)^5$. Since $\eta(\mathbb Z)$ meets every bounded interval in finitely many points, this image is locally finite in $\mathbb R^5$. Therefore the metric $d_W$ induces the discrete topology on $X$. This is a consequence of the integer coefficient encoding and chosen transform, not an independently established topology on the moduli of elliptic curves; its suitability as a source metric for geometric distortion studies requires separate justification.
+
 Accordingly, $d_W$ should be called the **canonical-minimal-model coefficient metric proposal** only when the complete minimization and tie-break procedure is used. It must not be described as the canonical metric on the moduli of elliptic curves.
 
 ## 6. Relation to the existing feature pseudometric
