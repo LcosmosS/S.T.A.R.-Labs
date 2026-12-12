@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import re
@@ -21,6 +22,40 @@ import mpmath as mp
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
+
+
+def read_csv_bytes(raw: bytes) -> list[dict[str, str]]:
+    """Parse a CSV from the exact bytes already read and digest-verified."""
+    return list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
+
+
+def require_ok_local_results(rows: list[dict[str, str]]) -> None:
+    bad_rows = [index for index, row in enumerate(rows, start=1)
+                if row.get("status") != "OK"]
+    if bad_rows:
+        raise ValueError(
+            f"local results contain non-OK rows at CSV data rows: {bad_rows[:10]}"
+        )
+
+
+def validate_cohort_labels(curves: list[dict], references: list[dict[str, str]]) -> list[str]:
+    labels = [curve["label"] for curve in curves]
+    if len(labels) != 222 or len(set(labels)) != 222:
+        raise ValueError("frozen cohort must contain exactly 222 unique curve labels")
+    reference_labels = {row["curve_label"] for row in references}
+    if set(labels) != reference_labels:
+        raise ValueError("newform reference labels do not exactly match the frozen 222-class cohort")
+    return labels
+
+
+def max_prime_power_exponent(p: int, bound: int) -> int:
+    """Return the largest k with p**k <= bound using integer arithmetic."""
+    exponent = 0
+    power = 1
+    while power <= bound // p:
+        power *= p
+        exponent += 1
+    return exponent
 
 
 def q(value: object) -> Fraction:
@@ -106,7 +141,8 @@ def local_ap(reduction: str) -> int:
 
 
 def build_coefficients(ainvs: list[object], level: int,
-                       local_rows: list[dict[str, str]], bound: int) -> tuple[list[int], list[dict]]:
+                       local_rows: list[dict[str, str]], bound: int,
+                       expected_representative_ids: set[str]) -> tuple[list[int], list[dict]]:
     local_by_prime: dict[int, list[dict[str, str]]] = {}
     for row in local_rows:
         local_by_prime.setdefault(int(row["p"]), []).append(row)
@@ -121,6 +157,12 @@ def build_coefficients(ainvs: list[object], level: int,
     for p, group in local_by_prime.items():
         if len(group) != 3:
             raise ValueError(f"expected three representative rows at bad prime {p}")
+        representative_ids = {row.get("representative_id", "") for row in group}
+        if representative_ids != expected_representative_ids:
+            raise ValueError(
+                f"bad-prime representatives at p={p} do not match the frozen set: "
+                f"actual={sorted(representative_ids)}, expected={sorted(expected_representative_ids)}"
+            )
         identities = {
             (row["reduction_class"], row["conductor_exponent"],
              row["kodaira_symbol"], row["tamagawa_number"])
@@ -140,7 +182,7 @@ def build_coefficients(ainvs: list[object], level: int,
         ap = ap_map[p]
         prime_power[(p, 0)] = 1
         prime_power[(p, 1)] = ap
-        for exponent in range(2, int(math.log(bound, p)) + 1):
+        for exponent in range(2, max_prime_power_exponent(p, bound) + 1):
             if p in bad_ap:
                 reduction = next(iter(local_by_prime[p]))["reduction_class"]
                 value = 0 if reduction == "additive" else ap**exponent
@@ -214,8 +256,8 @@ def central_value(coefficients: list[int], level: int, root_number: int,
 
 
 def verify_curve(label: str, ainvs: list[object], reference: dict[str, str],
-                 local_rows: list[dict[str, str]], max_bound: int, dps: int,
-                 tail_tolerance: str) -> dict:
+                 local_rows: list[dict[str, str]], expected_representative_ids: set[str],
+                 max_bound: int, dps: int, tail_tolerance: str) -> dict:
     level = int(reference["level"])
     root = int(reference["root_number"])
     if root not in (-1, 1):
@@ -223,7 +265,9 @@ def verify_curve(label: str, ainvs: list[object], reference: dict[str, str],
     with mp.workdps(2*dps):
         tolerance = mp.mpf(tail_tolerance)
         bound = choose_truncation(level, tolerance, max_bound, dps)
-        coeffs, ap_rows = build_coefficients(ainvs, level, local_rows, bound)
+        coeffs, ap_rows = build_coefficients(
+            ainvs, level, local_rows, bound, expected_representative_ids
+        )
         t1, tail1 = central_value(coeffs, level, root, mp.mpf(1), dps)
         t2, tail2 = central_value(coeffs, level, root, mp.mpf("1.2"), dps)
         t1_hi, _ = central_value(coeffs, level, root, mp.mpf(1), 2*dps)
@@ -287,7 +331,7 @@ def main() -> int:
     reference_sha = hashlib.sha256(reference_raw).hexdigest()
     if reference_sha != args.expected_reference_sha256:
         raise SystemExit("newform reference registry does not match the independently pinned SHA-256")
-    references = read_csv(args.newform_reference)
+    references = read_csv_bytes(reference_raw)
     required = {"curve_label", "newform_label", "level", "root_number", "source_url", "source_sha256"}
     if not references or not required.issubset(references[0]):
         raise SystemExit("newform reference registry is empty or has an incomplete schema")
@@ -298,21 +342,35 @@ def main() -> int:
             raise SystemExit("newform source provenance must contain HTTPS URL and SHA-256")
 
     cohort = json.loads(args.cohort.read_text(encoding="utf-8"))
+    curves = cohort.get("curves", [])
+    transformations = cohort.get("transformations", [])
+    expected_representative_ids = {str(spec["id"]) for spec in transformations}
+    if len(transformations) != 3 or len(expected_representative_ids) != 3:
+        raise SystemExit("frozen cohort must define exactly three distinct representative IDs")
+
     local_rows = read_csv(args.local_results)
+    try:
+        require_ok_local_results(local_rows)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
     by_label = {}
     for row in local_rows:
         by_label.setdefault(row["label"], []).append(row)
-    labels = [curve["label"] for curve in cohort["curves"]]
-    if set(labels) != {row["curve_label"] for row in references}:
-        raise SystemExit("newform reference labels do not exactly match the frozen 222-class cohort")
+    try:
+        labels = validate_cohort_labels(curves, references)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     report_rows = []
     failures = []
     by_reference = {row["curve_label"]: row for row in references}
-    for curve in cohort["curves"]:
+    for curve in curves:
         label = curve["label"]
         try:
-            result = verify_curve(label, curve["ainvs"], by_reference[label],
-                                  by_label.get(label, []), args.bound, args.dps, args.tail_tolerance)
+            result = verify_curve(
+                label, curve["ainvs"], by_reference[label], by_label.get(label, []),
+                expected_representative_ids, args.bound, args.dps, args.tail_tolerance
+            )
             report_rows.append(result)
             if not result["level_matches_local_product"] or not result["functional_equation_numerical_check_passes"]:
                 failures.append(label)

@@ -27,10 +27,11 @@ class SpreadsheetCsvSafetyTests(unittest.TestCase):
     def test_formula_prefixes_are_neutralized_after_leading_whitespace(self):
         from tools.run_acsc_tamagawa_python import spreadsheet_safe_cell
 
-        for value in ("=1+1", " +cmd", "\\t=1+1", "-1", "@SUM(A1:A2)"):
+        for value in ("=1+1", " +cmd", "\t=1+1", "\r=1+1", "\n=1+1", "-1", "@SUM(A1:A2)"):
             safe = spreadsheet_safe_cell(value)
             self.assertTrue(str(safe).startswith("'"))
         self.assertEqual(spreadsheet_safe_cell("I2"), "I2")
+        self.assertEqual(spreadsheet_safe_cell("n-1"), "n-1")
 
 
 class TateLocalAlgorithmTests(unittest.TestCase):
@@ -153,7 +154,10 @@ class TateLocalAlgorithmTests(unittest.TestCase):
             self.assertIn("pending_independent_swan", result.conductor_derivation)
 
     def test_modular_functional_equation_t_split_smoke(self):
-        import mpmath as mp
+        try:
+            import mpmath as mp
+        except ImportError:
+            self.skipTest("mpmath is not installed")
         from tools.check_acsc_modular_functional_equation import (
             build_coefficients, central_value,
         )
@@ -171,7 +175,9 @@ class TateLocalAlgorithmTests(unittest.TestCase):
         old_dps = mp.mp.dps
         try:
             mp.mp.dps = 80
-            coefficients, _ = build_coefficients(ainvs, 32, bad_rows, 400)
+            coefficients, _ = build_coefficients(
+                ainvs, 32, bad_rows, 400, {"rep1", "rep2", "rep3"}
+            )
             t1, tail1 = central_value(coefficients, 32, 1, mp.mpf(1), 80)
             t12, tail12 = central_value(coefficients, 32, 1, mp.mpf("1.2"), 80)
             from tools.check_acsc_modular_functional_equation import geometric_tail_bound
@@ -181,6 +187,50 @@ class TateLocalAlgorithmTests(unittest.TestCase):
             self.assertLessEqual(abs(t1 - t12), tail1 + tail12 + mp.mpf("1e-70"))
         finally:
             mp.mp.dps = old_dps
+
+    def test_modular_checker_rejects_duplicate_representatives(self):
+        from tools.check_acsc_modular_functional_equation import build_coefficients
+
+        ainvs = [0, 0, 0, -1, 0]
+        duplicated_rows = [
+            {"p": "2", "label": "32.a", "representative_id": "identity",
+             "reduction_class": "additive", "conductor_exponent": "5",
+             "kodaira_symbol": "III", "tamagawa_number": "2"}
+            for _ in range(3)
+        ]
+        with self.assertRaisesRegex(ValueError, "do not match the frozen set"):
+            build_coefficients(ainvs, 32, duplicated_rows, 400,
+                               {"identity", "integral_translation", "rational_affine"})
+
+    def test_modular_checker_rejects_non_ok_local_rows(self):
+        from tools.check_acsc_modular_functional_equation import require_ok_local_results
+
+        with self.assertRaisesRegex(ValueError, "non-OK rows"):
+            require_ok_local_results([{"status": "OK"}, {"status": "MISMATCH"}])
+
+    def test_modular_checker_rejects_duplicate_cohort_labels(self):
+        from tools.check_acsc_modular_functional_equation import validate_cohort_labels
+
+        curves = [{"label": f"curve-{i}"} for i in range(221)]
+        curves.append({"label": "curve-0"})
+        references = [{"curve_label": f"curve-{i}"} for i in range(222)]
+        with self.assertRaisesRegex(ValueError, "222 unique"):
+            validate_cohort_labels(curves, references)
+
+    def test_prime_power_limit_includes_exact_integer_cap(self):
+        from tools.check_acsc_modular_functional_equation import max_prime_power_exponent
+
+        self.assertEqual(max_prime_power_exponent(3, 243), 5)
+        self.assertEqual(max_prime_power_exponent(3, 242), 4)
+        self.assertEqual(max_prime_power_exponent(3, 244), 5)
+
+    def test_verified_registry_parser_uses_bytes(self):
+        from tools.check_acsc_modular_functional_equation import read_csv_bytes
+
+        rows = read_csv_bytes(
+            b"curve_label,level,root_number\n32.a,32,1\n"
+        )
+        self.assertEqual(rows, [{"curve_label": "32.a", "level": "32", "root_number": "1"}])
 
     def test_input_shape_and_prime_are_checked(self):
         with self.assertRaises(ValueError):
