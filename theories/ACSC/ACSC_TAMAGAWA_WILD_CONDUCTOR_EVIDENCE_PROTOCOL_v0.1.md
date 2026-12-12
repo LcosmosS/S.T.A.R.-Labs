@@ -3,7 +3,7 @@
 **Protocol ID:** ACSC-TAMAGAWA-WILD-001  
 **Version:** 0.1  
 **Status:** Prospective evidence-resolution protocol; no p=2 or p=3 Swan term is certified by this document  
-**Parent:** \`ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md\` and \`ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md\`  
+**Parent:** `ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md` and `ACSC_TAMAGAWA_INDEPENDENT_IMPLEMENTATION_PROTOCOL_v0.1.md`  
 **Target:** The exact 222 rational-isomorphism classes in the frozen 111-pair ACSC-TAMAGAWA-001 cohort
 
 ## 1. Objective and present evidence boundary
@@ -27,7 +27,7 @@ f_p(E)=\operatorname{codim}V_\ell(E)^{I_p}
 \]
 Here \(I_p\) is inertia in \(G_{\mathbb Q_p}\). For elliptic curves over \(\mathbb Q_p\), the wild term vanishes for \(p\ge5\); the unresolved cases in this cohort are additive reduction at \(p=2,3\).
 
-The frozen cohort contains 222 additive classes at \(p=2\) and 16 at \(p=3\), with the latter a subset of the former. PR #15's 1,560-row Python/Hecke agreement includes a field called \`wild_swan_exponent_candidate\`; the comparator explicitly reports that independent wild-exponent verification at 2 and 3 is false. That field is a candidate output, not an independent certification.
+The frozen cohort contains 222 additive classes at \(p=2\) and 16 at \(p=3\), with the latter a subset of the former. PR #15's 1,560-row Python/Hecke agreement includes a field called `wild_swan_exponent_candidate`; the comparator explicitly reports that independent wild-exponent verification at 2 and 3 is false. That field is a candidate output, not an independent certification.
 
 This protocol resolves the evidence question, not the values themselves. It introduces no invented newform labels, root numbers, levels, or Swan exponents.
 
@@ -48,11 +48,11 @@ No row may be promoted from one layer to another by wording alone.
 ## 3. Frozen cohort and row contract
 
 The target remains exactly the curve labels and three representatives pinned by:
-- \`data/ACSC-TAMAGAWA-001/target_scope.json\`;
-- \`data/ACSC-TORSION-001/representative_cohort.json\`;
+- `data/ACSC-TAMAGAWA-001/target_scope.json`;
+- `data/ACSC-TORSION-001/representative_cohort.json`;
 - the referenced source, fiber, and torsion hashes.
 
-No live query may expand or replace the target during validation. The expected registry has one row per unique curve label (222 rows). A newform label may legitimately recur for multiple curves in the same rational isogeny class; uniqueness is required for \`curve_label\`, not for \`newform_label\`.
+No live query may expand or replace the target during validation. The expected registry has one row per unique curve label (222 rows). A newform label may legitimately recur for multiple curves in the same rational isogeny class; uniqueness is required for `curve_label`, not for `newform_label`.
 
 The local result table must have one row for every target curve at each of \(p=2\) and \(p=3\), including rows where the curve has good reduction at one of those primes. Each row records at minimum:
 - curve label and rational-isomorphism class key;
@@ -63,29 +63,37 @@ The local result table must have one row for every target curve at each of \(p=2
 - direct ramification-filtration Swan value \(\delta_p^{\rm ram}\), when certified;
 - evidence source IDs, exact hashes, software versions, and status.
 
-Use only \`VERIFIED_AGREEMENT\`, \`CONTRADICTION\`, or \`UNRESOLVED\` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are \`UNRESOLVED\), not zero.
+Use only `VERIFIED_AGREEMENT`, `CONTRADICTION`, or `UNRESOLVED` for the final per-curve/per-prime evidence status. Missing data, ambiguous form matches, incomplete extensions, or an uncertified stabilization step are `UNRESOLVED\), not zero.
 
 ## 4. Route C — newform-level anchor
 
 ### 4.1 Registry construction
 
-Create \`data/ACSC-TAMAGAWA-001/newform_reference.csv\` from a source distinct from the local Tate outputs. The required header is supplied in \`newform_reference.template.csv\`; its current header-only state is intentional.
+Create `data/ACSC-TAMAGAWA-001/newform_reference.csv` from a source distinct from the local Tate outputs. The required header is supplied in `newform_reference.template.csv`; its current header-only state is intentional.
 
 For each of the 222 curve labels, the registry must contain:
 
-- exact \`curve_label\` and \`isogeny_class_label\`;
-- the source's normalized \`newform_label\`;
-- \`weight=2\` and trivial nebentypus (or an explicit reason why the candidate is not the expected elliptic-curve form);
-- exact positive integer \`level\`;
-- exact \`root_number\in\{-1,+1\}\`;
-- the fixed set of good primes used for the coefficient fingerprint and the corresponding exact coefficients;
+- exact `curve_label` and `isogeny_class_label`;
+- the source's normalized `newform_label`;
+- `weight=2` and trivial nebentypus (or an explicit reason why the candidate is not the expected elliptic-curve form);
+- exact positive integer `level`;
+- exact `root_number\in\{-1,+1\}`;
+- the fixed set of good primes used for the preliminary coefficient fingerprint and the corresponding exact coefficients;
+- the Sturm bound, full q-expansion comparison range, and SHA-256 of the canonical exact coefficient sequence;
 - source name, stable record URL, exact query/API request, data release or commit, retrieval timestamp in UTC;
 - SHA-256 of the raw response and of the normalized registry file;
 - a statement of how the curve/isogeny-class to newform link was established.
 
-The preferred primary source is the normalized weight-two newform record (for example, the \`mf_newforms\` source table described in the [Cremona modular-forms schema](https://github.com/JohnCremona/CMFs/blob/master/PostgresSchema.md)); an independent maintained database or archived source should be used as a second source where available. The [LMFDB elliptic-curve table](https://www.lmfdb.org/api/ec_curvedata/) and [local-data table](https://www.lmfdb.org/api/ec_localdata/) are useful for provenance-controlled reference comparisons, but an \`ec_localdata\` row is not an independently executed Tate algorithm. Record that distinction explicitly.
+The preferred primary source is the normalized weight-two newform record (for example, the `mf_newforms` source table described in the [Cremona modular-forms schema](https://github.com/JohnCremona/CMFs/blob/master/PostgresSchema.md)); an independent maintained database or archived source should be used as a second source where available. The [LMFDB elliptic-curve table](https://www.lmfdb.org/api/ec_curvedata/) and [local-data table](https://www.lmfdb.org/api/ec_localdata/) are useful for provenance-controlled reference comparisons, but an `ec_localdata` row is not an independently executed Tate algorithm. Record that distinction explicitly.
 
-Do not infer a newform label from a curve label string alone. Verify the association by matching the normalized newform's Hecke eigenvalues at the predeclared good-prime fingerprint set against exact point counts \(a_q(E)=q+1-\#E(\mathbb F_q)\). The default fingerprint set is all rational primes \(q\le31\) not dividing the candidate level. If the set does not uniquely identify a record, report ambiguity and expand only through a versioned protocol amendment fixed before examining local wild results.
+Do not infer a newform label from a curve label string alone. Use an initial good-prime fingerprint only as a deterministic lookup prefilter: by default, record the exact coefficients \(a_q(E)=q+1-\#E(\mathbb F_q)\) for all rational primes \(q\le31\) not dividing the candidate level. A match on this short fingerprint is **not** a proof that the modular forms are equal.
+
+The final curve/newform association must be certified by exact equality of normalized q-expansions through the Sturm bound. For weight \(k=2\), level \(N\), and trivial character, set
+\[
+B(N,2)=\left\lfloor\frac{2}{12}[\mathrm{SL}_2(\mathbb Z):\Gamma_0(N)]\right\rfloor
+=\left\lfloor\frac{N}{6}\prod_{q\mid N}\left(1+\frac1q\right)\right\rfloor.
+\]
+Compare every exact coefficient \(a_n(E)\) and \(a_n(f_E)\) for \(1\le n\le B(N,2)\). Derive the curve coefficients from exact good-prime point counts and independently certified local Euler factors at primes dividing \(N\), then apply the standard multiplicative and prime-power recurrences. The form source must provide exact coefficients or an exact representation from which they can be recovered. Record the computed Sturm bound, coefficient range, canonical serialization, and SHA-256 of the complete coefficient sequence. Equality through this bound certifies equality of the two modular forms under the stated weight, level, and character assumptions. A failed comparison is a contradiction; an unavailable or ambiguous coefficient sequence is unresolved.
 
 ### 4.2 Level-derived exponents
 
@@ -145,7 +153,7 @@ A finite torsion calculation at a single \(\ell^n\) is not automatically the ful
 - provide a proof that the selected finite quotient captures the entire wild inertia image and that the invariant dimensions used in the Swan sum are the \(\ell\)-adic invariant dimensions; or
 - demonstrate stabilization over a predeclared sequence of \(\ell^n\) levels and provide an independent mathematical bound proving that no further wild image or invariant-dimension change can occur.
 
-Empirical stabilization alone is not a certificate. If no such proof/bound is available, the row remains \`UNRESOLVED\`.
+Empirical stabilization alone is not a certificate. If no such proof/bound is available, the row remains `UNRESOLVED`.
 
 The potentially good and potentially multiplicative cases must be handled separately. In a potentially good case, the extension and finite inertia action used to obtain good reduction must be specified and verified. In a potentially multiplicative case, the tame unipotent part and any quadratic twisting character must be treated explicitly; do not assume that a finite extension makes the entire Tate-module inertia image finite. The wild-inertia calculation must isolate the pro-\(p\) contribution with exact upper/lower numbering conventions.
 
@@ -177,7 +185,7 @@ Assign:
 - **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
 - **UNRESOLVED:** any required source, mapping, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
 
-A newform-level match without Route D may be reported as \`FORM_LEVEL_MATCH_ONLY\`; it must not be labelled independent Swan certification. A local ramification result without a validated newform association may be reported as \`LOCAL_RAMIFICATION_CERTIFIED_ONLY\`, with its exact scope. The fully verified label requires both routes.
+A newform-level match without Route D may be reported as `FORM_LEVEL_MATCH_ONLY`; it must not be labelled independent Swan certification. A local ramification result without a validated newform association may be reported as `LOCAL_RAMIFICATION_CERTIFIED_ONLY`, with its exact scope. The fully verified label requires both routes.
 
 ## 7. Ogg identity and LMFDB local data
 
@@ -187,7 +195,7 @@ f_p=v_p(\Delta_{\min})+1-m_p
 \]
 is retained as an internal structural check only when the terms are produced by the same Tate calculation. It does not independently validate a conductor exponent.
 
-The [LMFDB \`ec_localdata\` schema](https://www.lmfdb.org/api/ec_localdata/) exposes conductor and discriminant valuations, Kodaira symbols, reduction type, root numbers, and Tamagawa numbers. A frozen copy is useful as a comparison corpus if query, timestamp, raw response, schema, and hashes are recorded. It remains reference data, not an independent Tate computation or direct ramification-filtration calculation.
+The [LMFDB `ec_localdata` schema](https://www.lmfdb.org/api/ec_localdata/) exposes conductor and discriminant valuations, Kodaira symbols, reduction type, root numbers, and Tamagawa numbers. A frozen copy is useful as a comparison corpus if query, timestamp, raw response, schema, and hashes are recorded. It remains reference data, not an independent Tate computation or direct ramification-filtration calculation.
 
 The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show/ec.conductor) explicitly distinguishes good, multiplicative, and additive exponents and notes the special wild contribution at primes above 2 and 3. This is the mathematical scope addressed here.
 
@@ -195,10 +203,10 @@ The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show
 
 Required files once data acquisition begins:
 
-1. \`data/ACSC-TAMAGAWA-001/newform_reference.csv\`: exactly 222 unique curve-label rows, raw source-response hashes and normalized registry hash.
-2. \`data/ACSC-TAMAGAWA-001/newform_source_manifest.json\`: source/release/query/retrieval metadata and exact SHA-256 hashes.
-3. \`data/ACSC-TAMAGAWA-001/wild_ramification_certificates/\`: exact per-curve/per-prime JSON certificates.
-4. \`reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json\`: deterministic aggregate report with every curve/\(p\in\{2,3\}\) row exactly once and reconciled status counts.
+1. `data/ACSC-TAMAGAWA-001/newform_reference.csv`: exactly 222 unique curve-label rows, raw source-response hashes and normalized registry hash.
+2. `data/ACSC-TAMAGAWA-001/newform_source_manifest.json`: source/release/query/retrieval metadata and exact SHA-256 hashes.
+3. `data/ACSC-TAMAGAWA-001/wild_ramification_certificates/`: exact per-curve/per-prime JSON certificates.
+4. `reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json`: deterministic aggregate report with every curve/\(p\in\{2,3\}\) row exactly once and reconciled status counts.
 5. A separately pinned implementation, dependency lock, tests, and workflow. The workflow must fail closed on missing registry rows, duplicate curve labels, nonunique newform matches, malformed hashes, source-level mismatch, missing bad-prime rows, or unresolved certification gates.
 
 No placeholder record may be interpreted as a measured value. The supplied registry template is intentionally header-only until genuine source records are obtained.
