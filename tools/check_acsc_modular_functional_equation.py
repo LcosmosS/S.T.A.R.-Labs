@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Numerical central functional-equation check against an external newform registry.
+
+This is a global level/root-number check, not a prime-by-prime Swan computation.
+It requires a separately sourced, SHA-256-pinned newform reference CSV.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+from fractions import Fraction
+from pathlib import Path
+
+import mpmath as mp
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def q(value: object) -> Fraction:
+    return value if isinstance(value, Fraction) else Fraction(str(value))
+
+
+def valuation_int(n: int, p: int) -> int:
+    n = abs(n)
+    if n == 0:
+        raise ValueError("zero has infinite p-adic valuation")
+    v = 0
+    while n % p == 0:
+        n //= p
+        v += 1
+    return v
+
+
+def residue(x: Fraction, p: int) -> int:
+    if x.denominator % p == 0:
+        raise ValueError(f"coefficient denominator is not a p-unit at p={p}")
+    return (x.numerator % p) * pow(x.denominator % p, -1, p) % p
+
+
+def legendre(a: int, p: int) -> int:
+    a %= p
+    if a == 0:
+        return 0
+    value = pow(a, (p - 1) // 2, p)
+    return 1 if value == 1 else -1
+
+
+def point_count(ainvs: list[object], p: int) -> int:
+    """Count E(F_p) exactly for an integral-at-p Weierstrass model."""
+    a1, a2, a3, a4, a6 = [residue(q(x), p) for x in ainvs]
+    if p == 2:
+        affine = 0
+        for x in range(p):
+            for y in range(p):
+                lhs = (y*y + a1*x*y + a3*y) % p
+                rhs = (x*x*x + a2*x*x + a4*x + a6) % p
+                affine += lhs == rhs
+        return affine + 1
+
+    b2 = (a1*a1 + 4*a2) % p
+    b4 = (a1*a3 + 2*a4) % p
+    b6 = (a3*a3 + 4*a6) % p
+    character_sum = 0
+    for x in range(p):
+        rhs = (4*pow(x, 3, p) + b2*x*x + 2*b4*x + b6) % p
+        character_sum += legendre(rhs, p)
+    return p + 1 + character_sum
+
+
+def primes_up_to(n: int) -> list[int]:
+    sieve = bytearray(b"\x01") * (n + 1)
+    sieve[:2] = b"\x00\x00"
+    for p in range(2, math.isqrt(n) + 1):
+        if sieve[p]:
+            sieve[p*p:n+1:p] = b"\x00" * (((n - p*p) // p) + 1)
+    return [p for p in range(2, n + 1) if sieve[p]]
+
+
+def factor_support(n: int) -> list[int]:
+    out = []
+    for p in primes_up_to(math.isqrt(n) + 1):
+        if n % p == 0:
+            out.append(p)
+            while n % p == 0:
+                n //= p
+    if n > 1:
+        out.append(n)
+    return out
+
+
+def local_ap(reduction: str) -> int:
+    if reduction == "split_multiplicative":
+        return 1
+    if reduction == "nonsplit_multiplicative":
+        return -1
+    if reduction == "additive":
+        return 0
+    raise ValueError(f"unknown bad-prime reduction class: {reduction}")
+
+
+def build_coefficients(ainvs: list[object], level: int,
+                       local_rows: list[dict[str, str]], bound: int) -> tuple[list[int], list[dict]]:
+    local_by_prime: dict[int, list[dict[str, str]]] = {}
+    for row in local_rows:
+        local_by_prime.setdefault(int(row["p"]), []).append(row)
+    support = factor_support(level)
+    if set(local_by_prime) != set(support):
+        raise ValueError(
+            f"local result support does not match newform level: "
+            f"local={sorted(local_by_prime)}, level={support}"
+        )
+
+    bad_ap = {}
+    for p, group in local_by_prime.items():
+        if len(group) != 3:
+            raise ValueError(f"expected three representative rows at bad prime {p}")
+        identities = {
+            (row["reduction_class"], row["conductor_exponent"],
+             row["kodaira_symbol"], row["tamagawa_number"])
+            for row in group
+        }
+        if len(identities) != 1:
+            raise ValueError(f"representatives disagree at bad prime {p}")
+        bad_ap[p] = local_ap(group[0]["reduction_class"])
+
+    prime_list = primes_up_to(bound)
+    ap_map = {}
+    for p in prime_list:
+        ap_map[p] = bad_ap[p] if p in bad_ap else p + 1 - point_count(ainvs, p)
+
+    prime_power: dict[tuple[int, int], int] = {}
+    for p in prime_list:
+        ap = ap_map[p]
+        prime_power[(p, 0)] = 1
+        prime_power[(p, 1)] = ap
+        for exponent in range(2, int(math.log(bound, p)) + 1):
+            if p in bad_ap:
+                reduction = next(iter(local_by_prime[p]))["reduction_class"]
+                value = 0 if reduction == "additive" else ap**exponent
+            else:
+                value = ap * prime_power[(p, exponent - 1)] - p * prime_power[(p, exponent - 2)]
+            prime_power[(p, exponent)] = value
+
+    spf = list(range(bound + 1))
+    for p in prime_list:
+        for n in range(p*p, bound + 1, p):
+            if spf[n] == n:
+                spf[n] = p
+    coefficients = [0] * (bound + 1)
+    coefficients[1] = 1
+    for n in range(2, bound + 1):
+        p = spf[n]
+        m, exponent = n, 0
+        while m % p == 0:
+            m //= p
+            exponent += 1
+        coefficients[n] = prime_power[(p, exponent)] * coefficients[m]
+    return coefficients, [
+        {"prime": p, "a_p": ap_map[p], "source": "bad_local_reduction" if p in bad_ap else "finite_field_point_count"}
+        for p in prime_list
+    ]
+
+
+def central_value(coefficients: list[int], level: int, root_number: int,
+                  t: mp.mpf, dps: int) -> tuple[mp.mpf, mp.mpf]:
+    with mp.workdps(dps):
+        c = 2 * mp.pi / mp.sqrt(level)
+        total = mp.mpf("0")
+        for n in range(1, len(coefficients)):
+            an = coefficients[n]
+            if an:
+                x1 = c * n * t
+                x2 = c * n / t
+                total += mp.mpf(an) / (c*n) * (mp.exp(-x1) + root_number*mp.exp(-x2))
+        q1, q2 = mp.exp(-c*t), mp.exp(-c/t)
+        tail = (mp.mpf(2)/c) * (
+            q1**len(coefficients)/(1-q1) + q2**len(coefficients)/(1-q2)
+        )
+        return +total, +tail
+
+
+def verify_curve(label: str, ainvs: list[object], reference: dict[str, str],
+                 local_rows: list[dict[str, str]], bound: int, dps: int) -> dict:
+    level = int(reference["level"])
+    root = int(reference["root_number"])
+    if root not in (-1, 1):
+        raise ValueError(f"{label}: root_number must be -1 or +1")
+    coeffs, ap_rows = build_coefficients(ainvs, level, local_rows, bound)
+    t1, tail1 = central_value(coeffs, level, root, mp.mpf(1), dps)
+    t2, tail2 = central_value(coeffs, level, root, mp.mpf("1.2"), dps)
+    t1_hi, _ = central_value(coeffs, level, root, mp.mpf(1), 2*dps)
+    t2_hi, _ = central_value(coeffs, level, root, mp.mpf("1.2"), 2*dps)
+    precision_guard = max(abs(t1-t1_hi), abs(t2-t2_hi))
+    discrepancy = abs(t1-t2)
+    allowed = tail1 + tail2 + 10*precision_guard
+    local_product = math.prod(
+        int(p) ** int(group[0]["conductor_exponent"])
+        for p, group in _group_by_prime(local_rows).items()
+    )
+    return {
+        "curve_label": label,
+        "newform_label": reference["newform_label"],
+        "independent_newform_level": level,
+        "local_conductor_product": local_product,
+        "root_number": root,
+        "source_url": reference["source_url"],
+        "source_file_sha256": reference["source_sha256"],
+        "bound_M": bound,
+        "precision_dps": dps,
+        "lambda_t1": mp.nstr(t1, dps),
+        "lambda_t1_2": mp.nstr(t2, dps),
+        "parameter_discrepancy": mp.nstr(discrepancy, dps),
+        "tail_bound_t1": mp.nstr(tail1, dps),
+        "tail_bound_t1_2": mp.nstr(tail2, dps),
+        "precision_guard": mp.nstr(precision_guard, dps),
+        "allowed_discrepancy": mp.nstr(allowed, dps),
+        "level_matches_local_product": level == local_product,
+        "functional_equation_numerical_check_passes": discrepancy <= allowed,
+        "a_p_sources": ap_rows,
+        "non_claim": "This global numerical test does not identify an individual local Swan exponent.",
+    }
+
+
+def _group_by_prime(rows):
+    grouped = {}
+    for row in rows:
+        grouped.setdefault(int(row["p"]), []).append(row)
+    return grouped
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cohort", type=Path, required=True)
+    parser.add_argument("--local-results", type=Path, required=True)
+    parser.add_argument("--newform-reference", type=Path, required=True)
+    parser.add_argument("--expected-reference-sha256", required=True)
+    parser.add_argument("--output", type=Path, default=Path("functional-equation-report.json"))
+    parser.add_argument("--bound", type=int, default=800)
+    parser.add_argument("--dps", type=int, default=60)
+    args = parser.parse_args()
+
+    reference_raw = args.newform_reference.read_bytes()
+    reference_sha = hashlib.sha256(reference_raw).hexdigest()
+    if reference_sha != args.expected_reference_sha256:
+        raise SystemExit("newform reference registry does not match the independently pinned SHA-256")
+    references = read_csv(args.newform_reference)
+    required = {"curve_label", "newform_label", "level", "root_number", "source_url", "source_sha256"}
+    if not references or not required.issubset(references[0]):
+        raise SystemExit("newform reference registry is empty or has an incomplete schema")
+    if len(references) != 222 or len({r["curve_label"] for r in references}) != 222:
+        raise SystemExit("newform reference registry must cover 222 unique curve labels")
+    for row in references:
+        if not row["source_url"].startswith("https://") or not re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"]):
+            raise SystemExit("newform source provenance must contain HTTPS URL and SHA-256")
+
+    cohort = json.loads(args.cohort.read_text(encoding="utf-8"))
+    local_rows = read_csv(args.local_results)
+    by_label = {}
+    for row in local_rows:
+        by_label.setdefault(row["label"], []).append(row)
+    labels = [curve["label"] for curve in cohort["curves"]]
+    if set(labels) != {row["curve_label"] for row in references}:
+        raise SystemExit("newform reference labels do not exactly match the frozen 222-class cohort")
+    report_rows = []
+    failures = []
+    by_reference = {row["curve_label"]: row for row in references}
+    for curve in cohort["curves"]:
+        label = curve["label"]
+        try:
+            result = verify_curve(label, curve["ainvs"], by_reference[label],
+                                  by_label.get(label, []), args.bound, args.dps)
+            report_rows.append(result)
+            if not result["level_matches_local_product"] or not result["functional_equation_numerical_check_passes"]:
+                failures.append(label)
+        except Exception as exc:
+            report_rows.append({"curve_label": label, "status": "ERROR", "error": f"{type(exc).__name__}: {exc}"})
+            failures.append(label)
+
+    output = {
+        "protocol_id": "ACSC-TAMAGAWA-001",
+        "test": "external_newform_level_and_central_functional_equation",
+        "reference_registry_sha256": reference_sha,
+        "curve_count": len(report_rows),
+        "pass_count": sum(row.get("level_matches_local_product") and row.get("functional_equation_numerical_check_passes") for row in report_rows),
+        "failure_count": len(failures),
+        "failures": failures,
+        "rows": report_rows,
+        "non_claims": [
+            "This numerical check is not a proof of modularity or a proof of the functional equation.",
+            "It validates the global level/root number, not an individual Swan exponent if multiple local exponents are suspect.",
+            "The root number and newform level must come from the independently sourced registry.",
+            "No local Swan term is certified by Ogg's identity.",
+        ],
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({k: output[k] for k in ("curve_count", "pass_count", "failure_count", "reference_registry_sha256")}, sort_keys=True))
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
