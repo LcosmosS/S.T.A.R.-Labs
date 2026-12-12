@@ -42,9 +42,9 @@ jobs:
       - name: Build frozen input matrix
         run: python tools/build_acsc_tamagawa_independent_inputs.py --output-csv independent-inputs.csv --output-metadata independent-inputs-metadata.json
       - name: Run standalone Python implementation
-        run: python tools/run_acsc_tamagawa_python.py --input independent-inputs.csv --output-csv python-local-results.csv --summary python-local-summary.json
+        run: python -m tools.run_acsc_tamagawa_python --input independent-inputs.csv --output-csv python-local-results.csv --summary python-local-summary.json
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: independent-python-artifacts
           path: |
@@ -67,19 +67,19 @@ jobs:
         with:
           name: independent-python-artifacts
       - name: Resolve exact Hecke source revision
-        run: julia --project=julia/acsc-tamagawa -e 'using Pkg; Pkg.develop(PackageSpec(url="https://github.com/thofma/Hecke.jl", rev="6db2ba3dcee80d76f98e945f6dc6a44394c5cc47")); Pkg.resolve(); Pkg.instantiate()'
+        run: julia --project=julia/acsc-tamagawa -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/thofma/Hecke.jl", rev="6db2ba3dcee80d76f98e945f6dc6a44394c5cc47")); Pkg.instantiate()'
       - name: Verify Hecke version and run local Tate algorithm
         env:
           ACSC_INPUT_CSV: independent-inputs.csv
           ACSC_HECKE_CSV: hecke-local-results.csv
         run: julia --project=julia/acsc-tamagawa julia/acsc-tamagawa/run_hecke.jl
       - name: Preserve generated Julia dependency lock
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p artifacts
           test ! -f julia/acsc-tamagawa/Manifest.toml || cp julia/acsc-tamagawa/Manifest.toml artifacts/Hecke-Manifest.toml
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: independent-hecke-artifacts
           path: |
@@ -106,7 +106,7 @@ jobs:
       - name: Compare exact keys and invariant fields
         run: python tools/compare_acsc_tamagawa_engines.py --input independent-inputs.csv --python python-local-results.csv --hecke hecke-local-results.csv --output engine-comparison.json
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: independent-engine-comparison
           path: engine-comparison.json
