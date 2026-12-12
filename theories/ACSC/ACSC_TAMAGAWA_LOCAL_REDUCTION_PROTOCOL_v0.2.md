@@ -128,7 +128,7 @@ The first successful implementation uses SageMath's rational-field local-data in
 data = E.local_data(p, algorithm="pari", proof=True)
 ~~~
 
-For $E/\\mathbb Q$, Sage's `pari` branch calls PARI's `ellglobalred` implementation of Tate's algorithm. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm is recorded in every machine-readable result.
+For $E/\\mathbb Q$, SageMath 10.10's `algorithm="pari"` branch obtains the local conductor exponent, Kodaira symbol, and Tamagawa number from PARI's `elllocalred(p)` routine after passing to an integral model. Sage separately computes a global minimal model to obtain the minimal-discriminant valuation, and obtains the multiplicative reduction sign from the integral model's `ap(p)` value. Thus the local Tate tuple is sourced from `elllocalred`, not `ellglobalred`; the global minimal-model step is a separate Sage calculation. This route accepts rational Weierstrass models, including the fixed nonintegral rational-affine representatives. The selected algorithm and provenance are recorded in every machine-readable result. See the [SageMath 10.10 implementation](https://raw.githubusercontent.com/sagemath/sage/10.10/src/sage/schemes/elliptic_curves/ell_local_data.py), especially the `algorithm == "pari"` branch.
 
 For every bad prime record:
 
