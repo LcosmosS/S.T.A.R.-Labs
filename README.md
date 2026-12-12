@@ -94,7 +94,9 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 - [ACSC arithmetic invariant-refinement protocol v0.1](theories/ACSC/ACSC_ARITHMETIC_INVARIANT_REFINEMENT_PROTOCOL_v0.1.md)
 - [ACSC torsion-subgroup pilot v0.1](theories/ACSC/ACSC_TORSION_SUBGROUP_PILOT_v0.1.md)
 - [ACSC exact torsion certification for unresolved curves v0.1](theories/ACSC/ACSC_TORSION_UNRESOLVED_CERTIFICATION_v0.1.md)
-- [ACSC-TAMAGAWA-001 local reduction and Tamagawa protocol v0.1](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md)
+- [ACSC-TAMAGAWA-001 local reduction and Tamagawa protocol v0.1 (original specification)](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md)
+- [ACSC-TAMAGAWA-001 dual-algorithm amendment v0.2](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md)
+- [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1 (proposed follow-on)](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md)
 - [ACSC v0.1 finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md)
 - [ACSC Exact Collision Audit Protocol v0.1](theories/ACSC/ACSC_COLLISION_AUDIT_PROTOCOL_v0.1.md)
 - [Exact collision audit implementation](tools/acsc_collision_audit.py)
@@ -105,13 +107,22 @@ A phenomenological fit, symbolic-regression expression, visualization, or succes
 
 ## Current research status
 
-ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a valuation-based local refinement, and the pseudometric induced by a weighted feature representation. The completed PR #5 pilot audit found 111 exact pair entries with repeated four-coordinate keys in the observed 5,113-class conductor-1-through-1,000 cohort. Under the stated witness and rank premises, this disproves injectivity of the v0.1 core signature on the full rational-isomorphism domain; see the [finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md).
+ACSC v0.1 specifies a rational elliptic-curve domain, an invariant arithmetic signature, a valuation-based local refinement, and the pseudometric induced by a weighted feature representation. The completed collision audit identified 111 exact pair entries with repeated four-coordinate keys in the observed 5,113-class conductor-1-through-1,000 cohort. Under the stated witness and rank premises, this refutes injectivity of the v0.1 core signature; see the [finite-cohort counterexample lemma](theories/ACSC/ACSC_V0.1_FINITE_COHORT_COUNTEREXAMPLE_LEMMA.md).
 
-The PR #10 and PR #11 torsion experiments completed the fixed 222-class screen: 22 of the 111 original collision pairs are separated by rational torsion structure, 89 remain unseparated by torsion, and zero remain unresolved. The reports do not establish global injectivity or independent Magma replication. The next candidate is the prospective [ACSC-TAMAGAWA-001 local reduction and Tamagawa screen](theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md), which reuses the pinned cohort and does not change the ACSC signature. No Tamagawa/local computation has yet been run.
+The PR #10 and PR #11 torsion experiments completed the fixed 222-class screen: 22 of the 111 original collision pairs are separated by rational torsion structure, 89 are not separated, and zero remain unresolved. This result is limited to the hash-identified cohort and does not establish global injectivity.
 
-These arithmetic results do not establish a canonical geometric structure or a physical/cosmological correspondence. The original collision result remains subject to the mirror-fidelity and minimal-model source qualifications recorded in the counterexample lemma. A blocked preflight is not an experiment result.
+PR #13 executed the SageMath 10.10 PARI-backed local-data path for ACSC-TAMAGAWA-001. It completed all 1,560 representative/prime rows and passed 222/222 Sage/PARI representative-invariance checks. Magma was unavailable, so the original v0.1 report correctly retained a partial status and its Sage/PARI differences were diagnostics only.
 
-The repository has no asserted unified S.T.A.R. physical theory. The immediate priority is mathematical specification, proof, and counterexample analysis before expanding observational or application work.
+PR #14 added SageMath's generic Tate implementation with `globally=True` as a second algorithmic path alongside the PARI `ellglobalred` path. The dual-algorithm run completed all 1,560 rows in both paths, with zero errors, zero unavailable rows, and 1,560/1,560 field-level agreements. All 222 rational-isomorphism classes passed representative-invariance checks under each algorithm and the algorithm comparison.
+
+On the fixed 111 collision-pair cohort, the full local tuple separates 95 pairs and leaves 16 not separated. Among the 89 pairs not already separated by torsion, local data separate 73 and leave 16 not separated; zero pairs are unresolved. The joint classification is 22 separated by torsion, 73 additionally separated by local data, and 16 not separated by either. These results are dual-algorithm verified within one SageMath software stack; they are **not** independent replication by a second computer algebra system or investigator. The Magma adapter remains a deferred possible third-system check.
+
+The result is recorded in the [ACSC-TAMAGAWA-001 report](reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json) under status `DUAL_ALGORITHM_AGREEMENT`. No Tamagawa or local-reduction coordinate has been added to the ACSC signature. The result is limited to the frozen source snapshot and does not establish global injectivity, a canonical geometric structure, or a physical/cosmological correspondence.
+
+A proposed follow-on verification plan is recorded in [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md). It proposes a separately authored standard-library-only Python Tate implementation, Hecke.jl as the first separate software implementation for field-level comparison, a frozen offline LMFDB `ec_localdata` snapshot, and eclib as an optional later comparison. This roadmap is planning only: it does not change the v0.2 runner, protocol, report, workflow, or dual-Sage result.
+
+The repository has no asserted unified S.T.A.R. physical theory. Mathematical specification, proof, counterexample analysis, and reproducibility remain prior to physical interpretation.
+
 
 ## ACSC LMFDB pilot data acquisition
 

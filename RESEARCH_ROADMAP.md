@@ -74,7 +74,7 @@ Work sequence:
 
 Initial deliverable: ACSC mathematical specification v0.1.
 
-Current arithmetic-screening sequence: the frozen 5,113-record pilot and 111 core-signature collision pairs have been analyzed; the 222-class rational-torsion screen is complete (22 pairs separated, 89 not separated, zero unresolved). The next candidate is the prospective Tamagawa/local-reduction screen in ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md. These finite-cohort screens test arithmetic invariants only; no candidate has been added to the ACSC signature, and no geometric or physical correspondence is implied.
+Current arithmetic-screening sequence: the frozen 5,113-record pilot and 111 core-signature collision pairs have been analyzed; the 222-class rational-torsion screen is complete (22 pairs separated, 89 not separated, zero unresolved). The Sage/PARI baseline for ACSC-TAMAGAWA-001 is complete; PR #14 is reconciling it against Sage's generic Tate implementation on the same frozen cohort. These finite-cohort screens test arithmetic invariants only; no candidate has been added to the ACSC signature, and no geometric or physical correspondence is implied.
 
 ### 2B. GLMPCT — Global-to-Local Mapping Paradox Correction Theory
 
@@ -179,4 +179,26 @@ Potential outputs include:
 
 At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
 
-The initial ACSC mathematical specification v0.1 is complete. Its subsequent finite-cohort collision, fiber, and torsion screens have identified non-injectivity of the core signature and a partial torsion refinement (22/111 original pairs separated). The next ACSC milestone is the Tamagawa/local-reduction screen, beginning with the frozen protocol and target scope. This does not imply that the other theory tracks depend on ACSC for their mathematical validity.
+The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The four-coordinate core signature's injectivity is refuted by the stated witness pairs under the stated premises; rational torsion separates 22 of the 111 collision pairs.
+
+ACSC-TAMAGAWA-001 v0.2 is now complete for the fixed cohort under a dual-algorithm Sage check. PARI and Sage's generic Tate implementation agreed on all 1,560 representative/prime rows; all 222 classes passed the three-representative invariance checks. The full local tuple separates 95/111 original collision pairs. Of the 89 pairs not separated by torsion, local data additionally separate 73; 16 are not separated by either torsion or local data; none remain unresolved. The two algorithms are distinct paths within the same SageMath software stack, not independent software-stack replication.
+
+A separate [ACSC-TAMAGAWA-001 independent implementation and verification roadmap v0.1](theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_VERIFICATION_ROADMAP_v0.1.md) now records a proposed follow-on: author a standard-library-only exact Python Tate implementation from Silverman/Cremona, compare it field by field with a pinned Hecke.jl implementation, freeze the LMFDB local-data rows for offline regression, and consider eclib only as an optional third engine. This proposal is not executed and does not change the completed v0.2 result. It is a reproducibility workstream; it does not displace the next mathematical priority of defining the geometry of the ACSC arithmetic representation.
+
+No candidate has been added to the ACSC signature. The highest-leverage next mathematical dependency is now the geometry of the arithmetic representation: specify the target space and its structure independently, define the map into it, distinguish intrinsic from imposed metrics/topology, and prove the properties claimed or construct counterexamples. Do not introduce another invariant merely because it separates more members of this finite cohort.
+
+This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.
+
+
+
+At any point, select the next milestone by the highest-leverage unresolved mathematical dependency. Prefer a small, verifiable artifact over a broad speculative expansion.
+
+The ACSC v0.1 mathematical specification and the collision, fiber, and torsion screens are complete for the fixed pilot cohort. The core signature's injectivity is refuted by the stated witness pairs under the stated premises; rational torsion separates 22 of the 111 collision pairs.
+
+PR #13 completed the Sage/PARI baseline for ACSC-TAMAGAWA-001: 1,560 local rows and 222/222 representative-invariance checks. The hosted environment had no licensed Magma executable, so its pair-separation differences remain single-algorithm diagnostics only.
+
+PR #14 adds the Sage generic Tate path as a second algorithmic cross-check. Its outcome must be recorded as agreement, disagreement, or unresolved for each of the 1,560 representative/prime rows. Because both paths run within SageMath, agreement is not independent software-stack replication. No signature update is authorized by this screen.
+
+After the v0.2 report, claim register, README and protocol reconcile, the next ACSC milestone should return to the mathematical geometry of the representation rather than immediately introducing another arithmetic coordinate.
+
+This does not imply that GLMPCT, ECC, or RTCH depend on ACSC for their mathematical validity.

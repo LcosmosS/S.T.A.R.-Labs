@@ -14,7 +14,7 @@ on:
       - "tools/run_acsc_tamagawa.py"
       - "tools/acsc_tamagawa_magma.template.m"
       - "tests/test_acsc_tamagawa.py"
-      - "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md"
+      - "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md"
       - ".github/workflows/acsc-tamagawa.yml"
   workflow_dispatch:
 
@@ -24,6 +24,8 @@ permissions:
 jobs:
   local-reduction-tamagawa:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]')
+    outputs:
+      computation_sha: ${{ steps.capture_sha.outputs.sha }}
     runs-on: ubuntu-latest
     container:
       image: sagemath/sagemath:10.10
@@ -32,8 +34,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.head_ref || github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Capture computation checkout revision
+        id: capture_sha
+        env:
+          COMPUTATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "sha=$COMPUTATION_SHA" >> "$GITHUB_OUTPUT"
       - name: Record SageMath environment
         run: |
           sage --version
@@ -42,13 +49,12 @@ jobs:
         run: sage -python -m unittest discover -s tests -p 'test_acsc_tamagawa.py' -v
       - name: Run local reduction and Tamagawa screen
         env:
-          MAGMA_EXECUTABLE: ${{ vars.MAGMA_EXECUTABLE }}
           ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
         run: |
           sage -python tools/run_acsc_tamagawa.py \
             --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
             --output "$ACSC_GENERATED_REPORT" \
-            --allow-missing-magma
+
       - name: Validate generated report and committed report
         env:
           ACSC_GENERATED_REPORT: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
@@ -61,76 +67,79 @@ jobs:
 
           generated = json.loads(Path(os.environ["ACSC_GENERATED_REPORT"]).read_text())
           committed_path = Path(os.environ["ACSC_COMMITTED_REPORT"])
+          is_pull_request = os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
           if not committed_path.is_file():
-              raise SystemExit("Committed Tamagawa report is missing; commit the generated artifact.")
-          committed = json.loads(committed_path.read_text())
-          if committed != generated:
-              expected = generated["environment"]["implementation_fingerprint"]["sha256"]
-              actual = committed.get("environment", {}).get("implementation_fingerprint", {}).get("sha256")
-              raise SystemExit(
-                  "Committed report is stale or differs from fresh output. "
-                  f"Expected implementation fingerprint {expected}; committed {actual}. "
-                  "Download the workflow artifact and commit its JSON."
-              )
+              if not is_pull_request:
+                  raise SystemExit("Read-only report-freshness verification failed: committed report is missing.")
+              print("Committed report is missing; the scoped publisher job will add it after validation.")
+          else:
+              committed = json.loads(committed_path.read_text())
+              if committed != generated:
+                  expected = generated["environment"]["implementation_fingerprint"]["sha256"]
+                  actual = committed.get("environment", {}).get("implementation_fingerprint", {}).get("sha256")
+                  if not is_pull_request:
+                      raise SystemExit(
+                          "Read-only report-freshness verification failed: committed report is stale. "
+                          f"Expected fingerprint {expected}; committed {actual}."
+                      )
+                  print(
+                      "Committed report is stale; the scoped publisher job will replace it. "
+                      f"Expected fingerprint {expected}; committed {actual}."
+                  )
+              else:
+                  print("Committed report matches the freshly generated output.")
 
           scope = generated["scope"]
           summary = generated["summary"]
+          assert generated["protocol"]["protocol_id"] == "ACSC-TAMAGAWA-001"
+          assert generated["protocol"]["version"] == "0.2"
+          assert generated["protocol"]["status"] == "DUAL_ALGORITHM_AGREEMENT"
+          assert generated["protocol"]["signature_update_authorized"] is False
           assert scope["collision_pairs"] == 111
           assert scope["rational_isomorphism_classes"] == 222
           assert scope["expected_representative_models"] == 666
+          assert scope["model_prime_rows_expected"] == 1560
+          assert scope["model_prime_rows_recorded"] == 1560
           assert len(generated["collision_pair_results"]) == 111
           assert len(generated["curves"]) == 222
+          assert generated["provenance"]["source_verification"]["verified"] is True
+
+          par_rows = summary["sage_pari_local_row_status_counts"]
+          generic_rows = summary["sage_generic_local_row_status_counts"]
+          expected_rows = scope["model_prime_rows_expected"]
+          assert par_rows == {"OK": expected_rows, "ERROR": 0, "UNAVAILABLE": 0}
+          assert generic_rows == {"OK": expected_rows, "ERROR": 0, "UNAVAILABLE": 0}
+
+          comparisons = summary["algorithm_comparison_status_counts"]
+          assert comparisons == {
+              "AGREED": expected_rows,
+              "DISAGREEMENT": 0,
+              "SAGE_PARI_UNAVAILABLE": 0,
+              "GENERIC_UNAVAILABLE": 0,
+          }
+
+          invariance = summary["representative_invariance_by_algorithm"]
+          expected_curve_status = {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}
+          assert invariance["sage_pari"] == expected_curve_status
+          assert invariance["sage_generic"] == expected_curve_status
+          assert invariance["algorithm_agreement"] == expected_curve_status
+          assert invariance["overall"] == expected_curve_status
+
           assert sum(summary["local_only_pair_status_counts"].values()) == 111
           assert sum(summary["joint_pair_status_counts"].values()) == 111
           assert summary["joint_pair_status_counts"]["SEPARATED_BY_TORSION"] == 22
-          assert generated["provenance"]["source_verification"]["verified"] is True
-
-          sage_rows = summary["sage_local_row_status_counts"]
-          assert sage_rows["ERROR"] == 0, "Sage local computations contain errors"
-          assert sage_rows["UNAVAILABLE"] == 0
-          assert sage_rows["OK"] == scope["model_prime_rows_expected"]
-          assert summary["representative_invariance_by_engine"]["sage_pari"] == {
-              "PASS": 222, "FAIL": 0, "UNRESOLVED": 0
-          }
-
-          magma_rows = summary["magma_local_row_status_counts"]
-          magma_status = generated["environment"]["magma"]["status"]
-          if magma_status == "AVAILABLE":
-              assert magma_rows["ERROR"] == 0, "Magma local computations contain errors"
-              assert magma_rows["UNAVAILABLE"] == 0
-              assert magma_rows["OK"] == scope["model_prime_rows_expected"]
-              assert generated["protocol"]["status"] in {
-                  "COMPLETE", "TWO_ENGINE_DISAGREEMENT", "COMPUTED_WITH_INVARIANCE_FAILURES"
-              }
-          else:
-              assert magma_status == "UNAVAILABLE"
-              assert generated["protocol"]["status"] == "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"
-              assert magma_rows["OK"] == 0
-              assert magma_rows["ERROR"] == 0
-              assert magma_rows["UNAVAILABLE"] == scope["model_prime_rows_expected"]
-              assert summary["local_only_pair_status_counts"] == {
-                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 111
-              }
-              assert summary["additional_local_separation_beyond_torsion"]["status_counts"] == {
-                  "SEPARATED": 0, "NOT_SEPARATED": 0, "UNRESOLVED": 89
-              }
-
-          invariance = summary["representative_invariance_by_engine"]
-          assert sum(invariance["sage_pari"].values()) == 222
-          assert sum(invariance["magma"].values()) == 222
-          assert sum(invariance["cross_engine"].values()) == 222
-          assert sum(invariance["overall"].values()) == 222
           assert sum(summary["additional_local_separation_beyond_torsion"]["status_counts"].values()) == 89
           assert sum(summary["additional_sage_pari_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
-          assert sum(summary["additional_magma_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
+          assert sum(summary["additional_sage_generic_diagnostic_separation_beyond_torsion"]["status_counts"].values()) == 89
 
           fingerprint = generated["environment"]["implementation_fingerprint"]
           assert fingerprint["algorithm"] == "sha256"
           assert set(fingerprint["files"]) == {
               "tools/run_acsc_tamagawa.py",
-              "tools/acsc_tamagawa_magma.template.m",
-              "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+              "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md",
           }
+          assert "within SageMath" in generated["environment"]["independence_note"]
+          assert "not independent replication" in generated["environment"]["independence_note"]
           PY
       - name: Upload reproducible local-data report
         if: always()
@@ -140,3 +149,82 @@ jobs:
           path: ${{ runner.temp }}/acsc-tamagawa-generated-report.json
           if-no-files-found: ignore
           retention-days: 90
+
+  publish-validated-report:
+    needs: local-reduction-tamagawa
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.local-reduction-tamagawa.outputs.computation_sha }}
+          persist-credentials: false
+      - name: Download validated report artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: acsc-tamagawa-local-reduction-report
+          path: generated-report
+      - name: Commit report to PR branch and dispatch read-only freshness verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_BRANCH: ${{ github.head_ref }}
+          GH_COMPUTATION_SHA: ${{ needs.local-reduction-tamagawa.outputs.computation_sha }}
+          GH_WORKFLOW: acsc-tamagawa.yml
+        run: |
+          set -euo pipefail
+          REPORT_SOURCE="generated-report/acsc-tamagawa-generated-report.json"
+          REPORT_DESTINATION="reports/ACSC-TAMAGAWA-001/acsc-tamagawa-generated-report.json"
+          test -s "$REPORT_SOURCE"
+          test -n "$GH_COMPUTATION_SHA" || { echo "Missing computation checkout SHA; refusing report publication." >&2; exit 1; }
+          git fetch origin "refs/heads/$GH_BRANCH"
+          BRANCH_SHA="$(git rev-parse FETCH_HEAD)"
+          if [[ "$BRANCH_SHA" == "$GH_COMPUTATION_SHA" ]]; then
+            mkdir -p "$(dirname "$REPORT_DESTINATION")"
+            cp "$REPORT_SOURCE" "$REPORT_DESTINATION"
+            git add "$REPORT_DESTINATION"
+            if git diff --cached --quiet; then
+              echo "The report already matches the computation revision; no report commit is needed."
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "Record ACSC-TAMAGAWA-001 dual-algorithm Sage result"
+              AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER" git push --force-with-lease="refs/heads/$GH_BRANCH:$GH_COMPUTATION_SHA" origin "HEAD:refs/heads/$GH_BRANCH"
+              unset AUTH_HEADER
+            fi
+          elif [[ "$(git rev-parse "$BRANCH_SHA^" 2>/dev/null || true)" == "$GH_COMPUTATION_SHA" ]] \
+              && git show "FETCH_HEAD:$REPORT_DESTINATION" 2>/dev/null | cmp -s - "$REPORT_SOURCE"; then
+            echo "The exact report was already published for this computation revision; retrying dispatch."
+          else
+            echo "PR branch advanced beyond computation revision $GH_COMPUTATION_SHA (current $BRANCH_SHA); skipping stale report publication."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repository = os.environ["GH_REPOSITORY"]
+          workflow = os.environ["GH_WORKFLOW"]
+          branch = os.environ["GH_BRANCH"]
+          url = f"https://api.github.com/repos/{repository}/actions/workflows/{workflow}/dispatches"
+          request = urllib.request.Request(
+              url,
+              data=json.dumps({"ref": branch}).encode("utf-8"),
+              method="POST",
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              if response.status != 204:
+                  raise SystemExit(f"workflow_dispatch returned HTTP {response.status}")
+          print("Dispatched read-only Tamagawa report-freshness verification on the updated PR branch.")
+          PY

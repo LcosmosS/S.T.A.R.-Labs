@@ -11,6 +11,7 @@ from tools.run_acsc_tamagawa import (
     TamagawaError,
     canonical_reduction_class,
     compare_engines,
+    compute_sage_generic,
     compare_signatures,
     git_blob_oid,
     magma_rational,
@@ -112,7 +113,7 @@ class TamagawaInvariantTests(unittest.TestCase):
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "AGREED")
         magma["tamagawa_number"] = 3
         self.assertEqual(compare_engines(sage, magma, model, 2)["status"], "DISAGREEMENT")
-        self.assertEqual(compare_engines(sage, None, model, 2)["status"], "MAGMA_UNAVAILABLE")
+        self.assertEqual(compare_engines(sage, None, model, 2)["status"], "GENERIC_UNAVAILABLE")
 
     def test_shipped_magma_template_markers_are_single_use(self):
         models = [{
@@ -211,11 +212,20 @@ class TamagawaInvariantTests(unittest.TestCase):
     def test_atomic_writer_refuses_to_downgrade_complete_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "report.json"
-            original = {"protocol": {"status": "COMPLETE"}, "payload": [1, 2]}
+            original = {"protocol": {"status": "DUAL_ALGORITHM_AGREEMENT"}, "payload": [1, 2]}
             destination.write_text(json.dumps(original), encoding="utf-8")
-            with self.assertRaisesRegex(TamagawaError, "stronger report status COMPLETE"):
-                atomic_write_json(destination, {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}})
+            with self.assertRaisesRegex(TamagawaError, "stronger report status DUAL_ALGORITHM_AGREEMENT"):
+                atomic_write_json(destination, {"protocol": {"status": "DUAL_ALGORITHM_INCOMPLETE"}})
             self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), original)
+
+    def test_atomic_writer_allows_v02_to_replace_legacy_partial_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "report.json"
+            legacy = {"protocol": {"status": "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE"}, "payload": [1]}
+            destination.write_text(json.dumps(legacy), encoding="utf-8")
+            upgraded = {"protocol": {"status": "DUAL_ALGORITHM_AGREEMENT"}, "payload": [2]}
+            atomic_write_json(destination, upgraded)
+            self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), upgraded)
 
     def test_magma_execution_failure_is_not_hidden_by_partial_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -299,43 +309,137 @@ class TamagawaInvariantTests(unittest.TestCase):
             self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
 
 
+
+    def test_sage_generic_handles_rational_affine_models_at_two_and_three(self):
+        try:
+            from sage.all import EllipticCurve, QQ
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        base_ainvs = [0, -1, 0, -1537, 23713]  # frozen cohort label 192.b1
+        base = EllipticCurve(base_ainvs)
+        affine = transform_ainvs(base_ainvs, TRANSFORMS[2])
+        represented = EllipticCurve([QQ(x) for x in affine])
+        for p in (2, 3):
+            # globally=True forces the principal ideal generator and avoids
+            # a RationalField.uniformizer() lookup in the generic Tate path.
+            local = represented.local_data(
+                p, algorithm="generic", proof=True, globally=True
+            )
+            reference = base.local_data(
+                p, algorithm="generic", proof=True, globally=True
+            )
+            pari = represented.local_data(p, algorithm="pari", proof=True)
+            self.assertEqual(str(local.kodaira_symbol()), str(reference.kodaira_symbol()))
+            self.assertEqual(int(local.tamagawa_number()), int(reference.tamagawa_number()))
+            self.assertEqual(int(local.conductor_valuation()), int(reference.conductor_valuation()))
+            self.assertEqual(int(local.discriminant_valuation()), int(reference.discriminant_valuation()))
+            self.assertEqual(int(local.bad_reduction_type()), int(reference.bad_reduction_type()))
+            self.assertEqual(str(local.kodaira_symbol()), str(pari.kodaira_symbol()))
+            self.assertEqual(int(local.tamagawa_number()), int(pari.tamagawa_number()))
+
+    def test_sage_generic_runner_records_each_model_prime_result(self):
+        try:
+            from sage.all import EllipticCurve, QQ
+        except ImportError:
+            self.skipTest("SageMath is not installed in this test process")
+        base_ainvs = [0, -1, 0, -1537, 23713]  # frozen cohort label 192.b1
+        affine_ainvs = transform_ainvs(base_ainvs, TRANSFORMS[2])
+        represented = EllipticCurve([QQ(x) for x in affine_ainvs])
+        models = [{
+            "model_index": 7,
+            "ainvs": affine_ainvs,
+            "bad_primes": [2, 3],
+        }]
+
+        records, engine = compute_sage_generic(models)
+
+        self.assertEqual(engine["status"], "AVAILABLE")
+        self.assertIn("generic", engine["algorithm"])
+        self.assertEqual(set(records), {(7, 2), (7, 3)})
+        for p in (2, 3):
+            with self.subTest(prime=p):
+                record = records[(7, p)]
+                self.assertEqual(record["status"], "OK")
+                reference = represented.local_data(
+                    p, algorithm="generic", proof=True, globally=True
+                )
+                self.assertEqual(record["kodaira_symbol"], str(reference.kodaira_symbol()))
+                reduction_value = int(reference.bad_reduction_type())
+                expected_reduction = {
+                    1: "split_multiplicative",
+                    -1: "nonsplit_multiplicative",
+                    0: "additive",
+                }[reduction_value]
+                self.assertEqual(record["reduction_class"], expected_reduction)
+                self.assertEqual(record["tamagawa_number"], int(reference.tamagawa_number()))
+                self.assertEqual(record["conductor_exponent"], int(reference.conductor_valuation()))
+                self.assertEqual(
+                    record["minimal_discriminant_valuation"],
+                    int(reference.discriminant_valuation()),
+                )
+                self.assertEqual(
+                    record["minimal_model_ainvs"],
+                    [rational_string(QQ(x)) for x in reference.minimal_model().ainvs()],
+                )
+                self.assertEqual(
+                    record["algorithm"],
+                    "SageMath local_data generic (Sage-native Tate algorithm; globally=True)",
+                )
+
     def test_empty_magma_environment_value_falls_back_to_path_command(self):
         self.assertEqual(select_magma_command(None, ""), "magma")
         self.assertEqual(select_magma_command(None, None), "magma")
         self.assertEqual(select_magma_command(None, "/opt/magma/bin/magma"), "/opt/magma/bin/magma")
         self.assertEqual(select_magma_command("/custom/magma", "/opt/magma/bin/magma"), "/custom/magma")
 
+
     def test_report_status_distinguishes_unavailable_from_disagreement(self):
         sage = {"status": "AVAILABLE"}
+        generic = {"status": "AVAILABLE"}
         sage_rows = {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0}
-        magma_missing_rows = {"OK": 0, "ERROR": 0, "UNAVAILABLE": 1560}
+        generic_rows = {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0}
         all_pass = {
             "sage_pari": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
-            "overall": {"PASS": 0, "FAIL": 0, "UNRESOLVED": 222},
+            "sage_generic": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
+            "algorithm_agreement": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
+            "overall": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0},
         }
-        engines_missing = {
-            "AGREED": 0, "DISAGREEMENT": 0, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 1560,
+        comparisons_ok = {
+            "AGREED": 1560, "DISAGREEMENT": 0,
+            "SAGE_PARI_UNAVAILABLE": 0, "GENERIC_UNAVAILABLE": 0,
+        }
+        generic_missing = {"OK": 0, "ERROR": 0, "UNAVAILABLE": 1560}
+        self.assertEqual(
+            choose_report_status(
+                {"status": "UNAVAILABLE"}, sage, comparisons_ok, all_pass,
+                sage_rows, generic_missing,
+            ),
+            "PARTIAL_SAGE_PARI_ONLY_GENERIC_UNAVAILABLE",
+        )
+        comparisons_disagree = {
+            "AGREED": 1559, "DISAGREEMENT": 1,
+            "SAGE_PARI_UNAVAILABLE": 0, "GENERIC_UNAVAILABLE": 0,
         }
         self.assertEqual(
-            choose_report_status({"status": "UNAVAILABLE"}, sage, engines_missing, all_pass, sage_rows, magma_missing_rows),
-            "PARTIAL_SAGE_ONLY_MAGMA_UNAVAILABLE",
+            choose_report_status(
+                generic, sage, comparisons_disagree, all_pass, sage_rows, generic_rows,
+            ),
+            "DUAL_ALGORITHM_DISAGREEMENT",
         )
         self.assertEqual(
             choose_report_status(
-                {"status": "AVAILABLE"}, sage,
-                {"AGREED": 1559, "DISAGREEMENT": 1, "SAGE_UNAVAILABLE": 0, "MAGMA_UNAVAILABLE": 0},
-                {**all_pass, "overall": {"PASS": 222, "FAIL": 0, "UNRESOLVED": 0}},
-                sage_rows, {"OK": 1560, "ERROR": 0, "UNAVAILABLE": 0},
+                generic, sage, comparisons_ok,
+                {**all_pass, "sage_generic": {"PASS": 221, "FAIL": 0, "UNRESOLVED": 1}},
+                sage_rows, generic_rows,
             ),
-            "TWO_ENGINE_DISAGREEMENT",
+            "DUAL_ALGORITHM_INVARIANCE_INCOMPLETE",
         )
         self.assertEqual(
             choose_report_status(
-                {"status": "UNAVAILABLE"}, sage, engines_missing,
-                {**all_pass, "sage_pari": {"PASS": 221, "FAIL": 0, "UNRESOLVED": 1}},
-                sage_rows, magma_missing_rows,
+                generic, sage, comparisons_ok, all_pass, sage_rows,
+                {"OK": 1559, "ERROR": 1, "UNAVAILABLE": 0},
             ),
-            "SAGE_COMPUTATION_INCOMPLETE",
+            "DUAL_ALGORITHM_INCOMPLETE",
         )
 
     def test_implementation_fingerprint_is_content_based_and_deterministic(self):
@@ -343,8 +447,7 @@ class TamagawaInvariantTests(unittest.TestCase):
             root = Path(tmp)
             relative_paths = (
                 "tools/run_acsc_tamagawa.py",
-                "tools/acsc_tamagawa_magma.template.m",
-                "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.1.md",
+                "theories/ACSC/ACSC_TAMAGAWA_LOCAL_REDUCTION_PROTOCOL_v0.2.md",
             )
             for relative in relative_paths:
                 path = root / relative
