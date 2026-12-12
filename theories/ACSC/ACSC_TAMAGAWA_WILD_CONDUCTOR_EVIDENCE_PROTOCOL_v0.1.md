@@ -81,7 +81,7 @@ For each of the 222 curve labels, the registry must contain:
 - the fixed set of good primes used for the preliminary coefficient fingerprint and the corresponding exact coefficients;
 - the Sturm bound, full q-expansion comparison range, and SHA-256 of the canonical exact coefficient sequence;
 - source name, stable record URL, exact query/API request, data release or commit, retrieval timestamp in UTC;
-- SHA-256 of the raw response and of the normalized registry file;
+- an HTTPS source URL and SHA-256 of the exact raw source response for that curve/newform record, stored in the row's `source_url` and `source_sha256` fields. The SHA-256 of the complete normalized registry file is stored in the source manifest, not in the registry itself, so the registry hash is not self-referential;
 - a statement of how the curve/isogeny-class to newform link was established.
 
 The preferred primary source is the normalized weight-two newform record (for example, the `mf_newforms` source table described in the [Cremona modular-forms schema](https://github.com/JohnCremona/CMFs/blob/master/PostgresSchema.md)); an independent maintained database or archived source should be used as a second source where available. The [LMFDB elliptic-curve table](https://www.lmfdb.org/api/ec_curvedata/) and [local-data table](https://www.lmfdb.org/api/ec_localdata/) are useful for provenance-controlled reference comparisons, but an `ec_localdata` row is not an independently executed Tate algorithm. Record that distinction explicitly.
@@ -189,10 +189,10 @@ For each curve and each \(p=2,3\), compare:
 
 Assign:
 
-- **VERIFIED_NEWFORM_LEVEL:** the exact q-expansion matches through the Sturm bound; the newform level comes from a source independent of the curve-conductor/local-Tate record; the local reduction class and tame term \(\epsilon_p\) are independently confirmed; \(v_p(N_f)\) agrees with the Tate/Python/Hecke total exponent; and \(\delta_p^{\rm form}=v_p(N_f)-\epsilon_p\) agrees with the candidate. For additive rows this is \(v_p(N_f)-2\); good or multiplicative rows must have zero wild term.
-- **VERIFIED_RAMIFICATION:** the direct local representation/ramification certificate determines \(\epsilon_p\), \(\delta_p\), and \(f_p\) with a certified wild-inertia filtration; its exact \(\delta_p\) agrees with the candidate.
+- **VERIFIED_NEWFORM_LEVEL:** the exact q-expansion matches through the Sturm bound; the newform level comes from a source independent of the curve-conductor/local-Tate record; the local reduction class and tame term \(\epsilon_p\) are independently confirmed; and the independently derived tuple \((\epsilon_p,\delta_p^{\rm form},f_p^{\rm form})\), with \(f_p^{\rm form}=v_p(N_f)\) and \(\delta_p^{\rm form}=v_p(N_f)-\epsilon_p\), agrees componentwise with the corresponding Python and Hecke outputs. For additive rows this is \(v_p(N_f)-2\); good or multiplicative rows must have zero wild term.
+- **VERIFIED_RAMIFICATION:** the direct local representation/ramification certificate determines \(\epsilon_p\), \(\delta_p\), and \(f_p\) with a certified wild-inertia filtration; the exact tuple \((\epsilon_p,\delta_p,f_p)\) agrees componentwise with the corresponding Python and Hecke outputs. Agreement of the Swan term alone is insufficient when the tame term or total exponent disagrees. A disagreement on any component between provenance-complete derivations is `CONTRADICTION`, not `VERIFIED_RAMIFICATION`.
 - **VERIFIED_CROSSCHECK:** both Route C and Route D pass and their exact \(f_p\), \(\epsilon_p\), and \(\delta_p\) values agree with each other and with the local algorithm outputs.
-- **CONTRADICTION:** at least two valid, provenance-complete derivations disagree. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
+- **CONTRADICTION:** at least two valid, provenance-complete derivations disagree on any component of the conductor tuple \((\epsilon_p,\delta_p,f_p)\). In particular, agreement of the wild term does not override disagreement in the tame term or total exponent. Preserve all outputs; do not majority-vote or rewrite a result to force agreement.
 - **UNRESOLVED:** any required source, form match, local reduction-classification proof, local-field extension, filtration, representation, stabilization proof, or independent implementation is missing or ambiguous.
 
 A newform-level match without the independent additive-classification and source-provenance gates may be reported as FORM_LEVEL_MATCH_ONLY; it is not independent Swan certification. A local ramification result without a validated newform association may be reported as LOCAL_RAMIFICATION_CERTIFIED_ONLY, with its exact scope. Either complete Route C or complete Route D can independently resolve a row; completing both yields the stronger cross-check status.
@@ -210,15 +210,15 @@ The LMFDB's reviewed [conductor definition](https://www.lmfdb.org/knowledge/show
 
 ## 8. Machine-readable deliverables
 
-Required files once data acquisition begins:
+The required files are conditional on the evidence route actually selected; a route that is not selected does not create a missing-deliverable failure.
 
-1. `data/ACSC-TAMAGAWA-001/newform_reference.csv`: exactly 222 unique curve-label rows, raw source-response hashes and normalized registry hash.
-2. `data/ACSC-TAMAGAWA-001/newform_source_manifest.json`: source/release/query/retrieval metadata and exact SHA-256 hashes.
-3. `data/ACSC-TAMAGAWA-001/wild_ramification_certificates/`: exact per-curve/per-prime JSON certificates.
-4. `reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json`: deterministic aggregate report with every curve/\(p\in\{2,3\}\) row exactly once and reconciled status counts.
-5. A separately pinned implementation, dependency lock, tests, and workflow. The workflow must fail closed on missing registry rows, duplicate curve labels, nonunique newform matches, malformed hashes, source-level mismatch, missing bad-prime rows, or unresolved certification gates.
+1. **Route C — newform-level evidence only:** `data/ACSC-TAMAGAWA-001/newform_reference.csv`, with exactly 222 unique curve-label rows. Each row contains its HTTPS `source_url` and SHA-256 of that raw source response (`source_sha256`). The complete normalized registry-file SHA-256 is recorded in `data/ACSC-TAMAGAWA-001/newform_source_manifest.json`, not in the registry itself.
+2. **Route C — source manifest:** `data/ACSC-TAMAGAWA-001/newform_source_manifest.json`, containing source/release/query/retrieval metadata, raw-response hashes, the normalized registry-file hash, and the registry schema/version.
+3. **Route D — local ramification evidence only:** `data/ACSC-TAMAGAWA-001/wild_ramification_certificates/`, containing exact per-curve/per-prime JSON certificates for every row claimed under Route D.
+4. **Required regardless of route:** `reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json`, a deterministic aggregate report containing every frozen curve/(p\in\{2,3\}\) row exactly once, the selected route(s), all available evidence fields, and reconciled status counts. A route-specific value may be reported as verified only when that route's complete requirements pass.
+5. A separately pinned implementation, dependency lock, tests, and workflow for each executed route. The workflow must fail closed on missing or duplicate rows required by the selected route, malformed hashes, nonunique newform matches or source-level mismatch when Route C is selected, missing ramification certificates when Route D is selected, missing aggregate report rows, or unresolved certification gates for any row claimed as verified.
 
-No placeholder record may be interpreted as a measured value. The supplied registry template is intentionally header-only until genuine source records are obtained.
+No placeholder record may be interpreted as a measured value. The supplied newform registry template is intentionally header-only until genuine Route C source records are obtained; Route D may proceed without populating that registry.
 
 ## 9. Activation boundary and non-claims
 
