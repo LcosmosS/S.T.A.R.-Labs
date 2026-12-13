@@ -145,7 +145,7 @@ def _compute_swan(curve, p, ell):
     if len(basis) != 2:
         raise RouteDError("Sage did not return a two-point E[ell] basis")
     P1, P2 = basis
-    if (ell * P1).is_zero() or (ell * P2).is_zero() or P1 == P2 or P1 == -P2:
+    if not (ell * P1).is_zero() or not (ell * P2).is_zero() or P1 == P2 or P1 == -P2:
         raise RouteDError("returned points are not a full E[ell] basis")
     all_points = [a * P1 + b * P2 for a, b in itertools.product(range(ell), repeat=2)]
     if any(all_points[i] == all_points[j] for i in range(len(all_points)) for j in range(i)):
