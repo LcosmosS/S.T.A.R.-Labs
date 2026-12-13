@@ -1,0 +1,244 @@
+name: ACSC Independent Local Minimality and Conductor Classification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/acsc-independent-local-certification.yml"
+      - "tools/acsc_independent_local_certification.py"
+      - "tools/compare_acsc_independent_local_certification.py"
+      - "tests/test_acsc_independent_local_certification.py"
+      - "tests/test_acsc_local_certification_comparator.py"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-TAMAGAWA-001/target_scope.json"
+      - "tools/acsc_tamagawa_python.py"
+      - "tools/build_acsc_tamagawa_independent_inputs.py"
+      - "tools/run_acsc_tamagawa_python.py"
+      - "tools/compare_acsc_tamagawa_engines.py"
+      - "julia/acsc-tamagawa/**"
+      - "tools/validate_acsc_newform_reference.py"
+      - "theories/ACSC/ACSC_TAMAGAWA_INDEPENDENT_LOCAL_CLASSIFICATION_PROTOCOL_v0.1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  newform-anchor:
+    name: Revalidate the pinned 222-class LMFDB form-level anchor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download the immutable PR #19 222-record evidence bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: acsc-222-newform-acquisition-and-validation
+          run-id: 49064461594
+          repository: LcosmosS/S.T.A.R.-Labs
+          github-token: ${{ github.token }}
+          path: newform-acquisition
+      - name: Revalidate exact q-expansions and frozen file pins
+        run: |
+          python -m tools.validate_acsc_newform_reference \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --registry newform-acquisition/newform_reference.csv \
+            --manifest newform-acquisition/source_manifest.json \
+            --source-records-dir newform-acquisition/newform_source_records \
+            --output newform-acquisition/newform-match-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("newform-acquisition/newform-match-report.json").read_text())
+          assert report.get("status") == "FORM_LEVEL_MATCH_ONLY"
+          assert report.get("matched_curve_count") == 222
+          assert report.get("unresolved_or_failed_curve_count") == 0
+          assert not report.get("errors")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-local-certification-newform-anchor
+          path: newform-acquisition/
+          if-no-files-found: error
+          retention-days: 90
+
+  python-engine:
+    name: Execute the independent standard-library Python Tate engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the functional-equation test dependency
+        run: python -m pip install -r requirements-functional-equation.txt
+      - name: Compile and run Python Tate regression tests
+        run: |
+          python -m py_compile tools/acsc_tamagawa_python.py tools/build_acsc_tamagawa_independent_inputs.py tools/run_acsc_tamagawa_python.py
+          python -m unittest discover -s tests -p 'test_acsc_tamagawa_python.py' -v
+      - name: Build the pinned 1,560-row model-prime matrix
+        run: |
+          python -m tools.build_acsc_tamagawa_independent_inputs \
+            --output-csv independent-inputs.csv \
+            --output-metadata independent-inputs-metadata.json
+      - name: Run standalone Python Tate implementation
+        run: |
+          python -m tools.run_acsc_tamagawa_python \
+            --input independent-inputs.csv \
+            --metadata independent-inputs-metadata.json \
+            --output-csv python-local-results.csv \
+            --summary python-local-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-local-certification-python
+          path: |
+            independent-inputs.csv
+            independent-inputs-metadata.json
+            python-local-results.csv
+            python-local-summary.json
+          if-no-files-found: error
+          retention-days: 90
+
+  hecke-engine:
+    name: Execute the pinned Hecke.jl Tate implementation
+    runs-on: ubuntu-latest
+    needs: python-engine
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.10"
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-python
+      - name: Instantiate the pinned Hecke dependency lock
+        run: |
+          julia --project=julia/acsc-tamagawa -e '
+            using Pkg, TOML
+            manifest = TOML.parsefile("julia/acsc-tamagawa/Manifest.toml")
+            hecke = only(manifest["deps"]["Hecke"])
+            hecke["version"] == "0.41.4" || error("unexpected Hecke version")
+            hecke["repo-rev"] == "6db2ba3dcee80d76f98e945f6dc6a44394c5cc47" ||
+              error("Hecke manifest is not pinned to the reviewed source commit")
+            Pkg.instantiate()
+          '
+      - name: Run Hecke local Tate implementation
+        env:
+          ACSC_INPUT_CSV: independent-inputs.csv
+          ACSC_HECKE_CSV: hecke-local-results.csv
+        run: julia --project=julia/acsc-tamagawa julia/acsc-tamagawa/run_hecke.jl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-local-certification-hecke
+          path: |
+            hecke-local-results.csv
+            julia/acsc-tamagawa/Project.toml
+            julia/acsc-tamagawa/Manifest.toml
+          if-no-files-found: error
+          retention-days: 90
+
+  sage-generic:
+    name: Certify p-minimality and local classification with Sage generic Tate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: sagemath/sagemath:10.10
+      options: --user root
+    needs: [newform-anchor, python-engine]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-newform-anchor
+          path: newform-acquisition
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-python
+      - name: Record SageMath version
+        run: sage --version
+      - name: Run generic-local regression tests
+        run: sage -python -m unittest discover -s tests -p 'test_acsc_independent_local_certification.py' -v
+      - name: Run generic local minimality and classification across 1,560 rows
+        run: |
+          sage -python -m tools.acsc_independent_local_certification \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --registry newform-acquisition/newform_reference.csv \
+            --manifest newform-acquisition/source_manifest.json \
+            --validation-report newform-acquisition/newform-match-report.json \
+            --source-records-dir newform-acquisition/newform_source_records \
+            --input-csv independent-inputs.csv \
+            --input-metadata independent-inputs-metadata.json \
+            --output-csv sage-generic-local-certification.csv \
+            --p-minimality-csv p-minimality-certificates.csv \
+            --summary sage-generic-local-certification-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-local-certification-sage-generic
+          path: |
+            sage-generic-local-certification.csv
+            p-minimality-certificates.csv
+            sage-generic-local-certification-summary.json
+          if-no-files-found: error
+          retention-days: 90
+
+  compare:
+    name: Compare source-level f, tame epsilon, and wild residual row by row
+    runs-on: ubuntu-latest
+    needs: [newform-anchor, python-engine, hecke-engine, sage-generic]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-newform-anchor
+          path: newform-acquisition
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-python
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-hecke
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-local-certification-sage-generic
+      - name: Run pure-Python comparator regression tests
+        run: python -m unittest discover -s tests -p 'test_acsc_local_certification_comparator.py' -v
+      - name: Compare every component and ordered conductor tuple
+        run: |
+          python -m tools.compare_acsc_independent_local_certification \
+            --input independent-inputs.csv \
+            --python python-local-results.csv \
+            --hecke hecke-local-results.csv \
+            --sage sage-generic-local-certification.csv \
+            --minimality p-minimality-certificates.csv \
+            --registry newform-acquisition/newform_reference.csv \
+            --validation-report newform-acquisition/newform-match-report.json \
+            --manifest newform-acquisition/source_manifest.json \
+            --output independent-local-certification-comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-local-certification-comparison
+          path: independent-local-certification-comparison.json
+          if-no-files-found: error
+          retention-days: 90
