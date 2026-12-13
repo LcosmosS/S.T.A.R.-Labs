@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-METRIC-REDUCED-MINIMAL-001",
+  "status": "PASS_CANONICALIZATION_COHORT",
+  "verification_scope": {
+    "rational_isomorphism_classes": 222,
+    "representative_transformations_per_class": 3,
+    "representative_models_checked": 666,
+    "unique_canonical_coefficient_tuples": 222,
+    "distinct_class_pairs_with_positive_distance": 24531
+  },
+  "transformations": [
+    "identity",
+    "integral_translation",
+    "rational_affine"
+  ],
+  "metric": {
+    "name": "reduced-minimal-model signed-log coefficient metric",
+    "formula": "d_red(E,F)=||eta(c_red(E))-eta(c_red(F))||_2",
+    "eta": "eta(n)=sgn(n)*log(1+|n|), eta(0)=0",
+    "precision_bits": 128,
+    "pairwise_distance_minimum": "0.010614373864377165024043452882730251945",
+    "pairwise_distance_mean": "10.418507591109124008747333373708865616",
+    "pairwise_distance_maximum": "36.335895306387283719177437210445213092"
+  },
+  "provenance": {
+    "sage_version": "10.10",
+    "cohort_git_blob_sha256": "54e8521060596613b45831a70f1c31e708dbbbeabcd88edd8537c7dfecf84f49",
+    "target_scope_git_blob_sha256": "63356dc558a73370c7a264aecd01e109acba02f436c6f44a1e57159a6c582a24",
+    "implementation_sha256": "db71f5610bc09bc6dfad4fd824f05fa18174f4e74995e829a4e0944cac6db098",
+    "canonical_tuple_serialization_sha256": "df3ee95f702b0606807401c008e40d648eb9c462f5f0349dac6d23afab355870",
+    "report_sha256": "268d23e11b92781278b642e34be3e7944585086bbc24f61c2558e142472d460e"
+  },
+  "github_actions": {
+    "run_id": 49061770289,
+    "run_url": "https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49061770289",
+    "artifact_id": 16653962413,
+    "artifact_name": "acsc-independent-metric-canonicalization",
+    "artifact_compressed_size_bytes": 4009
+  },
+  "non_claims": [
+    "This verifies the reduced-minimal-model metric d_red only, not the distinct minimum-L-infinity-height metric d_W.",
+    "The construction depends on the selected reduced minimal Weierstrass normal form, signed-log transform, and Euclidean norm; it is not asserted to be a uniquely natural intrinsic metric on moduli.",
+    "The discrete topology is a property of the selected integer-coefficient encoding, not evidence of a physical or cosmological correspondence.",
+    "This certificate makes no ACSC signature change and establishes no physical correspondence."
+  ]
+}

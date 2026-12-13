@@ -1,0 +1,48 @@
+name: ACSC Bounded-Conductor Topology Audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/acsc-bounded-conductor.yml"
+      - "tools/acsc_bounded_conductor_audit.py"
+      - "tests/test_acsc_bounded_conductor_audit.py"
+      - "reports/ACSC-IMAGE-TOPOLOGY-001/bounded-conductor-cohort-audit.json"
+      - "theories/ACSC/ACSC_BOUNDED_CONDUCTOR_TOPOLOGY_v0.1.md"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bounded-conductor-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run bounded-conductor unit tests
+        run: python -m unittest discover -s tests -p 'test_acsc_bounded_conductor_audit.py' -v
+      - name: Recompute frozen cohort subfamily counts
+        run: |
+          python tools/acsc_bounded_conductor_audit.py \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --manifest data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json \
+            --output bounded-conductor-cohort-audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          generated = json.loads(Path("bounded-conductor-cohort-audit.json").read_text())
+          committed = json.loads(Path("reports/ACSC-IMAGE-TOPOLOGY-001/bounded-conductor-cohort-audit.json").read_text())
+          if generated != committed:
+              raise SystemExit("Committed bounded-conductor report is stale.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acsc-bounded-conductor-topology-audit
+          path: bounded-conductor-cohort-audit.json
+          if-no-files-found: error
+          retention-days: 90

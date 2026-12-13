@@ -217,3 +217,29 @@ Two bounded artifacts define the next mathematical and arithmetic work.
 2. **Wild conductor:** `theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md` specifies two independent evidence routes: (C) a source-pinned normalized newform registry with exact q-expansion matching through the Sturm bound plus independent local reduction classification; or (D) a direct local ramification-filtration certificate. Either complete route can resolve a row independently; completing both supplies a stronger cross-check. A global level/root-number check alone is not labeled independent Swan verification. The newform template is header-only until genuine source records are acquired.
 
 The frozen target remains 222 classes. There are 222 additive cases at `p=2` and 16 at `p=3` (the latter a subset). Every missing source record, ambiguous match, or uncertified finite-level stabilization remains unresolved. No p=2 or p=3 Swan value is promoted by this protocol.
+
+
+## ACSC image topology, independent metric, and wild-conductor execution
+
+The post-PR #18 work is divided into three separate artifacts and evidence tracks.
+
+1. **Independent wild-conductor evidence implementation.** Route C now has an exact weight-two q-expansion validator at `tools/validate_acsc_newform_reference.py`, with synthetic regression tests. The input contract is the frozen 222-class cohort and source-pinned LMFDB `mf_newforms` responses. A complete Sturm-bound match can produce only `FORM_LEVEL_MATCH_ONLY`. The 222 source responses have not been collected. Independent p-minimality, reduction-class/tame-term certification, and complete $(\epsilon_p,\delta_p,f_p)$ agreement with Python and Hecke are still required before any row can be promoted to `VERIFIED_NEWFORM_LEVEL`. Route D remains the separate direct ramification-filtration route.
+
+2. **ACSC image geometry.** The [image topology addendum](theories/ACSC/ACSC_IMAGE_TOPOLOGY_ADDENDUM_v0.1.md) proves that the full v0.1 feature image is locally finite, closed, and discrete in $\mathbb R^4$ under the inherited Euclidean topology. The proof uses bounded conductor on compact image subsets and Shafarevich finiteness. This does not make the original arithmetic domain discrete under an independently defined arithmetic topology, remove signature fibers, or establish a physical correspondence.
+
+3. **Independent source metric proposal.** The [independent metric proposal](theories/ACSC/ACSC_INDEPENDENT_METRIC_PROPOSAL_v0.1.md) defines $d_W$ from a minimal-model coefficient tuple selected by minimum coefficient height and a lexicographic tie-break. It is a candidate metric on rational-isomorphism classes and is mathematically distinct from the pullback pseudometric of $\mathcal A_0$. It is not uniquely natural or intrinsic. The canonicalizer, exact representative-invariance checks, and 222-class injectivity audit remain unimplemented.
+
+No new ACSC signature coordinate is introduced. The wild-conductor data registry remains header-only; no Swan result is promoted. The independent metric is not yet adopted as the project's preferred source metric. These tracks do not establish or assume an ACSC physical correspondence.
+
+
+### ACSC v0.1 geometry follow-up (PR #19)
+
+1. Preserve the locally-finite, closed, discrete image theorem and exact finite-cohort bounded-conductor counts; do not interpret the 222-row pilot as a complete conductor census.
+2. Completed for the frozen cohort: the separate reduced-minimal-model metric canonicalizer passed all 666 representative checks and 24,531 positive pairwise-distance checks. The minimum-height proposal d_W remains separate and unimplemented.
+3. Acquire LMFDB weight-two newform records through a pinned API query, then require exact coefficient agreement through the Sturm bound. Keep form-level matching separate from p-minimality and Swan certification.
+4. Only after these arithmetic evidence gates are reviewed should the cross-track definitions be expanded.
+
+
+### ACSC reduced minimal-model metric result
+
+The SageMath 10.10 canonicalizer passed against the pinned 222-class / 666-model cohort. See [verification summary](reports/ACSC-METRIC-REDUCED-MINIMAL-001/verification-summary.json) and [workflow artifact](https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49061770289). This verifies the reduced-minimal-model construction d_red only; it does not verify the minimum-height d_W proposal.
