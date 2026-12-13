@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-INDEPENDENT-LOCAL-CERTIFICATION-001",
+  "status": "AGREEMENT",
+  "workflow": {
+    "run_id": 49065620449,
+    "url": "https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49065620449",
+    "head_sha": "cea5fd93b5e7df380b51a243c358995df3b5184a973af93e912c45bc3489efc5",
+    "conclusion": "success"
+  },
+  "source_anchor": {
+    "provider": "LMFDB",
+    "collection": "mf_newforms",
+    "transport": "read-only PostgreSQL SQL mirror",
+    "database_snapshot_timestamp": "2026-12-13T03:31:27.550810+00:00",
+    "validation_status": "FORM_LEVEL_MATCH_ONLY",
+    "matched_curve_classes": 222,
+    "unique_newform_labels": 73,
+    "prior_acquisition_run": 49064461594,
+    "revalidation_in_pr20": "passed against the frozen cohort and target-scope pins"
+  },
+  "p_minimality": {
+    "engine": "SageMath 10.10 generic local_data/Tate algorithm",
+    "status": "PASS",
+    "identity_model_class_prime_certificates": 520,
+    "p2_identity_model_certificates": 222,
+    "criterion": [
+      "all five identity-model coefficients are p-integral at the tested prime",
+      "the input discriminant valuation equals the generic local minimum discriminant valuation",
+      "the returned generic local minimal model is p-integral",
+      "the generic minimum equals the frozen expected minimal-discriminant valuation"
+    ]
+  },
+  "local_classification": {
+    "status": "PASS_SAGE_GENERIC_LOCAL_CERTIFICATION",
+    "rational_isomorphism_classes": 222,
+    "representative_models": 666,
+    "model_prime_rows": 1560,
+    "representative_invariant_class_prime_groups": 520,
+    "invariants": [
+      "Kodaira symbol",
+      "reduction class",
+      "minimal-discriminant valuation",
+      "Tamagawa number",
+      "generic local conductor exponent"
+    ]
+  },
+  "componentwise_comparison": {
+    "status": "AGREEMENT",
+    "python_rows": 1560,
+    "hecke_rows": 1560,
+    "sage_generic_rows": 1560,
+    "total_rows_compared": 1560,
+    "disagreement_count": 0,
+    "fields": [
+      "Kodaira symbol",
+      "reduction class",
+      "minimal-discriminant valuation",
+      "Tamagawa number",
+      "tame epsilon_p",
+      "wild residual delta_p",
+      "total conductor exponent f_p",
+      "ordered tuple (epsilon_p,delta_p,f_p)"
+    ],
+    "route_c_decomposition": {
+      "total_f_p": "v_p(N_f), where N_f is the matched LMFDB newform level",
+      "tame_epsilon_p": "0 for good, 1 for multiplicative, 2 for additive, classified by Sage generic local data",
+      "wild_residual_delta_p": "f_p - epsilon_p",
+      "p_ge_5": "delta_p required to vanish"
+    }
+  },
+  "engines": {
+    "python": "standalone standard-library Python Tate implementation",
+    "hecke": "Hecke.jl 0.41.4, pinned to source revision 6db2ba3dcee80d76f98e945f6dc6a44394c5cc47",
+    "sage": "SageMath 10.10 generic local_data with proof=True and globally=True"
+  },
+  "artifacts": [
+    {
+      "name": "acsc-local-certification-newform-anchor",
+      "artifact_id": 16655821873
+    },
+    {
+      "name": "acsc-local-certification-python",
+      "artifact_id": 16655807270
+    },
+    {
+      "name": "acsc-local-certification-hecke",
+      "artifact_id": 16655233891
+    },
+    {
+      "name": "acsc-local-certification-sage-generic",
+      "artifact_id": 16655288256
+    },
+    {
+      "name": "acsc-local-certification-comparison",
+      "artifact_id": 16655797779
+    }
+  ],
+  "non_claims": [
+    "FORM_LEVEL_MATCH_ONLY is a source-channel form-identification result, not independent investigator replication.",
+    "Sage generic is a separate algorithm in SageMath, not a fourth CAS or independent investigator.",
+    "The p=2,3 Route C wild residual comes from the matched newform-level total exponent minus the generic-Sage tame term; it is not direct Route D ramification-filtration or Swan-integral evidence.",
+    "The 1,560-row matrix is derived from the frozen cohort and is not an independently acquired curve dataset.",
+    "No ACSC signature change, global injectivity theorem, or arithmetic-to-physical correspondence is authorized."
+  ]
+}
