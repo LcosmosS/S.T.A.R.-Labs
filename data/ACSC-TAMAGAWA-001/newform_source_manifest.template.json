@@ -8,13 +8,18 @@
     "api_documentation_url": "https://www.lmfdb.org/api/",
     "collection_documentation_url": "https://www.lmfdb.org/api/mf_newforms/",
     "source_data_role": "separate newform data channel; not independent investigator replication",
-    "exact_query_template": "https://www.lmfdb.org/api/mf_newforms/?level=i<N>&weight=i2&char_order=i1&char_degree=i1&dim=i1&_format=json&_offset=<offset>",
+    "exact_query_template": "SQL: SELECT label, level, weight, dim, char_orbit_label, char_order, char_degree, fricke_eigenval, traces FROM mf_newforms WHERE level = ANY($1) AND weight = 2 AND char_order = 1 AND char_degree = 1 AND dim = 1 ORDER BY level, label",
     "retrieval_timestamp_utc": null,
     "database_timestamp": null,
     "software_or_data_release": null,
-    "query_scope": "All dimension-one, trivial-character, weight-two newform orbits at each conductor represented in the frozen cohort; exact q-expansion through the weight-two Sturm bound chooses the match.",
+    "query_scope": "All dimension-one, trivial-character, weight-two newform orbits at the conductor levels represented in the frozen cohort; exact q-expansion through the weight-two Sturm bound selects a form.",
     "root_number_derivation": "For a trivial-character newform of weight k, the Fricke eigenvalue equals (-1)^(k/2) times the functional-equation sign; at k=2, root_number = -fricke_eigenval.",
-    "api_query_note": "LMFDB legacy API integer query values use a leading i prefix with no colon (for example i128); see https://www.lmfdb.org/api/."
+    "api_query_note": "LMFDB legacy API integer query values use a leading i prefix with no colon (for example i128); see https://www.lmfdb.org/api/.",
+    "retrieval_transport": "LMFDB read-only PostgreSQL SQL mirror (devmirror.lmfdb.xyz:5432/lmfdb)",
+    "sql_mirror_access_options_url": "https://www.lmfdb.org/api/options",
+    "sql_schema_documentation_url": "https://github.com/JohnCremona/CMFs/blob/master/PostgresSchema.md",
+    "raw_record_encoding": "canonical UTF-8 JSON serialization of selected PostgreSQL row fields; SHA-256 covers exact file bytes",
+    "api_fallback_note": "HTTP API requests were intercepted by reCAPTCHA from GitHub Actions; SQL mirror is the documented alternative transport."
   },
   "target": {
     "target_scope_path": "data/ACSC-TAMAGAWA-001/target_scope.json",

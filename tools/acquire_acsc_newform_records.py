@@ -13,6 +13,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -123,6 +124,84 @@ def fetch_level(level: int) -> list[tuple[dict[str, Any], bytes, str]]:
     else:
         raise RuntimeError(f"LMFDB query for conductor {level} reached the 10,000-record API ceiling")
     return candidates
+
+
+
+def normalize_sql_newform_row(row: dict[str, Any]) -> tuple[dict[str, Any], bytes]:
+    """Normalize one exact SQL row to integer-valued canonical JSON."""
+    required = ("label","level","weight","dim","char_orbit_label","char_order","char_degree","fricke_eigenval","traces")
+    missing = [field for field in required if field not in row]
+    if missing:
+        raise ValueError(f"SQL mirror row is missing fields: {missing}")
+    def integer(value: Any, field: str) -> int | None:
+        if value is None:
+            return None
+        parsed = int(value)
+        if value != parsed:
+            raise ValueError(f"SQL mirror field {field} is not integral: {value!r}")
+        return parsed
+    raw_traces = row["traces"]
+    if raw_traces is None:
+        traces = None
+    elif isinstance(raw_traces, (list, tuple)):
+        traces = [integer(value, f"traces[{i}]") for i,value in enumerate(raw_traces)]
+    else:
+        raise ValueError("SQL mirror field traces is not an array")
+    record = {
+        "label": str(row["label"]),
+        "level": integer(row["level"],"level"),
+        "weight": integer(row["weight"],"weight"),
+        "dim": integer(row["dim"],"dim"),
+        "char_orbit_label": row["char_orbit_label"],
+        "char_order": integer(row["char_order"],"char_order"),
+        "char_degree": integer(row["char_degree"],"char_degree"),
+        "fricke_eigenval": integer(row["fricke_eigenval"],"fricke_eigenval"),
+        "traces": traces,
+    }
+    raw=(json.dumps(record,sort_keys=True,separators=(",",":"))+"\n").encode("utf-8")
+    return record,raw
+
+
+def fetch_sql_mirror(levels: list[int]) -> tuple[dict[int,list[tuple[dict[str,Any],bytes,str]]],str]:
+    """Read data from LMFDB's published read-only PostgreSQL mirror."""
+    try:
+        import psycopg
+        from psycopg.rows import dict_row
+    except ImportError as exc:
+        raise RuntimeError("psycopg[binary] is required for LMFDB SQL-mirror acquisition") from exc
+    host=os.environ.get("LMFDB_SQL_HOST","devmirror.lmfdb.xyz")
+    port=int(os.environ.get("LMFDB_SQL_PORT","5432"))
+    database=os.environ.get("LMFDB_SQL_DATABASE","lmfdb")
+    user=os.environ.get("LMFDB_SQL_USER","lmfdb")
+    password=os.environ.get("LMFDB_SQL_PASSWORD","lmfdb")
+    sslmode=os.environ.get("LMFDB_SQL_SSLMODE","prefer")
+    query="""
+        SELECT label, level, weight, dim, char_orbit_label,
+               char_order, char_degree, fricke_eigenval, traces
+        FROM mf_newforms
+        WHERE level = ANY(%s)
+          AND weight = 2
+          AND char_order = 1
+          AND char_degree = 1
+          AND dim = 1
+        ORDER BY level, label
+    """
+    grouped={int(level):[] for level in levels}
+    with psycopg.connect(host=host,port=port,dbname=database,user=user,password=password,
+                         sslmode=sslmode,connect_timeout=30,
+                         application_name="STAR-Labs-ACSC-Newform-Acquisition",
+                         row_factory=dict_row) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT CURRENT_TIMESTAMP AS mirror_snapshot_timestamp")
+            snapshot=cursor.fetchone()["mirror_snapshot_timestamp"]
+            cursor.execute(query,(levels,))
+            for sql_row in cursor.fetchall():
+                record,raw=normalize_sql_newform_row(dict(sql_row))
+                level=int(record["level"])
+                page="https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/"+urllib.parse.quote(record["label"],safe=".")
+                grouped.setdefault(level,[]).append((record,raw,page))
+    timestamp=snapshot.isoformat() if hasattr(snapshot,"isoformat") else str(snapshot)
+    return grouped,timestamp
 
 
 def row_template(curve: dict[str, Any], level: int) -> dict[str, str]:
@@ -246,13 +325,13 @@ def main() -> int:
     levels = sorted({int(c["core_signature"]["conductor"]) for c in curves})
     candidates_by_level: dict[int, list[tuple[dict[str, Any], bytes, str]]] = {}
     level_errors: dict[int, str] = {}
-    for level in levels:
-        try:
-            candidates_by_level[level] = fetch_level(level)
-        except Exception as exc:
+    mirror_snapshot_timestamp = None
+    try:
+        candidates_by_level, mirror_snapshot_timestamp = fetch_sql_mirror(levels)
+    except Exception as exc:
+        for level in levels:
             candidates_by_level[level] = []
-            level_errors[level] = str(exc)
-        time.sleep(0.2)
+            level_errors[level] = f"LMFDB SQL mirror acquisition failed: {exc}"
 
     registry_rows: list[dict[str, str]] = []
     unresolved: list[dict[str, str]] = []
@@ -287,9 +366,15 @@ def main() -> int:
 
     manifest["status"] = "ACQUIRED_PENDING_VALIDATION" if acquired_curves == expected else "ACQUISITION_INCOMPLETE"
     manifest["source"]["retrieval_timestamp_utc"] = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
-    manifest["source"]["database_timestamp"] = None
+    manifest["source"]["database_timestamp"] = mirror_snapshot_timestamp
     manifest["source"]["software_or_data_release"] = None
-    manifest["source"]["query_scope"] = "weight=2, char_order=1, char_degree=1, dim=1, filtered by exact level; exact q-expansion through Sturm bound selects a form"
+    manifest["source"]["retrieval_transport"] = "LMFDB read-only PostgreSQL SQL mirror"
+    manifest["source"]["sql_mirror_host"] = os.environ.get("LMFDB_SQL_HOST", "devmirror.lmfdb.xyz")
+    manifest["source"]["sql_mirror_database"] = os.environ.get("LMFDB_SQL_DATABASE", "lmfdb")
+    manifest["source"]["sql_table"] = "mf_newforms"
+    manifest["source"]["sql_query"] = "SELECT label, level, weight, dim, char_orbit_label, char_order, char_degree, fricke_eigenval, traces FROM mf_newforms WHERE level = ANY($1) AND weight = 2 AND char_order = 1 AND char_degree = 1 AND dim = 1 ORDER BY level, label"
+    manifest["source"]["raw_record_encoding"] = "canonical UTF-8 JSON serialization of the selected PostgreSQL row fields; SHA-256 covers the exact file bytes"
+    manifest["source"]["query_scope"] = "All dimension-one, trivial-character, weight-two newform orbits at the conductor levels represented in the frozen cohort; exact q-expansion through the weight-two Sturm bound selects a form."
     manifest["source"]["root_number_derivation"] = "weight 2, trivial character: root_number = -fricke_eigenval"
     manifest["target"]["cohort_path"] = args.cohort.as_posix()
     manifest["target"]["cohort_git_blob_sha256"] = git_blob_sha256(cohort_raw)
@@ -309,14 +394,16 @@ def main() -> int:
         "expected_curve_count": expected,
         "acquired_curve_record_count": acquired_curves,
         "unique_newform_count": len(acquired_forms),
-        "level_query_count": len(levels),
+        "target_conductor_count": len(levels),
+        "database_query_count": 1 if mirror_snapshot_timestamp is not None else 0,
+        "mirror_snapshot_timestamp": mirror_snapshot_timestamp,
         "levels": levels,
         "level_query_errors": {str(k): v for k, v in sorted(level_errors.items())},
         "unresolved": unresolved,
         "registry_path": registry_path.as_posix(),
         "manifest_path": manifest_path.as_posix(),
         "source_records_dir": records_dir.as_posix(),
-        "source": "LMFDB mf_newforms API; exact API response pages preserved per curve label",
+        "source": "LMFDB read-only PostgreSQL mirror, table mf_newforms; canonical selected source rows preserved per curve label",
         "non_claims": [
             "Acquisition is not validation; run the exact Sturm-bound validator separately.",
             "LMFDB is a distinct data channel, not independent investigator replication.",
@@ -326,7 +413,7 @@ def main() -> int:
     (args.output_dir / "acquisition-report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    print(json.dumps({k: report[k] for k in ("status", "expected_curve_count", "acquired_curve_record_count", "unique_newform_count", "level_query_count")}, sort_keys=True))
+    print(json.dumps({k: report[k] for k in ("status", "expected_curve_count", "acquired_curve_record_count", "unique_newform_count", "database_query_count")}, sort_keys=True))
     return 0
 
 
