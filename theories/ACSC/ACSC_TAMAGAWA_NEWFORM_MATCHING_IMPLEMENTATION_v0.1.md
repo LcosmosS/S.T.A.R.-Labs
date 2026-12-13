@@ -24,11 +24,11 @@ The target remains exactly the 222 labels in:
 
 The expected target-scope Git blob IDs remain those already pinned by the independent Python/Hecke input builder. The tool does not query for additional curve labels or replace the cohort.
 
-For each target curve label L, preserve the unmodified JSON response from the LMFDB mf_newforms API at:
+For each target curve label L, preserve the canonical UTF-8 JSON serialization of the selected LMFDB `mf_newforms` PostgreSQL row at:
 
     data/ACSC-TAMAGAWA-001/newform_source_records/L.json
 
-The corresponding newform_reference.csv row records the exact HTTPS request URL and SHA-256 of the raw response. The source response must contain one selected mf_newforms record with:
+The corresponding `newform_reference.csv` row records the LMFDB form URL as a human-readable source locator and the SHA-256 of the canonical source-row JSON bytes. The source response must contain one selected mf_newforms record with:
 
 - label: the normalized newform label;
 - level: the source-reported level;
@@ -112,13 +112,21 @@ A mismatch, missing source record, short trace vector, invalid character, non-ra
 
 ## 5. Execution
 
-After collecting the 222 raw source responses and populating newform_reference.csv, run:
+The reproducible path starts by acquiring the exact frozen inputs against the template pins, then validates the generated registry using the populated manifest emitted by that acquisition. Run both commands from the repository root:
 
-    python tools/validate_acsc_newform_reference.py \
+    python -m tools.acquire_acsc_newform_records \
       --cohort data/ACSC-TORSION-001/representative_cohort.json \
-      --registry data/ACSC-TAMAGAWA-001/newform_reference.csv \
-      --source-records-dir data/ACSC-TAMAGAWA-001/newform_source_records \
-      --output reports/ACSC-TAMAGAWA-001/newform-match-report.json
+      --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+      --manifest-template data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json \
+      --output-dir newform-acquisition
+
+    python -m tools.validate_acsc_newform_reference \
+      --cohort data/ACSC-TORSION-001/representative_cohort.json \
+      --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+      --registry newform-acquisition/newform_reference.csv \
+      --manifest newform-acquisition/source_manifest.json \
+      --source-records-dir newform-acquisition/newform_source_records \
+      --output newform-acquisition/newform-match-report.json
 
 The unit tests use a synthetic one-curve fixture to exercise Sturm-bound arithmetic, coefficient reconstruction, hash validation, and fail-closed mismatch handling. The synthetic fixture is test data only and is not an ACSC registry record.
 
@@ -126,7 +134,7 @@ The unit tests use a synthetic one-curve fixture to exercise Sturm-bound arithme
 
 A complete 222-row exact coefficient match is only the form-identification layer. Before any row can be marked VERIFIED_NEWFORM_LEVEL, the evidence bundle must additionally include:
 
-1. A source manifest with raw-response hashes, retrieval timestamps, exact queries, source release/update information, and the complete normalized registry-file SHA-256 stored outside the registry.
+1. A source manifest with canonical source-row hashes, retrieval and database snapshot timestamps, exact SQL query, source release/update information when published, and the complete normalized registry-file SHA-256 stored outside the registry.
 2. A separately sourced exact root number when the optional functional-equation check is used.
 3. A p-minimality certificate for the local model at each relevant prime, produced independently of the Python/Hecke Tate outputs and with the exact model and invariants recorded.
 4. An independent reduction-classification certificate establishing the tame term $\epsilon_p$.

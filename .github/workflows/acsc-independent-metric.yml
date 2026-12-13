@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: acsc-independent-metric-\u0024{{ github.event.pull_request.number || github.ref }}
+  group: acsc-independent-metric-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   verify-canonicalizer:

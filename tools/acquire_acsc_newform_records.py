@@ -204,6 +204,48 @@ def fetch_sql_mirror(levels: list[int]) -> tuple[dict[int,list[tuple[dict[str,An
     return grouped,timestamp
 
 
+
+def verify_frozen_acquisition_inputs(
+    manifest: Any,
+    *,
+    cohort_path: str,
+    cohort_raw: bytes,
+    target_scope_path: str,
+    target_scope_raw: bytes,
+) -> int:
+    """Verify the original template pins before cohort/scope parsing or acquisition."""
+    if not isinstance(manifest, dict):
+        raise ValueError("source manifest must be a JSON object")
+    target = manifest.get("target")
+    if not isinstance(target, dict):
+        raise ValueError("source manifest target must be a JSON object")
+
+    path_checks = (
+        ("cohort_path", cohort_path, target.get("cohort_path")),
+        ("target_scope_path", target_scope_path, target.get("target_scope_path")),
+    )
+    for field, supplied, pinned in path_checks:
+        if not isinstance(pinned, str) or supplied != pinned:
+            raise ValueError(f"{field} differs from the frozen source-manifest pin")
+
+    digest_checks = (
+        ("cohort", cohort_raw, target.get("cohort_git_blob_sha256")),
+        ("target scope", target_scope_raw, target.get("target_scope_git_blob_sha256")),
+    )
+    for label, raw, pinned in digest_checks:
+        if not isinstance(pinned, str) or len(pinned) != 64 or any(ch not in "0123456789abcdef" for ch in pinned):
+            raise ValueError(f"source manifest has no valid frozen {label} Git-blob SHA-256")
+        actual = git_blob_sha256(raw)
+        if actual != pinned:
+            raise ValueError(
+                f"frozen {label} Git-blob SHA-256 mismatch: expected {pinned}, got {actual}"
+            )
+
+    expected = target.get("expected_curve_rows")
+    if isinstance(expected, bool) or not isinstance(expected, int) or expected <= 0:
+        raise ValueError("source manifest target.expected_curve_rows must be a positive integer")
+    return expected
+
 def row_template(curve: dict[str, Any], level: int) -> dict[str, str]:
     return {
         "curve_label": str(curve["label"]),
@@ -309,13 +351,27 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("newform-acquisition"))
     args = parser.parse_args()
 
+    # Verify the immutable template pins before parsing either data file.
+    manifest = json.loads(args.manifest_template.read_text(encoding="utf-8"))
     cohort_raw = args.cohort.read_bytes()
     scope_raw = args.target_scope.read_bytes()
+    expected = verify_frozen_acquisition_inputs(
+        manifest,
+        cohort_path=args.cohort.as_posix(),
+        cohort_raw=cohort_raw,
+        target_scope_path=args.target_scope.as_posix(),
+        target_scope_raw=scope_raw,
+    )
     cohort = json.loads(cohort_raw.decode("utf-8"))
     scope = json.loads(scope_raw.decode("utf-8"))
-    manifest = json.loads(args.manifest_template.read_text(encoding="utf-8"))
+    if not isinstance(cohort, dict):
+        raise SystemExit("frozen cohort must be a JSON object")
+    if not isinstance(scope, dict):
+        raise SystemExit("target scope must be a JSON object")
     curves = cohort.get("curves", [])
-    expected = int(manifest["target"]["expected_curve_rows"])
+    scope_expected = scope.get("expected_counts", {})
+    if not isinstance(scope_expected, dict) or scope_expected.get("rational_isomorphism_classes") != expected:
+        raise SystemExit("target-scope expected class count differs from the pinned source manifest")
     if len(curves) != expected or len({str(c["label"]) for c in curves}) != expected:
         raise SystemExit(f"frozen cohort must contain exactly {expected} unique curve labels")
 
@@ -376,10 +432,8 @@ def main() -> int:
     manifest["source"]["raw_record_encoding"] = "canonical UTF-8 JSON serialization of the selected PostgreSQL row fields; SHA-256 covers the exact file bytes"
     manifest["source"]["query_scope"] = "All dimension-one, trivial-character, weight-two newform orbits at the conductor levels represented in the frozen cohort; exact q-expansion through the weight-two Sturm bound selects a form."
     manifest["source"]["root_number_derivation"] = "weight 2, trivial character: root_number = -fricke_eigenval"
-    manifest["target"]["cohort_path"] = args.cohort.as_posix()
-    manifest["target"]["cohort_git_blob_sha256"] = git_blob_sha256(cohort_raw)
-    manifest["target"]["target_scope_path"] = args.target_scope.as_posix()
-    manifest["target"]["target_scope_git_blob_sha256"] = git_blob_sha256(scope_raw)
+    # The cohort and target-scope paths/digests above are immutable template pins.
+    # Do not replace them with hashes calculated from caller-supplied inputs.
     manifest["target"]["raw_source_record_path_pattern"] = records_dir.as_posix() + "/<curve_label>.json"
     manifest["integrity"]["normalized_registry_path"] = registry_path.as_posix()
     manifest["integrity"]["normalized_registry_sha256"] = sha256(registry_raw)

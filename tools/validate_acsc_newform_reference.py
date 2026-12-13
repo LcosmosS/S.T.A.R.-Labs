@@ -55,9 +55,15 @@ def verify_pinned_inputs(
     registry_path: str,
     registry_raw: bytes,
 ) -> None:
-    """Fail closed unless all parsed inputs match the manifest's frozen pins."""
-    target = manifest.get("target", {})
-    integrity = manifest.get("integrity", {})
+    """Fail closed unless manifest containers and all pinned inputs are valid."""
+    if not isinstance(manifest, dict):
+        raise ValidationError("source manifest must be a JSON object")
+    target = manifest.get("target")
+    integrity = manifest.get("integrity")
+    if not isinstance(target, dict):
+        raise ValidationError("source manifest target must be a JSON object")
+    if not isinstance(integrity, dict):
+        raise ValidationError("source manifest integrity must be a JSON object")
     checks = (
         ("cohort_path", cohort_path, target.get("cohort_path")),
         ("target_scope_path", target_scope_path, target.get("target_scope_path")),

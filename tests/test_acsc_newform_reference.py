@@ -205,6 +205,44 @@ class NewformReferenceTests(unittest.TestCase):
                 registry_raw=registry_raw,
             )
 
+    def test_manifest_and_nested_containers_must_be_objects(self):
+        cohort_raw = b'{"curves":[]}'
+        scope_raw = b'{"scope":"frozen"}'
+        registry_raw = (",".join(REGISTRY_COLUMNS) + "\\n").encode("utf-8")
+        valid_target = {
+            "cohort_path": "cohort.json",
+            "cohort_git_blob_sha256": git_blob_sha256(cohort_raw),
+            "target_scope_path": "target_scope.json",
+            "target_scope_git_blob_sha256": git_blob_sha256(scope_raw),
+        }
+        valid_integrity = {
+            "normalized_registry_path": "registry.csv",
+            "normalized_registry_git_blob_sha256": git_blob_sha256(registry_raw),
+            "normalized_registry_sha256": sha256(registry_raw),
+        }
+        manifests = [
+            [],
+            {"target": [], "integrity": valid_integrity},
+            {"target": valid_target, "integrity": []},
+        ]
+        expected_messages = [
+            "source manifest must be a JSON object",
+            "source manifest target must be a JSON object",
+            "source manifest integrity must be a JSON object",
+        ]
+        for manifest, message in zip(manifests, expected_messages):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_pinned_inputs(
+                        manifest,
+                        cohort_path="cohort.json",
+                        cohort_raw=cohort_raw,
+                        target_scope_path="target_scope.json",
+                        target_scope_raw=scope_raw,
+                        registry_path="registry.csv",
+                        registry_raw=registry_raw,
+                    )
+
     def test_cli_overwrites_stale_success_report_with_unresolved(self):
         cohort, _, _, _ = fixture()
         with tempfile.TemporaryDirectory() as temp:
@@ -250,6 +288,17 @@ class NewformReferenceTests(unittest.TestCase):
             self.assertEqual(exit_code, 1)
             self.assertEqual(report["status"], "UNRESOLVED")
             self.assertIn("cohort must contain", report["errors"][0]["error"])
+
+
+            # A syntactically valid JSON list is not a valid manifest object.
+            manifest_path.write_text("[]", encoding="utf-8")
+            output_path.write_text('{"status":"FORM_LEVEL_MATCH_ONLY"}', encoding="utf-8")
+            with patch("sys.argv", argv):
+                exit_code = main()
+            report = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(exit_code, 1)
+            self.assertEqual(report["status"], "UNRESOLVED")
+            self.assertIn("source manifest must be a JSON object", report["errors"][0]["error"])
 
 
 if __name__ == "__main__":
