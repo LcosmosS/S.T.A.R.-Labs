@@ -1,0 +1,176 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-IMAGE-TOPOLOGY-BOUNDED-CONDUCTOR-001",
+  "status": "FROZEN_COHORT_SUBFAMILY_COUNTS",
+  "source": {
+    "path": "data/ACSC-TORSION-001/representative_cohort.json",
+    "git_blob_sha256": "54e8521060596613b45831a70f1c31e708dbbbeabcd88edd8537c7dfecf84f49",
+    "scope": "222 distinct rational-isomorphism classes in the frozen 111-collision-pair cohort; not a complete enumeration by conductor"
+  },
+  "overall": {
+    "rational_isomorphism_classes": 222,
+    "isogeny_classes": 73,
+    "distinct_conductors": 24,
+    "min_conductor": 32,
+    "max_conductor": 960
+  },
+  "thresholds": [
+    {
+      "conductor_le": 128,
+      "rational_isomorphism_classes": 16,
+      "isogeny_classes": 6,
+      "distinct_conductors": 4
+    },
+    {
+      "conductor_le": 192,
+      "rational_isomorphism_classes": 28,
+      "isogeny_classes": 8,
+      "distinct_conductors": 5
+    },
+    {
+      "conductor_le": 256,
+      "rational_isomorphism_classes": 28,
+      "isogeny_classes": 8,
+      "distinct_conductors": 5
+    },
+    {
+      "conductor_le": 384,
+      "rational_isomorphism_classes": 44,
+      "isogeny_classes": 17,
+      "distinct_conductors": 9
+    },
+    {
+      "conductor_le": 512,
+      "rational_isomorphism_classes": 84,
+      "isogeny_classes": 27,
+      "distinct_conductors": 11
+    },
+    {
+      "conductor_le": 640,
+      "rational_isomorphism_classes": 112,
+      "isogeny_classes": 40,
+      "distinct_conductors": 15
+    },
+    {
+      "conductor_le": 768,
+      "rational_isomorphism_classes": 156,
+      "isogeny_classes": 54,
+      "distinct_conductors": 18
+    },
+    {
+      "conductor_le": 960,
+      "rational_isomorphism_classes": 222,
+      "isogeny_classes": 73,
+      "distinct_conductors": 24
+    },
+    {
+      "conductor_le": 1024,
+      "rational_isomorphism_classes": 222,
+      "isogeny_classes": 73,
+      "distinct_conductors": 24
+    }
+  ],
+  "conductor_distribution": [
+    {
+      "conductor": 32,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 64,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 96,
+      "rational_isomorphism_classes": 8
+    },
+    {
+      "conductor": 128,
+      "rational_isomorphism_classes": 4
+    },
+    {
+      "conductor": 192,
+      "rational_isomorphism_classes": 12
+    },
+    {
+      "conductor": 288,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 320,
+      "rational_isomorphism_classes": 4
+    },
+    {
+      "conductor": 352,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 384,
+      "rational_isomorphism_classes": 8
+    },
+    {
+      "conductor": 448,
+      "rational_isomorphism_classes": 24
+    },
+    {
+      "conductor": 480,
+      "rational_isomorphism_classes": 16
+    },
+    {
+      "conductor": 544,
+      "rational_isomorphism_classes": 8
+    },
+    {
+      "conductor": 576,
+      "rational_isomorphism_classes": 10
+    },
+    {
+      "conductor": 608,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 640,
+      "rational_isomorphism_classes": 8
+    },
+    {
+      "conductor": 672,
+      "rational_isomorphism_classes": 16
+    },
+    {
+      "conductor": 704,
+      "rational_isomorphism_classes": 12
+    },
+    {
+      "conductor": 768,
+      "rational_isomorphism_classes": 16
+    },
+    {
+      "conductor": 800,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 832,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 864,
+      "rational_isomorphism_classes": 4
+    },
+    {
+      "conductor": 896,
+      "rational_isomorphism_classes": 4
+    },
+    {
+      "conductor": 928,
+      "rational_isomorphism_classes": 2
+    },
+    {
+      "conductor": 960,
+      "rational_isomorphism_classes": 52
+    }
+  ],
+  "non_claims": [
+    "Counts describe only the frozen pilot cohort; they are not global elliptic-curve counts up to the stated conductors.",
+    "Global finiteness of the full bounded-conductor subfamily follows separately from Shafarevich finiteness.",
+    "No ACSC signature update or physical correspondence is authorized."
+  ]
+}
