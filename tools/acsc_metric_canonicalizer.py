@@ -4,7 +4,8 @@ from __future__ import annotations
 import argparse, hashlib, json
 from pathlib import Path
 from typing import Any
-from sage.all import EllipticCurve, QQ, RealField, SAGE_VERSION
+from sage.all import EllipticCurve, QQ, RealField
+from sage.env import SAGE_VERSION
 from tools.validate_acsc_newform_reference import git_blob_sha256
 
 def transform_ainvs(ainvs: list[Any], spec: dict[str, str]) -> tuple[Any, ...]:
