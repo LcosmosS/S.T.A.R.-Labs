@@ -192,3 +192,8 @@ The separate reduced-minimal-model coefficient metric d_red passed its SageMath 
 ### Verified independent local certification (PR #20)
 
 Workflow 49065620449 passed end-to-end: 520 identity-model class/prime p-minimality certificates passed, including 222 p=2 cases; 520 class/prime local classifications were invariant across the three representatives; and all 1,560 local rows agreed componentwise across Python, Hecke 0.41.4, and SageMath 10.10 generic Tate. See reports/ACSC-TAMAGAWA-001/independent-local-certification-summary.json. The p=2,3 wild term in this result is `delta_p^{C,res}=v_p(N_f)-epsilon_p^{Sage,generic}`, not a separately evaluated Swan integral. Route D remains a separate project and has not been executed.
+
+
+## Route D Swan finite-torsion pilot
+
+PR #22 introduces a predeclared Route D computation pilot. It attempts the wild Swan term directly from the exact division fields Q(E[3]) at p=2 and Q(E[2]) at p=3, using exact local lower ramification groups and the representation action on E[ell]. A mathematically stated pro-p/pro-ell argument is used to justify why the selected finite quotient captures the wild image. The tame inertia term and full conductor tuple are deliberately left unresolved. The pilot does not use or upgrade the Route C residual. See [pilot protocol](theories/ACSC/ACSC_ROUTE_D_SWAN_PILOT_v0.1.md), [predeclared scope](data/ACSC-TAMAGAWA-001/route_d_pilot_scope.json), and the [aggregate evidence report](reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json).

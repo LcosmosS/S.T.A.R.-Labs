@@ -249,7 +249,7 @@ The SageMath 10.10 canonicalizer passed against the pinned 222-class / 666-model
 
 Workflow 49065620449 passed all jobs. SageMath 10.10 generic Tate issued 520 passing identity-model class/prime p-minimality certificates, including 222 at p=2; generic local classification was invariant across all 520 class/prime groups. The comparator checked all 1,560 model/prime keys across Python, Hecke 0.41.4 and Sage generic, including Kodaira/reduction class, minimal-discriminant valuation, Tamagawa number, and the ordered (epsilon_p,delta_p,f_p) tuple: status AGREEMENT, zero disagreements. See reports/ACSC-TAMAGAWA-001/independent-local-certification-summary.json. The Route C wild residual at p=2,3 is not a direct Route D ramification-filtration certificate.
 
-### Route D — separate direct Swan-conductor project (not executed)
+### Route D — direct Swan-conductor pilot (PR #22; full tuple unresolved)
 
 Route D is not a relabeling or post-processing of the PR #20 Route C residual. It requires a separate per-curve/per-prime evidence package for each claimed p=2 or p=3 row:
 
@@ -259,4 +259,4 @@ Route D is not a relabeling or post-processing of the PR #20 Route C residual. I
 4. Ramification filtration: certified lower and/or upper ramification groups, numbering convention, Herbrand conversion where needed, breaks, subgroup orders, and invariant dimensions.
 5. Swan calculation: an exact, reconstructible sum/integral with each rational contribution and the resulting `delta_p^{D,Swan}`; finite-level stabilization must have a mathematical capture/bound certificate.
 
-No Route D local-field dataset, representation-action certificate, ramification filtration, or separately evaluated Swan integral is claimed by PR #20. A row remains `UNRESOLVED` for Route D until every required input and calculation is independently archived and validated. The PR #20 Route C residual remains unchanged and is not upgraded by this specification.
+PR #22 adds a finite-torsion pilot on three predeclared curves and both p=2,3. It constructs Q(E[3]) at p=2 and Q(E[2]) at p=3, records the local decomposition/inertia and lower ramification groups, and attempts an exact Swan-only calculation using the faithful wild action on E[ell]. The pro-p/pro-ell kernel argument plus p-group averaging is the finite-level capture proof; this is not empirical stabilization. The tame term is deliberately not certified, and every complete conductor row remains `UNRESOLVED`. The aggregate has all 444 frozen curve/prime rows, with out-of-pilot rows explicitly unresolved. The PR #20 Route C residual remains unchanged and is not used in this computation.

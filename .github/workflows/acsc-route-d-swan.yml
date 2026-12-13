@@ -1,0 +1,128 @@
+name: ACSC Route D Swan finite-torsion pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/acsc-route-d-swan.yml"
+      - "tools/run_acsc_route_d_swan.py"
+      - "tests/test_acsc_route_d_swan.py"
+      - "theories/ACSC/ACSC_ROUTE_D_SWAN_PILOT_v0.1.md"
+      - "data/ACSC-TAMAGAWA-001/route_d_pilot_scope.json"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-TAMAGAWA-001/target_scope.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: acsc-route-d-swan-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  route-d-swan:
+    name: Compute exact Swan-only pilot in SageMath 10.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: sagemath/sagemath:10.10
+      options: --user root
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record pinned environment
+        run: |
+          sage --version
+          sage -python -c "import sys; print('Python', sys.version)"
+      - name: Compile runner and execute pure-Python regression tests
+        run: |
+          sage -python -m py_compile tools/run_acsc_route_d_swan.py tests/test_acsc_route_d_swan.py
+          sage -python -m unittest discover -s tests -p 'test_acsc_route_d_swan.py' -v
+      - name: Attempt Route D Swan calculation and produce the 444-row aggregate
+        env:
+          ACSC_CODE_COMMIT_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          sage -python tools/run_acsc_route_d_swan.py \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --pilot-scope data/ACSC-TAMAGAWA-001/route_d_pilot_scope.json \
+            --output reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json \
+            --certificate-dir data/ACSC-TAMAGAWA-001/wild_ramification_certificates
+      - name: Validate row coverage and certification boundary
+        run: |
+          sage -python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json").read_text())
+          rows = report["rows"]
+          keys = [(row["curve_label"], row["p"]) for row in rows]
+          assert len(rows) == 444 and len(set(keys)) == 444
+          assert report["scope"]["curve_count"] == 222
+          assert report["scope"]["aggregate_row_count"] == 444
+          assert report["summary"]["attempted_rows"] == 6
+          assert report["summary"]["swan_term_certified_rows"] + report["summary"]["unresolved_attempted_rows"] == 6
+          assert report["summary"]["full_route_d_rows_verified"] == 0
+          assert report["summary"]["full_route_d_rows_unresolved"] == 444
+          assert all(row["full_route_d_row_status"] == "UNRESOLVED" for row in rows)
+          assert all(row["swan_status"] in {"UNRESOLVED", "SWAN_TERM_CERTIFIED_TAME_UNRESOLVED"} for row in rows)
+          certs = list(Path("data/ACSC-TAMAGAWA-001/wild_ramification_certificates").glob("*.json"))
+          assert len(certs) == 6
+          print(json.dumps(report["summary"], sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acsc-route-d-swan-pilot
+          path: |
+            reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json
+            data/ACSC-TAMAGAWA-001/wild_ramification_certificates/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-route-d-evidence:
+    name: Preserve generated evidence on the PR branch
+    needs: route-d-swan
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: \${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: acsc-route-d-swan-pilot
+          path: route-d-output
+      - name: Commit only output from the unchanged computation head
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GH_BRANCH: \${{ github.head_ref }}
+          GH_COMPUTATION_SHA: \${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin "refs/heads/$GH_BRANCH"
+          BRANCH_SHA="$(git rev-parse FETCH_HEAD)"
+          if [[ "$BRANCH_SHA" != "$GH_COMPUTATION_SHA" ]]; then
+            echo "PR head moved during computation; artifact is preserved but stale output will not be pushed." >&2
+            exit 1
+          fi
+          mkdir -p reports/ACSC-TAMAGAWA-001 data/ACSC-TAMAGAWA-001/wild_ramification_certificates
+          cp route-d-output/reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json reports/ACSC-TAMAGAWA-001/
+          cp route-d-output/data/ACSC-TAMAGAWA-001/wild_ramification_certificates/*.json data/ACSC-TAMAGAWA-001/wild_ramification_certificates/
+          git add reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json data/ACSC-TAMAGAWA-001/wild_ramification_certificates/
+          if git diff --cached --quiet; then
+            echo "Generated report already matches the branch."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record Route D Swan pilot execution output"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH_HEADER" \
+            git push origin "HEAD:refs/heads/$GH_BRANCH"
