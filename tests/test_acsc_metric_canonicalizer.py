@@ -1,8 +1,19 @@
 from __future__ import annotations
 import unittest
-from sage.all import EllipticCurve, QQ, RealField
-from tools.acsc_metric_canonicalizer import canonical_minimal_coefficients, metric_distance, signed_log, transform_ainvs
 
+try:
+    from sage.all import EllipticCurve, QQ, RealField
+    from tools.acsc_metric_canonicalizer import (
+        canonical_minimal_coefficients,
+        metric_distance,
+        signed_log,
+        transform_ainvs,
+    )
+    SAGE_AVAILABLE = True
+except ImportError:
+    SAGE_AVAILABLE = False
+
+@unittest.skipUnless(SAGE_AVAILABLE, "SageMath is required for canonicalizer tests")
 class ACSCMetricCanonicalizerTests(unittest.TestCase):
     def test_frozen_transformations_have_one_canonical_model(self):
         base=[0,0,0,-1,0]
@@ -22,4 +33,5 @@ class ACSCMetricCanonicalizerTests(unittest.TestCase):
         left=canonical_minimal_coefficients([0,0,0,-1,0])
         right=canonical_minimal_coefficients([0,0,0,-11,0])
         self.assertGreater(metric_distance(left,right,R),0)
+
 if __name__=="__main__": unittest.main()
