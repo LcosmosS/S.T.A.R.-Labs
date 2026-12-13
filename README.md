@@ -174,3 +174,11 @@ The [independent metric proposal](theories/ACSC/ACSC_INDEPENDENT_METRIC_PROPOSAL
 The [exact newform matching implementation](theories/ACSC/ACSC_TAMAGAWA_NEWFORM_MATCHING_IMPLEMENTATION_v0.1.md) adds a source-pinned validation path for Route C of the wild-conductor protocol. It compares exact weight-two q-expansions through the Sturm bound using LMFDB mf_newforms records and the frozen 222-class cohort. The registry remains unpopulated; no newform matches or $p=2,3$ Swan exponents are reported. The validator can report only FORM_LEVEL_MATCH_ONLY; independent p-minimality, local reduction classification, and complete tame/wild/total agreement with Python and Hecke remain separate promotion gates.
 
 The newform validator's regression tests are synthetic fixtures only. They do not populate the 222-row registry or constitute scientific evidence for a wild-conductor result.
+
+
+### ACSC image topology and source-metric follow-up
+
+- Bounded-conductor topology note: theories/ACSC/ACSC_BOUNDED_CONDUCTOR_TOPOLOGY_v0.1.md
+- Frozen-cohort bounded-conductor audit: reports/ACSC-IMAGE-TOPOLOGY-001/bounded-conductor-cohort-audit.json
+- Reduced minimal-model source-metric specification: theories/ACSC/ACSC_REDUCED_MINIMAL_MODEL_METRIC_v0.2.md
+- Workflows: ACSC Bounded-Conductor Topology Audit and ACSC Independent Metric Canonicalization.

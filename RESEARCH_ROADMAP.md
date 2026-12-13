@@ -230,3 +230,11 @@ The post-PR #18 work is divided into three separate artifacts and evidence track
 3. **Independent source metric proposal.** The [independent metric proposal](theories/ACSC/ACSC_INDEPENDENT_METRIC_PROPOSAL_v0.1.md) defines $d_W$ from a minimal-model coefficient tuple selected by minimum coefficient height and a lexicographic tie-break. It is a candidate metric on rational-isomorphism classes and is mathematically distinct from the pullback pseudometric of $\mathcal A_0$. It is not uniquely natural or intrinsic. The canonicalizer, exact representative-invariance checks, and 222-class injectivity audit remain unimplemented.
 
 No new ACSC signature coordinate is introduced. The wild-conductor data registry remains header-only; no Swan result is promoted. The independent metric is not yet adopted as the project's preferred source metric. These tracks do not establish or assume an ACSC physical correspondence.
+
+
+### ACSC v0.1 geometry follow-up (PR #19)
+
+1. Preserve the locally-finite, closed, discrete image theorem and exact finite-cohort bounded-conductor counts; do not interpret the 222-row pilot as a complete conductor census.
+2. Execute the separate reduced-minimal-model metric implementation against all three frozen representatives per class. Do not describe it as verification of the earlier minimum-L-infinity-height proposal.
+3. Acquire LMFDB weight-two newform records through a pinned API query, then require exact coefficient agreement through the Sturm bound. Keep form-level matching separate from p-minimality and Swan certification.
+4. Only after these arithmetic evidence gates are reviewed should the cross-track definitions be expanded.
