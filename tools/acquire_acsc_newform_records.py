@@ -63,12 +63,13 @@ def records_from_payload(payload: Any) -> list[dict[str, Any]]:
 
 
 def query_url(level: int, offset: int) -> str:
+    # LMFDB legacy API integer values use the prefix form i128, not i:128.
     query = urllib.parse.urlencode([
-        ("level", f"i:{level}"),
-        ("weight", "i:2"),
-        ("char_order", "i:1"),
-        ("char_degree", "i:1"),
-        ("dim", "i:1"),
+        ("level", f"i{level}"),
+        ("weight", "i2"),
+        ("char_order", "i1"),
+        ("char_degree", "i1"),
+        ("dim", "i1"),
         ("_format", "json"),
         ("_offset", str(offset)),
     ])
@@ -101,7 +102,14 @@ def fetch_level(level: int) -> list[tuple[dict[str, Any], bytes, str]]:
     while offset < 10000:
         url = query_url(level, offset)
         raw = fetch_page(url)
-        payload = json.loads(raw.decode("utf-8"))
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            preview = raw[:240].decode("utf-8", errors="replace").replace("\\n", " ")
+            raise RuntimeError(
+                f"LMFDB returned a non-JSON response for conductor {level} "
+                f"(HTTP body {len(raw)} bytes; preview={preview!r}; url={url})"
+            ) from exc
         if isinstance(payload, dict) and payload.get("type") == "API_ERROR":
             raise RuntimeError(f"LMFDB API error for conductor {level}: {payload}")
         records = records_from_payload(payload)

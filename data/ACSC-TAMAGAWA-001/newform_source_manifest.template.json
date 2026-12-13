@@ -8,12 +8,13 @@
     "api_documentation_url": "https://www.lmfdb.org/api/",
     "collection_documentation_url": "https://www.lmfdb.org/api/mf_newforms/",
     "source_data_role": "separate newform data channel; not independent investigator replication",
-    "exact_query_template": "https://www.lmfdb.org/api/mf_newforms/?level=i:<N>&weight=i:2&char_order=i:1&char_degree=i:1&dim=i:1&_format=json&_offset=<offset>",
+    "exact_query_template": "https://www.lmfdb.org/api/mf_newforms/?level=i<N>&weight=i2&char_order=i1&char_degree=i1&dim=i1&_format=json&_offset=<offset>",
     "retrieval_timestamp_utc": null,
     "database_timestamp": null,
     "software_or_data_release": null,
     "query_scope": "All dimension-one, trivial-character, weight-two newform orbits at each conductor represented in the frozen cohort; exact q-expansion through the weight-two Sturm bound chooses the match.",
-    "root_number_derivation": "For a trivial-character newform of weight k, the Fricke eigenvalue equals (-1)^(k/2) times the functional-equation sign; at k=2, root_number = -fricke_eigenval."
+    "root_number_derivation": "For a trivial-character newform of weight k, the Fricke eigenvalue equals (-1)^(k/2) times the functional-equation sign; at k=2, root_number = -fricke_eigenval.",
+    "api_query_note": "LMFDB legacy API integer query values use a leading i prefix with no colon (for example i128); see https://www.lmfdb.org/api/."
   },
   "target": {
     "target_scope_path": "data/ACSC-TAMAGAWA-001/target_scope.json",
