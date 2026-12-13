@@ -167,7 +167,11 @@ def _compute_swan(curve, p, ell):
         raise RouteDError("representation action does not cover the full Galois group")
 
     G0 = G.ramification_group(P, 0)
+    D = G.decomposition_group(P)
+    I = G.inertia_group(P)
     inertia_order = int(G0.order())
+    if {repr(g) for g in I} != {repr(g) for g in G0}:
+        raise RouteDError("G_0 differs from Sage's inertia_group(P)")
     if inertia_order < 1:
         raise RouteDError("invalid inertia order")
     lower, prev, terminal = [], inertia_order, None
