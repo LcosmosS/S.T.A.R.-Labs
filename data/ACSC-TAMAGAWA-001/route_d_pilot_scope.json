@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-ROUTE-D-SWAN-PILOT-001",
+  "status": "PREDECLARED_PILOT_SCOPE_NOT_YET_EXECUTED",
+  "selection_rule": "Fixed before computation; no curve is selected or removed in response to a computed Swan value.",
+  "curve_labels": [
+    "32.a1",
+    "192.b2",
+    "192.d1"
+  ],
+  "primes": [
+    2,
+    3
+  ],
+  "auxiliary_prime_by_p": {
+    "2": 3,
+    "3": 2
+  },
+  "rationale": "A low-conductor control plus two higher-conductor curves whose conductors include both 2 and 3; computational feasibility pilot, not a statistical sample.",
+  "full_target_scope": "data/ACSC-TAMAGAWA-001/target_scope.json",
+  "full_target_curve_count": 222,
+  "aggregate_rows_required": 444,
+  "scope_limit": "All 444 curve/prime rows are emitted. Only the six predeclared pilot rows are attempted; the other 438 remain UNRESOLVED."
+}
