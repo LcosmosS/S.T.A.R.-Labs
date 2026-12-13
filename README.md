@@ -182,3 +182,8 @@ The newform validator's regression tests are synthetic fixtures only. They do no
 - Frozen-cohort bounded-conductor audit: reports/ACSC-IMAGE-TOPOLOGY-001/bounded-conductor-cohort-audit.json
 - Reduced minimal-model source-metric specification: theories/ACSC/ACSC_REDUCED_MINIMAL_MODEL_METRIC_v0.2.md
 - Workflows: ACSC Bounded-Conductor Topology Audit and ACSC Independent Metric Canonicalization.
+
+
+### Verified source metric cohort audit
+
+The separate reduced-minimal-model coefficient metric d_red passed its SageMath 10.10 cohort gate: 666 representative models, 222 unique canonical tuples, and 24,531 positive pairwise distances. See `reports/ACSC-METRIC-REDUCED-MINIMAL-001/verification-summary.json`. This does not verify the different minimum-height metric d_W.

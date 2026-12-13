@@ -57,3 +57,8 @@ This construction does not verify the v0.1 minimum-\(L^\infty\)-height metric \(
 
 SageMath, Elliptic curves over the rational numbers, minimal_model documentation:
 https://doc.sagemath.org/html/en/reference/arithmetic_curves/sage/schemes/elliptic_curves/ell_rational_field.html
+
+
+## 7. Verified cohort result
+
+The SageMath 10.10 workflow passed on the frozen cohort. The machine-readable summary is `reports/ACSC-METRIC-REDUCED-MINIMAL-001/verification-summary.json`; the complete 222-row certificate was uploaded by [workflow run 49061770289](https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49061770289). This result verifies only the reduced-minimal-model construction in this document, not the distinct minimum-height proposal d_W.

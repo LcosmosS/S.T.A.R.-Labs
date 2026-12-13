@@ -235,6 +235,11 @@ No new ACSC signature coordinate is introduced. The wild-conductor data registry
 ### ACSC v0.1 geometry follow-up (PR #19)
 
 1. Preserve the locally-finite, closed, discrete image theorem and exact finite-cohort bounded-conductor counts; do not interpret the 222-row pilot as a complete conductor census.
-2. Execute the separate reduced-minimal-model metric implementation against all three frozen representatives per class. Do not describe it as verification of the earlier minimum-L-infinity-height proposal.
+2. Completed for the frozen cohort: the separate reduced-minimal-model metric canonicalizer passed all 666 representative checks and 24,531 positive pairwise-distance checks. The minimum-height proposal d_W remains separate and unimplemented.
 3. Acquire LMFDB weight-two newform records through a pinned API query, then require exact coefficient agreement through the Sturm bound. Keep form-level matching separate from p-minimality and Swan certification.
 4. Only after these arithmetic evidence gates are reviewed should the cross-track definitions be expanded.
+
+
+### ACSC reduced minimal-model metric result
+
+The SageMath 10.10 canonicalizer passed against the pinned 222-class / 666-model cohort. See [verification summary](reports/ACSC-METRIC-REDUCED-MINIMAL-001/verification-summary.json) and [workflow artifact](https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49061770289). This verifies the reduced-minimal-model construction d_red only; it does not verify the minimum-height d_W proposal.
