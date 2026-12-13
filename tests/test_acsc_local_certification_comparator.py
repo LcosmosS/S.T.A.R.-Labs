@@ -203,6 +203,24 @@ class LocalCertificationComparatorTests(unittest.TestCase):
             self.assertEqual(disagreed["mismatches"][0]["sage_or_source_value"], "1")
             self.assertEqual(disagreed["mismatches"][0]["other_value"], "2")
 
+    def test_malformed_python_identity_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = _write_comparison_fixture(Path(directory))
+            rows = _read_csv(paths["python_path"])
+            rows[0]["representative_id"] = "representative_2"
+            _write_csv(paths["python_path"], rows, list(rows[0].keys()))
+            with self.assertRaisesRegex(ValueError, "Python output identity differs from input"):
+                compare(**paths)
+
+    def test_malformed_hecke_label_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = _write_comparison_fixture(Path(directory))
+            rows = _read_csv(paths["hecke_path"])
+            rows[0]["label"] = "wrong_curve"
+            _write_csv(paths["hecke_path"], rows, list(rows[0].keys()))
+            with self.assertRaisesRegex(ValueError, "Hecke output identity differs from input"):
+                compare(**paths)
+
     def test_missing_or_blank_classification_fields_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = _write_comparison_fixture(Path(directory))

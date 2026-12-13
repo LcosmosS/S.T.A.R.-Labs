@@ -1,21 +1,32 @@
 # Frozen LMFDB newform acquisition inputs
 
-This directory preserves the exact 222-class source inputs used for the PR #20 Route C revalidation. The workflow no longer depends on the original expiring Actions artifact.
+This directory documents the exact 222-class source inputs used for the PR #20 Route C revalidation.
 
-## Content-addressed bundle
+## Source artifact and retrieval
 
-- File: `acsc-222-newform-acquisition-inputs-v1.tar.xz`
-- SHA-256: `ed31929e082168b779c7da8b64ff5d880f815a77818b96a2146322b80d052b86`
-- Size: 46,620 bytes
-- Contents: acquisition receipt, 222-row newform registry, source manifest, and 222 canonical per-label source-row JSON records.
+- GitHub Actions artifact: `acsc-222-newform-acquisition-and-validation`
+- Artifact ID: `16654869591`
+- Workflow run: `49064461594`
+- Format: ZIP
+- Original ZIP SHA-256: `da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb`
+- Size: 238,969 bytes
+- GitHub-reported expiration: `2027-03-13T04:01:12Z`
 
-The generated `newform-match-report.json` is intentionally excluded because it is a derived output. PR #20 regenerates it by running the committed validator against the frozen cohort, target-scope pins, registry, manifest, and source records.
+A fresh checkout can retrieve the source ZIP while GitHub retains the artifact:
 
-## Original acquisition lineage
+```sh
+gh api repos/LcosmosS/S.T.A.R.-Labs/actions/artifacts/16654869591/zip > acsc-222-newform-acquisition-and-validation.zip
+printf '%s  %s\n' 'da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb' acsc-222-newform-acquisition-and-validation.zip | sha256sum --check -
+unzip -q acsc-222-newform-acquisition-and-validation.zip -d newform-acquisition
+```
 
-The source files were unpacked from Actions artifact `acsc-222-newform-acquisition-and-validation`, artifact ID `16654869591`, from workflow run `49064461594`. The original downloaded ZIP was re-hashed against the GitHub artifact digest `sha256:da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15c5b1fbd6eb`. That temporary artifact expires; this checked-in archive is the durable, versioned copy used by CI.
+The PR #20 workflow performs the same authenticated download and digest check using its read-only Actions token. It does not attempt to create a GitHub Release or require `contents: write`. The workflow preserves the existing cohort-count and manifest checks, then regenerates the derived `newform-match-report.json` through the exact q-expansion validator.
 
-The frozen LMFDB read-only SQL-mirror snapshot timestamp recorded in the acquisition receipt is `2026-12-13T04:01:29.566439+00:00`. The source manifest retains the original query, protocol, file hashes, frozen cohort and target-scope pins, and promotion boundaries.
+**Retention limitation:** this is the original Actions artifact, not a permanent repository archive. It is currently recoverable but expires on the date above. A durable repository or release copy must be published before expiry; the read-only pull-request workflow deliberately does not create or publish one.
+
+## Snapshot provenance
+
+The source manifest records the LMFDB read-only PostgreSQL SQL-mirror snapshot timestamp `2026-12-13T04:01:29.566439+00:00`. The artifact contains the acquisition receipt, 222-row newform registry, source manifest, derived match report, and 222 canonical per-label source-row JSON records. The workflow regenerates the match report and does not treat that derived report as source evidence.
 
 ## Scientific boundary
 

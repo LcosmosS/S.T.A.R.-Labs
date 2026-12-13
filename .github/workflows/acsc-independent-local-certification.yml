@@ -39,51 +39,29 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Restore the durable frozen LMFDB acquisition snapshot
+      - name: Download and verify the original frozen LMFDB acquisition artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          SNAPSHOT_TAG: acsc-tamagawa-001-newform-inputs-v1
-          SNAPSHOT_ASSET: acsc-222-newform-acquisition-and-validation.zip
         run: |
           set -euo pipefail
           mkdir -p newform-acquisition
-          archive="newform-acquisition/${SNAPSHOT_ASSET}"
-
-          if gh release view "${SNAPSHOT_TAG}" >/dev/null 2>&1; then
-            gh release download "${SNAPSHOT_TAG}" --pattern "${SNAPSHOT_ASSET}" --dir newform-acquisition
-          else
-            # One-time bootstrap from the original run's still-retained artifact.
-            curl --fail --silent --show-error --location \
-              --header "Authorization: Bearer ${GH_TOKEN}" \
-              --header "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16654869591/zip" \
-              --output "${archive}"
-            printf 'da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb  %s\\n' "${archive}" | sha256sum --check -
-
-            # Pin the release to the already-merged PR #19 baseline, not this unmerged PR head.
-            gh release create "${SNAPSHOT_TAG}" "${archive}" \
-              --target 85e7727c1fc5ae90996f2b702b14edf3219ba4b5516a2679c691bb2469af5e34 \
-              --title "ACSC-TAMAGAWA-001 frozen LMFDB acquisition inputs v1" \
-              --notes "Immutable source-channel snapshot for the 222-class Route C cohort. Original Actions artifact ID 16654869591; source ZIP SHA-256 da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb. This archive is the durable copy; subsequent certification runs download it from this release rather than relying on Actions artifact retention."
-          fi
-
-          printf 'da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb  %s\\n' "${archive}" | sha256sum --check -
+          archive="newform-acquisition/acsc-222-newform-acquisition-and-validation.zip"
+          curl --fail --silent --show-error --location \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16654869591/zip" \
+            --output "${archive}"
+          printf '%s  %s\n' \
+            "da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb" \
+            "${archive}" | sha256sum --check -
           unzip -q -o "${archive}" -d newform-acquisition
           rm "${archive}"
-
           python - <<'PY'
           import csv
           import json
           from pathlib import Path
-
           root = Path("newform-acquisition")
-          required = (
-              "acquisition-report.json",
-              "newform_reference.csv",
-              "source_manifest.json",
-              "newform-match-report.json",
-              "newform_source_records",
-          )
+          required = ("acquisition-report.json", "newform_reference.csv", "source_manifest.json", "newform_source_records")
           missing = [name for name in required if not (root / name).exists()]
           if missing:
               raise SystemExit(f"snapshot is missing required entries: {missing}")
@@ -91,13 +69,14 @@ jobs:
               rows = list(csv.DictReader(handle))
           records = sorted((root / "newform_source_records").glob("*.json"))
           if len(rows) != 222 or len(records) != 222:
-              raise SystemExit(
-                  f"frozen cohort size mismatch: registry={len(rows)}, source_records={len(records)}"
-              )
+              raise SystemExit(f"frozen cohort size mismatch: registry={len(rows)}, source_records={len(records)}")
           manifest = json.loads((root / "source_manifest.json").read_text(encoding="utf-8"))
-          if not isinstance(manifest, dict):
-              raise SystemExit("source manifest must be a JSON object")
-          print(f"Verified durable 222-class acquisition snapshot: {len(rows)} registry rows and {len(records)} source records")
+          if not isinstance(manifest, dict) or manifest.get("status") != "ACQUIRED_PENDING_VALIDATION":
+              raise SystemExit("source manifest has an unexpected schema or acquisition status")
+          timestamp = manifest.get("source", {}).get("database_timestamp")
+          if timestamp != "2026-12-13T04:01:29.566439+00:00":
+              raise SystemExit(f"unexpected frozen LMFDB snapshot timestamp: {timestamp!r}")
+          print(f"Verified original frozen acquisition: {len(rows)} registry rows and {len(records)} source records")
           PY
       - name: Revalidate exact q-expansions and frozen file pins
         run: |

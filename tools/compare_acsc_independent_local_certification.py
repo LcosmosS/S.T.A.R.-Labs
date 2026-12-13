@@ -215,8 +215,12 @@ def compare(
                 "sage_or_source_value": str(source_tuple[1]),
                 "other_value": "0",
             })
-        if sg.get("label") != label or sg.get("representative_id") != source["representative_id"]:
-            raise ValueError(f"{key}: Sage output identity differs from input")
+        for name, engine in (("Python", py), ("Hecke", he), ("Sage generic", sg)):
+            if (
+                engine.get("label") != label
+                or engine.get("representative_id") != source["representative_id"]
+            ):
+                raise ValueError(f"{key}: {name} output identity differs from input")
         component_rows += 1
 
     summary = {
