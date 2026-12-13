@@ -18,7 +18,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: acsc-route-d-swan-\${{ github.event.pull_request.number || github.ref }}
+  group: acsc-route-d-swan-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Record pinned environment
         run: |
@@ -44,7 +44,7 @@ jobs:
           sage -python -m unittest discover -s tests -p 'test_acsc_route_d_swan.py' -v
       - name: Attempt Route D Swan calculation and produce the 444-row aggregate
         env:
-          ACSC_CODE_COMMIT_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+          ACSC_CODE_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           sage -python tools/run_acsc_route_d_swan.py \
             --cohort data/ACSC-TORSION-001/representative_cohort.json \
@@ -93,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: \${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -101,9 +101,9 @@ jobs:
           path: route-d-output
       - name: Commit only output from the unchanged computation head
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_BRANCH: \${{ github.head_ref }}
-          GH_COMPUTATION_SHA: \${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_BRANCH: ${{ github.head_ref }}
+          GH_COMPUTATION_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           git fetch origin "refs/heads/$GH_BRANCH"

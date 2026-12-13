@@ -2,7 +2,7 @@
 
 **Protocol ID:** ACSC-ROUTE-D-SWAN-PILOT-001  
 **Status:** Executable pilot specification; no full-cohort Route D conductor tuple is claimed  
-**Parent:** \`ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.2.md\`  
+**Parent:** `ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.2.md`  
 **Frozen target:** 222 curve labels in the existing ACSC-TAMAGAWA-001 scope; this pilot attempts a predeclared subset only.
 
 ## 1. Objective and evidence boundary
@@ -15,9 +15,9 @@ The pilot directly attempts
 \]
 using the exact division field \(L=\mathbb Q(E[\ell])\), the full Galois action on \(E[\ell]\), and the lower ramification groups at a selected prime \(P\mid p\).
 
-It fixes \((p,\ell)=(2,3)\) and \((3,2)\). The three pilot labels are fixed in \`route_d_pilot_scope.json\` before the run. This is a computational feasibility pilot, not a statistical sample or full 222-curve execution.
+It fixes \((p,\ell)=(2,3)\) and \((3,2)\). The three pilot labels are fixed in `route_d_pilot_scope.json` before the run. This is a computational feasibility pilot, not a statistical sample or full 222-curve execution.
 
-A successful Swan result is labelled \`SWAN_TERM_CERTIFIED_TAME_UNRESOLVED\`. The complete conductor row remains \`UNRESOLVED\`: this pilot does not certify the tame inertia invariant dimension \(\epsilon_p\), hence does not certify \(f_p=\epsilon_p+\delta_p\).
+A successful Swan result is labelled `SWAN_TERM_CERTIFIED_TAME_UNRESOLVED`. The complete conductor row remains `UNRESOLVED`: this pilot does not certify the tame inertia invariant dimension \(\epsilon_p\), hence does not certify \(f_p=\epsilon_p+\delta_p\).
 
 ## 2. Finite-level capture argument
 
@@ -58,16 +58,16 @@ The auxiliary prime makes the wild image faithfully visible; it does not guarant
 
 Potentially multiplicative reduction and its tame unipotent component are not treated as potentially good. A full Route D extension must separately certify tame inertia, potentially multiplicative unipotent action, and any quadratic twist character, then reconcile the complete tuple with the independent local implementations.
 
-A Swan-only certificate does not satisfy \`VERIFIED_RAMIFICATION\`. It is reported as a direct Swan term with the full row still \`UNRESOLVED\`.
+A Swan-only certificate does not satisfy `VERIFIED_RAMIFICATION`. It is reported as a direct Swan term with the full row still `UNRESOLVED`.
 
 ## 5. Scope and outputs
 
-- Pilot labels: \`data/ACSC-TAMAGAWA-001/route_d_pilot_scope.json\`.
+- Pilot labels: `data/ACSC-TAMAGAWA-001/route_d_pilot_scope.json`.
 - Primes: \(p=2,3\); auxiliary primes: \(\ell=3\) at \(p=2\), \(\ell=2\) at \(p=3\).
-- Aggregate: \`reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json\`.
-- Per-attempt certificates/diagnostics: \`data/ACSC-TAMAGAWA-001/wild_ramification_certificates/\`.
-- The aggregate contains exactly one row for every frozen curve and each \(p\in\{2,3\}\) (444 rows). Unattempted and failed rows remain \`UNRESOLVED\`; missing data are never zero.
+- Aggregate: `reports/ACSC-TAMAGAWA-001/wild-conductor-evidence.json`.
+- Per-attempt certificates/diagnostics: `data/ACSC-TAMAGAWA-001/wild_ramification_certificates/`.
+- The aggregate contains exactly one row for every frozen curve and each \(p\in\{2,3\}\) (444 rows). Unattempted and failed rows remain `UNRESOLVED`; missing data are never zero.
 
 ## 6. Non-claims
 
-This pilot does not claim a full-cohort Route D execution, a certified tame term, a complete Artin conductor tuple, \`VERIFIED_RAMIFICATION\`, \`VERIFIED_CROSSCHECK\`, a change to the PR #20 Route C residual, global injectivity, an ACSC signature update, or an arithmetic-to-physical correspondence.
+This pilot does not claim a full-cohort Route D execution, a certified tame term, a complete Artin conductor tuple, `VERIFIED_RAMIFICATION`, `VERIFIED_CROSSCHECK`, a change to the PR #20 Route C residual, global injectivity, an ACSC signature update, or an arithmetic-to-physical correspondence.

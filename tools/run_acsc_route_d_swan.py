@@ -127,6 +127,7 @@ def _uniformizer(K, P, O):
 
 def _compute_swan(curve, p, ell):
     from sage.all import EllipticCurve, GF, QQ, matrix
+    from sage.env import SAGE_VERSION
     validate_auxiliary_prime(p, ell)
     E = EllipticCurve(QQ, [QQ(str(a)) for a in curve["ainvs"]])
     K = E.division_field(ell, names="z", simplify_all=True)
@@ -268,8 +269,10 @@ def _compute_swan(curve, p, ell):
             "coefficient_field": f"F_{ell}", "dimension": 2,
             "basis_points": [str(P1), str(P2)],
             "global_galois_group_order": int(G.order()),
-            "decomposition_group_order": int(G.decomposition_group(P).order()),
+            "decomposition_group_order": int(D.order()),
+            "decomposition_group_elements": [repr(g) for g in D],
             "inertia_group_order": inertia_order,
+            "inertia_group_elements": [repr(g) for g in I],
             "action_construction": "Apply each exact number-field Galois homomorphism to basis-point coordinates; solve uniquely in the enumerated E[ell] basis.",
             "wild_capture_argument": "The kernel of GL_2(Z_ell)->GL_2(F_ell) is pro-ell; the wild inertia image is pro-p; p!=ell makes their intersection trivial.",
             "invariant_transfer_argument": "Each G_i (i>=1) is a finite p-group and ell is invertible on its order; the averaging idempotent has equal invariant rank before and after reduction.",
@@ -290,8 +293,11 @@ def _compute_swan(curve, p, ell):
             "f_p_ram": None, "full_artin_conductor_status": "UNRESOLVED",
             "reason": "This auxiliary mod-ell quotient does not certify the full tame inertia invariant dimension.",
         },
-        "software": {"system": "SageMath", "expected_version": "10.10",
-                     "code_path": "tools/run_acsc_route_d_swan.py"},
+        "software": {
+            "system": "SageMath", "version": str(SAGE_VERSION),
+            "expected_version": "10.10", "code_path": "tools/run_acsc_route_d_swan.py",
+            "implementation_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        },
         "non_claims": [
             "Not a full VERIFIED_RAMIFICATION conductor-tuple certificate.",
             "No tame epsilon_p or total f_p is inferred from Route C.",
