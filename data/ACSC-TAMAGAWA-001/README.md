@@ -63,6 +63,13 @@ The standard-library fixtures cover selected Kodaira/Tamagawa cases, split/nonsp
 
 The Python/Hecke work does not change the Sage v0.2 runner, workflow, report, or historical status. Its conductor record explicitly separates the tame term `epsilon_p` from the wild candidate `delta_p`; the p>=5 tame exponent is independently checked by the invariant-valuation criterion on a p-minimal model. The p=2,3 wild candidates are not certified by the Ogg identity. The frozen cohort's additive subsets are 222 classes at p=2 and 16 at p=3. The functional-equation harness checks global level/root number against a separately sourced newform registry, but that 222-entry registry has not yet been collected; it cannot uniquely identify a local Swan exponent if several primes are wrong. The frozen offline LMFDB `ec_localdata` dataset, additional seeded rational transformations, and optional eclib driver remain deferred.
 
+## p=2,3 wild-term interpretation and Route D boundary
+
+The p=2,3 quantity included in the completed PR #20 comparison is the Route C residual
+`delta_p^{C,res}=v_p(N_f)-epsilon_p^{Sage,generic}`. The matched LMFDB newform level supplies the source-channel total-conductor exponent; SageMath 10.10 generic local reduction classification supplies the tame term. This residual is not a direct inertia-filtration calculation and is not a separately evaluated Swan integral. The 1,560-row Python/Hecke/Sage agreement verifies componentwise software agreement on the prescribed inputs, not a Route D Swan calculation.
+
+Route D remains a separate, unexecuted project. It requires its own exact local-field data, ramification-group filtration with explicit numbering conventions, representation action for an auxiliary `ell != p`, explicit residue-field/valuation/uniformizer/Frobenius conventions, and a separately evaluated exact Swan sum/integral. Required certificates are specified in [wild-conductor evidence protocol v0.2](../../theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.2.md). No Route D data or Swan certificate is claimed in this directory.
+
 ## Output contract
 
 The active deterministic JSON result is:
