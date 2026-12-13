@@ -39,23 +39,24 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Download and verify the original frozen LMFDB acquisition artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Reconstruct and verify the frozen LMFDB acquisition archive
         run: |
           set -euo pipefail
-          mkdir -p newform-acquisition
-          archive="newform-acquisition/acsc-222-newform-acquisition-and-validation.zip"
-          curl --fail --silent --show-error --location \
-            --header "Authorization: Bearer ${GH_TOKEN}" \
-            --header "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16654869591/zip" \
-            --output "${archive}"
+          source_dir="data/ACSC-TAMAGAWA-001/newform-acquisition"
+          work_dir="newform-acquisition"
+          mkdir -p "${work_dir}"
+          encoded="${work_dir}/acsc-222-newform-acquisition-inputs-v1.tar.xz.b64"
+          archive="${work_dir}/acsc-222-newform-acquisition-inputs-v1.tar.xz"
+          parts=("${source_dir}"/acsc-222-newform-acquisition-inputs-v1.tar.xz.b64.part-*)
+          test "${#parts[@]}" -eq 26
+          cat "${parts[@]}" > "${encoded}"
+          base64 --decode "${encoded}" > "${archive}"
+          test "$(stat -c%s "${archive}")" -eq 44752
           printf '%s  %s\n' \
-            "da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15b5c1fbd6eb" \
+            "00c0da2cee1739c7fb1e3d444c5be35ea9ad80146ae54f395ae9754a62c96621" \
             "${archive}" | sha256sum --check -
-          unzip -q -o "${archive}" -d newform-acquisition
-          rm "${archive}"
+          tar -xJf "${archive}" -C "${work_dir}"
+          rm "${encoded}" "${archive}"
           python - <<'PY'
           import csv
           import json
