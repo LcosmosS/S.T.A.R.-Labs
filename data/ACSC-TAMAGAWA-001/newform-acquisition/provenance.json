@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "bundle": {
+    "path": "data/ACSC-TAMAGAWA-001/newform-acquisition/acsc-222-newform-acquisition-inputs-v1.tar.xz",
+    "format": "tar.xz",
+    "sha256": "ed31929e082168b779c7da8b64ff5d880f815a77818b96a2146322b80d052b86",
+    "size_bytes": 46620,
+    "contents": [
+      "acquisition-report.json",
+      "newform_reference.csv",
+      "source_manifest.json",
+      "newform_source_records/ (222 canonical per-label JSON source records)"
+    ],
+    "excluded_derived_output": "newform-match-report.json; the PR #20 workflow regenerates it from these frozen inputs"
+  },
+  "original_actions_artifact": {
+    "repository": "LcosmosS/S.T.A.R.-Labs",
+    "workflow_run_id": 49064461594,
+    "workflow_run_head_sha": "369ae3f590a52b886784418983c4b01be72dbb58eed8e12f5f532263b29d045f",
+    "artifact_id": 16654869591,
+    "artifact_name": "acsc-222-newform-acquisition-and-validation",
+    "archive_sha256": "da6269177f5ea37ae897e1323bd43af2cfe4fc137cac7a76491a15c5b1fbd6eb",
+    "archive_size_bytes": 238969,
+    "artifact_expires_at": "2027-03-13T04:01:12Z",
+    "original_download_hash_verified": true
+  },
+  "snapshot": {
+    "provider": "LMFDB",
+    "collection": "mf_newforms",
+    "transport": "read-only PostgreSQL SQL mirror",
+    "database_timestamp": "2026-12-13T04:01:29.566439+00:00",
+    "expected_curve_records": 222
+  }
+}

@@ -45,6 +45,27 @@ def integer(row: dict[str, str], field: str) -> int:
     return int(value)
 
 
+CLASSIFICATION_FIELDS = ("kodaira_symbol", "reduction_class")
+
+
+def require_classification_fields(
+    name: str,
+    rows: dict[tuple[str, ...], dict[str, str]],
+) -> None:
+    """Reject missing or blank classification values before equality checks."""
+    for key, row in rows.items():
+        for field in CLASSIFICATION_FIELDS:
+            value = row.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"{name} row {key} has missing or blank classification field {field}"
+                )
+
+
+def comparison_status(mismatches: list[dict[str, str]]) -> str:
+    return "AGREEMENT" if not mismatches else "DISAGREEMENT"
+
+
 def compare(
     input_path: Path,
     python_path: Path,
@@ -71,6 +92,7 @@ def compare(
         bad = [key for key, row in rows.items() if row.get("status") != "OK"]
         if bad:
             raise ValueError(f"{name} contains {len(bad)} non-OK rows")
+        require_classification_fields(name, rows)
 
     with registry_path.open(newline="", encoding="utf-8") as handle:
         registry_rows = list(csv.DictReader(handle))
@@ -200,7 +222,7 @@ def compare(
     summary = {
         "schema_version": "0.1",
         "protocol_id": "ACSC-INDEPENDENT-LOCAL-CERTIFICATION-001",
-        "status": "AGREEMENT" if not mismatches else "DISAGREEMENT",
+        "status": comparison_status(mismatches),
         "scope": {
             "rational_isomorphism_classes": 222,
             "model_prime_rows": len(expected),
