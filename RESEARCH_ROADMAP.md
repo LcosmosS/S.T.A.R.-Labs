@@ -214,7 +214,7 @@ Two bounded artifacts define the next mathematical and arithmetic work.
 
 1. **Representation geometry:** `theories/ACSC/ACSC_GEOMETRY_SPECIFICATION_v0.1.md` separates the rational-isomorphism domain, the `A_0` feature image, and the quotient by equal signatures. It proves the induced quotient-image isometry and records the countability obstruction to a positive-dimensional manifold under the inherited subspace topology. It does not assert an intrinsic metric on the original domain, a canonical completion, or a physical target.
 
-2. **Wild conductor:** `theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.1.md` specifies two independent evidence routes: (C) a source-pinned normalized newform registry with exact q-expansion matching through the Sturm bound plus independent local reduction classification; or (D) a direct local ramification-filtration certificate. Either complete route can resolve a row independently; completing both supplies a stronger cross-check. A global level/root-number check alone is not labeled independent Swan verification. The newform template is header-only until genuine source records are acquired.
+2. **Wild conductor:** `theories/ACSC/ACSC_TAMAGAWA_WILD_CONDUCTOR_EVIDENCE_PROTOCOL_v0.2.md` specifies two independent evidence routes: (C) a source-pinned normalized newform registry with exact q-expansion matching through the Sturm bound plus independent local reduction classification; or (D) a direct local ramification-filtration certificate. Either complete route can resolve a row independently; completing both supplies a stronger cross-check. A global level/root-number check alone is not labeled independent Swan verification. The newform template is header-only until genuine source records are acquired.
 
 The frozen target remains 222 classes. There are 222 additive cases at `p=2` and 16 at `p=3` (the latter a subset). Every missing source record, ambiguous match, or uncertified finite-level stabilization remains unresolved. No p=2 or p=3 Swan value is promoted by this protocol.
 
@@ -223,7 +223,7 @@ The frozen target remains 222 classes. There are 222 additive cases at `p=2` and
 
 The post-PR #18 work is divided into three separate artifacts and evidence tracks.
 
-1. **Independent local certification.** PR #20 completed the generic Sage local-data pass for all 1,560 rows. It issued 520 identity-representative p-minimality certificates, including all 222 p=2 certificates; all passed. Generic local classification was invariant across the three fixed representatives in 520 class/prime groups. The LMFDB anchor remains FORM_LEVEL_MATCH_ONLY. The final comparison found exact agreement with Python and Hecke on all 1,560 rows and zero component or tuple mismatches. Route D remains the separate direct ramification-filtration route.
+1. **Independent local certification (Route C residual only for p=2,3).** PR #20 completed the generic Sage local-data pass for all 1,560 rows. It issued 520 identity-representative p-minimality certificates, including all 222 p=2 certificates; all passed. Generic local classification was invariant across the three fixed representatives in 520 class/prime groups. The LMFDB anchor remains FORM_LEVEL_MATCH_ONLY. The final comparison found exact agreement with Python and Hecke on all 1,560 rows and zero component or tuple mismatches. For p=2,3 the reported term is `delta_p^{C,res}=v_p(N_f)-epsilon_p^{Sage,generic}`: a residual from the matched newform-level total exponent and the generic-Sage tame classification, not a direct inertia-filtration calculation or a separately evaluated Swan integral. Route D is separate and unexecuted.
 
 2. **ACSC image geometry.** The [image topology addendum](theories/ACSC/ACSC_IMAGE_TOPOLOGY_ADDENDUM_v0.1.md) proves that the full v0.1 feature image is locally finite, closed, and discrete in $\mathbb R^4$ under the inherited Euclidean topology. The proof uses bounded conductor on compact image subsets and Shafarevich finiteness. This does not make the original arithmetic domain discrete under an independently defined arithmetic topology, remove signature fibers, or establish a physical correspondence.
 
@@ -248,3 +248,15 @@ The SageMath 10.10 canonicalizer passed against the pinned 222-class / 666-model
 ### PR #20 independent local certification result
 
 Workflow 49065620449 passed all jobs. SageMath 10.10 generic Tate issued 520 passing identity-model class/prime p-minimality certificates, including 222 at p=2; generic local classification was invariant across all 520 class/prime groups. The comparator checked all 1,560 model/prime keys across Python, Hecke 0.41.4 and Sage generic, including Kodaira/reduction class, minimal-discriminant valuation, Tamagawa number, and the ordered (epsilon_p,delta_p,f_p) tuple: status AGREEMENT, zero disagreements. See reports/ACSC-TAMAGAWA-001/independent-local-certification-summary.json. The Route C wild residual at p=2,3 is not a direct Route D ramification-filtration certificate.
+
+### Route D — separate direct Swan-conductor project (not executed)
+
+Route D is not a relabeling or post-processing of the PR #20 Route C residual. It requires a separate per-curve/per-prime evidence package for each claimed p=2 or p=3 row:
+
+1. Exact local-field data: the local base field, chosen extension or Galois closure, defining polynomial, embedding, ring of integers, uniformizer, ramification index, residue degree, and normalized valuation.
+2. Explicit residue conventions: exact residue-field model, residue map, prime-subfield embedding, reduction conventions, and arithmetic/geometric Frobenius convention.
+3. Representation action: the selected auxiliary prime `ell != p`, the representation `V_ell(E)`, and exact action data (matrices or a mathematically equivalent certificate) sufficient to determine inertia and wild-inertia invariants.
+4. Ramification filtration: certified lower and/or upper ramification groups, numbering convention, Herbrand conversion where needed, breaks, subgroup orders, and invariant dimensions.
+5. Swan calculation: an exact, reconstructible sum/integral with each rational contribution and the resulting `delta_p^{D,Swan}`; finite-level stabilization must have a mathematical capture/bound certificate.
+
+No Route D local-field dataset, representation-action certificate, ramification filtration, or separately evaluated Swan integral is claimed by PR #20. A row remains `UNRESOLVED` for Route D until every required input and calculation is independently archived and validated. The PR #20 Route C residual remains unchanged and is not upgraded by this specification.
