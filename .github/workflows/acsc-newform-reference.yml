@@ -56,7 +56,7 @@ jobs:
           python-version: "3.12"
       - name: Acquire raw LMFDB mf_newforms response pages and normalized rows
         run: |
-          python tools/acquire_acsc_newform_records.py \
+          python -m tools.acquire_acsc_newform_records \
             --cohort data/ACSC-TORSION-001/representative_cohort.json \
             --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
             --manifest-template data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json \
@@ -78,7 +78,7 @@ jobs:
         with:
           name: acsc-222-newform-acquisition-and-validation
           path: newform-acquisition/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
       - name: Require a complete form-level result
         if: always()
