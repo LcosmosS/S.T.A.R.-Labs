@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
 from decimal import Decimal
@@ -36,6 +37,64 @@ class ValidationError(ValueError):
 
 def sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def git_blob_sha256(raw: bytes) -> str:
+    """Return Git's SHA-256 blob object digest, including its object header."""
+    header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
+    return sha256(header + raw)
+
+
+def verify_pinned_inputs(
+    manifest: dict[str, Any],
+    *,
+    cohort_path: str,
+    cohort_raw: bytes,
+    target_scope_path: str,
+    target_scope_raw: bytes,
+    registry_path: str,
+    registry_raw: bytes,
+) -> None:
+    """Fail closed unless all parsed inputs match the manifest's frozen pins."""
+    target = manifest.get("target", {})
+    integrity = manifest.get("integrity", {})
+    checks = (
+        ("cohort_path", cohort_path, target.get("cohort_path")),
+        ("target_scope_path", target_scope_path, target.get("target_scope_path")),
+        ("normalized_registry_path", registry_path, integrity.get("normalized_registry_path")),
+    )
+    for name, supplied, pinned_path in checks:
+        if not isinstance(pinned_path, str) or supplied != pinned_path:
+            raise ValidationError(f"{name} differs from the source manifest")
+
+    digest_checks = (
+        ("cohort", cohort_raw, target.get("cohort_git_blob_sha256")),
+        ("target scope", target_scope_raw, target.get("target_scope_git_blob_sha256")),
+        ("registry Git blob", registry_raw, integrity.get("normalized_registry_git_blob_sha256")),
+    )
+    for name, raw, expected in digest_checks:
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise ValidationError(f"manifest has no valid {name} Git-blob SHA-256 pin")
+        actual = git_blob_sha256(raw)
+        if actual != expected:
+            raise ValidationError(f"{name} Git-blob SHA-256 mismatch: expected {expected}, got {actual}")
+
+    expected_registry_sha = integrity.get("normalized_registry_sha256")
+    if not isinstance(expected_registry_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_registry_sha):
+        raise ValidationError("manifest has no valid normalized registry SHA-256 pin")
+    if sha256(registry_raw) != expected_registry_sha:
+        raise ValidationError("normalized registry SHA-256 mismatch")
+
+
+def read_csv_bytes(raw: bytes) -> list[dict[str, str]]:
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValidationError("registry is not valid UTF-8") from exc
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    if list(reader.fieldnames or []) != list(REGISTRY_COLUMNS):
+        raise ValidationError("registry columns do not match newform_reference.template.csv")
+    return list(reader)
 
 
 def canonical_coefficients(coefficients: list[int]) -> bytes:
@@ -395,7 +454,11 @@ def validate_reference(
                     raise ValidationError(f"fingerprint prime {p} is not good for the supplied model")
                 if model_ap != value:
                     raise ValidationError(f"good-prime fingerprint mismatch at p={p}")
-            if row["nebentypus_label"] != record.get("char_orbit_label", ""):
+            source_nebentypus_label = record.get("char_orbit_label", "")
+            registry_nebentypus_label = row.get("nebentypus_label", "")
+            if not source_nebentypus_label or not registry_nebentypus_label:
+                raise ValidationError(f"{label}: nebentypus labels must be nonempty")
+            if registry_nebentypus_label != source_nebentypus_label:
                 raise ValidationError(f"{label}: nebentypus label differs from the source record")
 
             results.append({
@@ -436,17 +499,58 @@ def validate_reference(
     }
 
 
+def unresolved_report(error: Exception) -> dict[str, Any]:
+    """Build a fresh fail-closed report for CLI-level input/structure failures."""
+    return {
+        "schema_version": "0.1",
+        "protocol_id": "ACSC-TAMAGAWA-001",
+        "test": "exact_weight_two_newform_sturm_match",
+        "expected_curve_count": EXPECTED_CURVES,
+        "matched_curve_count": 0,
+        "unresolved_or_failed_curve_count": EXPECTED_CURVES,
+        "status": "UNRESOLVED",
+        "rows": [],
+        "errors": [{"curve_label": None, "error": str(error)}],
+        "non_claims": [
+            "CLI input-integrity or structural validation failed; no newform match is accepted.",
+            "No independently certified Swan exponent at p=2 or p=3 is established.",
+            "No ACSC signature change, injectivity theorem, or physical correspondence follows.",
+        ],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cohort", type=Path, default=Path("data/ACSC-TORSION-001/representative_cohort.json"))
-    parser.add_argument("--registry", type=Path, default=Path("data/ACSC-TAMAGAWA-001/newform_reference.csv"))
+    parser.add_argument("--target-scope", type=Path, default=Path("data/ACSC-TAMAGAWA-001/target_scope.json"))
+    parser.add_argument("--registry", type=Path, default=Path("data/ACSC-TAMAGAWA-001/newform_reference.template.csv"))
+    parser.add_argument("--manifest", type=Path, default=Path("data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json"))
     parser.add_argument("--source-records-dir", type=Path, default=Path("data/ACSC-TAMAGAWA-001/newform_source_records"))
     parser.add_argument("--output", type=Path, default=Path("newform-match-report.json"))
     args = parser.parse_args()
 
-    cohort = json.loads(args.cohort.read_text(encoding="utf-8"))
-    registry_rows = read_csv(args.registry)
-    report = validate_reference(cohort, registry_rows, args.source_records_dir)
+    try:
+        manifest_raw = args.manifest.read_bytes()
+        manifest = json.loads(manifest_raw.decode("utf-8"))
+        cohort_raw = args.cohort.read_bytes()
+        target_scope_raw = args.target_scope.read_bytes()
+        registry_raw = args.registry.read_bytes()
+        verify_pinned_inputs(
+            manifest,
+            cohort_path=args.cohort.as_posix(),
+            cohort_raw=cohort_raw,
+            target_scope_path=args.target_scope.as_posix(),
+            target_scope_raw=target_scope_raw,
+            registry_path=args.registry.as_posix(),
+            registry_raw=registry_raw,
+        )
+        # Parse the cohort and registry only after every identity pin has passed.
+        cohort = json.loads(cohort_raw.decode("utf-8"))
+        registry_rows = read_csv_bytes(registry_raw)
+        report = validate_reference(cohort, registry_rows, args.source_records_dir)
+    except (ValidationError, OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, csv.Error) as exc:
+        report = unresolved_report(exc)
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
@@ -456,7 +560,6 @@ def main() -> int:
         "status": report["status"],
     }, sort_keys=True))
     return 0 if report["status"] == "FORM_LEVEL_MATCH_ONLY" else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

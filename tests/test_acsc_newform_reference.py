@@ -4,15 +4,20 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools.validate_acsc_newform_reference import (
     canonical_coefficients,
     curve_coefficients,
+    git_blob_sha256,
     sha256,
     sturm_bound_weight_two,
     local_reduction_data,
     validate_reference,
+    verify_pinned_inputs,
+    main,
+    REGISTRY_COLUMNS,
 )
 
 
@@ -138,6 +143,112 @@ class NewformReferenceTests(unittest.TestCase):
             (source_dir / "32.a1.json").write_bytes(raw)
             with self.assertRaisesRegex(ValueError, "registry/cohort label mismatch"):
                 validate_reference(cohort, [other], source_dir, expected_count=1)
+
+    def test_empty_nebentypus_labels_are_rejected(self):
+        cohort, row, raw, _ = fixture()
+        record = json.loads(raw)
+        record["char_orbit_label"] = ""
+        changed_raw = (json.dumps(record, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
+        changed_row = dict(row)
+        changed_row["nebentypus_label"] = ""
+        changed_row["source_sha256"] = sha256(changed_raw)
+        with tempfile.TemporaryDirectory() as temp:
+            source_dir = Path(temp)
+            (source_dir / "32.a1.json").write_bytes(changed_raw)
+            report = validate_reference(cohort, [changed_row], source_dir, expected_count=1)
+        self.assertEqual(report["status"], "UNRESOLVED")
+        self.assertIn("nebentypus labels must be nonempty", report["errors"][0]["error"])
+
+    def test_git_blob_hash_uses_object_header(self):
+        raw = b"abc"
+        self.assertEqual(
+            git_blob_sha256(raw),
+            hashlib.sha256(b"blob 3\0abc").hexdigest(),
+        )
+        self.assertNotEqual(git_blob_sha256(raw), sha256(raw))
+
+    def test_manifest_pins_all_three_inputs(self):
+        cohort_raw = b'{"curves":[]}'
+        scope_raw = b'{"scope":"frozen"}'
+        registry_raw = (",".join(REGISTRY_COLUMNS) + "\n").encode("utf-8")
+        manifest = {
+            "target": {
+                "cohort_path": "cohort.json",
+                "cohort_git_blob_sha256": git_blob_sha256(cohort_raw),
+                "target_scope_path": "target_scope.json",
+                "target_scope_git_blob_sha256": git_blob_sha256(scope_raw),
+            },
+            "integrity": {
+                "normalized_registry_path": "registry.csv",
+                "normalized_registry_git_blob_sha256": git_blob_sha256(registry_raw),
+                "normalized_registry_sha256": sha256(registry_raw),
+            },
+        }
+        verify_pinned_inputs(
+            manifest,
+            cohort_path="cohort.json",
+            cohort_raw=cohort_raw,
+            target_scope_path="target_scope.json",
+            target_scope_raw=scope_raw,
+            registry_path="registry.csv",
+            registry_raw=registry_raw,
+        )
+        with self.assertRaisesRegex(ValueError, "cohort Git-blob SHA-256 mismatch"):
+            verify_pinned_inputs(
+                manifest,
+                cohort_path="cohort.json",
+                cohort_raw=b'{"curves":[{}]}',
+                target_scope_path="target_scope.json",
+                target_scope_raw=scope_raw,
+                registry_path="registry.csv",
+                registry_raw=registry_raw,
+            )
+
+    def test_cli_overwrites_stale_success_report_with_unresolved(self):
+        cohort, _, _, _ = fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cohort_path = root / "cohort.json"
+            scope_path = root / "target_scope.json"
+            registry_path = root / "registry.csv"
+            manifest_path = root / "manifest.json"
+            output_path = root / "report.json"
+            cohort_raw = (json.dumps(cohort) + "\n").encode("utf-8")
+            scope_raw = b'{"scope":"synthetic test"}'
+            registry_raw = (",".join(REGISTRY_COLUMNS) + "\n").encode("utf-8")
+            cohort_path.write_bytes(cohort_raw)
+            scope_path.write_bytes(scope_raw)
+            registry_path.write_bytes(registry_raw)
+            manifest = {
+                "target": {
+                    "cohort_path": str(cohort_path),
+                    "cohort_git_blob_sha256": git_blob_sha256(cohort_raw),
+                    "target_scope_path": str(scope_path),
+                    "target_scope_git_blob_sha256": git_blob_sha256(scope_raw),
+                },
+                "integrity": {
+                    "normalized_registry_path": str(registry_path),
+                    "normalized_registry_git_blob_sha256": git_blob_sha256(registry_raw),
+                    "normalized_registry_sha256": sha256(registry_raw),
+                },
+            }
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            output_path.write_text('{"status":"FORM_LEVEL_MATCH_ONLY"}', encoding="utf-8")
+            argv = [
+                "validate_acsc_newform_reference.py",
+                "--cohort", str(cohort_path),
+                "--target-scope", str(scope_path),
+                "--registry", str(registry_path),
+                "--manifest", str(manifest_path),
+                "--source-records-dir", str(root / "records"),
+                "--output", str(output_path),
+            ]
+            with patch("sys.argv", argv):
+                exit_code = main()
+            report = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(exit_code, 1)
+            self.assertEqual(report["status"], "UNRESOLVED")
+            self.assertIn("cohort must contain", report["errors"][0]["error"])
 
 
 if __name__ == "__main__":

@@ -41,11 +41,12 @@
   },
   "integrity": {
     "raw_response_hash_algorithm": "SHA-256",
-    "normalized_registry_path": "data/ACSC-TAMAGAWA-001/newform_reference.csv",
-    "normalized_registry_sha256": null,
+    "normalized_registry_path": "data/ACSC-TAMAGAWA-001/newform_reference.template.csv",
+    "normalized_registry_sha256": "8c7ceb382521126807857f3c0defb2652f5772e639df43acd73c95cf7ec17a2b",
     "canonical_coefficient_serialization": "comma-separated base-10 integers a_1,...,a_B followed by one LF",
     "coefficient_hash_algorithm": "SHA-256",
-    "manifest_hash_storage": "outside the normalized registry; no self-referential registry hash"
+    "manifest_hash_storage": "outside the normalized registry; no self-referential registry hash",
+    "normalized_registry_git_blob_sha256": "95b9cb8145bc06d3325e758e484165b51f4aeb314a5e19254dd7b044e571fd49"
   },
   "promotion_boundary": {
     "successful_validator_status": "FORM_LEVEL_MATCH_ONLY",

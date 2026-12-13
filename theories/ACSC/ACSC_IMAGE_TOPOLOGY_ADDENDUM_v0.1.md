@@ -53,8 +53,19 @@ The domain $X$ is countable because every rational Weierstrass model is specifie
 1. The earlier countability argument in the parent geometry specification can be strengthened: the full feature image has no accumulation point in $\mathbb R^4$.
 2. Every bounded-conductor subfamily is finite. This follows from the same Shafarevich finiteness argument with the finite set of possible bad primes.
 3. A finite-cohort persistent-homology analysis remains a description of a declared finite point cloud and metric. It does not establish positive-dimensional topology of the full arithmetic image.
-4. The quotient $Q=X/{\sim_{\mathcal A_0}}$ is isometric to $S$ under the parent specification, so the induced metric topology on $Q$ is discrete.
+4. For each fixed positive diagonal weight vector $\boldsymbol\lambda$, the quotient $Q=X/{\sim_{\mathcal A_0}}$ is isometric to the weighted image
+   $
+   S_{\boldsymbol\lambda}=D_{\boldsymbol\lambda}S,
+   $
+   not necessarily to the unweighted image $S$ with its original Euclidean metric. The map $D_{\boldsymbol\lambda}$ is a homeomorphism, so the weighted image remains closed, locally finite, and discrete; the induced metric topology on $Q$ is discrete.
 5. Non-injectivity remains unchanged. Distinct rational-isomorphism classes in the same signature fiber still have zero distance under the pullback pseudometric on $X$.
+6. For any integer $C\ge 1$, the full arithmetic subfamily
+   $
+   X_{\le C}=\{[E]\in X:N_E\le C\}
+   $
+   is finite. Consequently, for any sequence of pairwise distinct rational-isomorphism classes $[E_n]$, one has $N_{E_n}\to\infty$ and the first feature coordinate $\log N_{E_n}\to\infty$. No sequence of distinct points of $S$ can therefore accumulate at a finite point of $\mathbb R^4.
+
+The pullback pseudometric topology on $X$ is still non-$T_0$ whenever a nontrivial signature fiber exists: points in the same fiber have identical pseudometric balls and cannot be topologically separated. Discreteness belongs to $S$ and $Q$, not to the original domain under that pseudometric.
 
 The result does **not** establish a natural topology on $X$, a positive-dimensional manifold, an intrinsic metric on elliptic curves, a canonical completion, or any physical/cosmological correspondence.
 
