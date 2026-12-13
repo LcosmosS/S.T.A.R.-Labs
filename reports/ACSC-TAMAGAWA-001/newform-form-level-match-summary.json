@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.1",
+  "protocol_id": "ACSC-TAMAGAWA-NEWFORM-MATCH-001",
+  "status": "FORM_LEVEL_MATCH_ONLY",
+  "validation": {
+    "expected_curve_count": 222,
+    "matched_curve_count": 222,
+    "unresolved_or_failed_curve_count": 0,
+    "validation_error_count": 0,
+    "total_sturm_coefficients_compared": 48112,
+    "sturm_bound_minimum": 8,
+    "sturm_bound_maximum": 384,
+    "unique_newform_labels": 73,
+    "distinct_conductor_levels": 24,
+    "root_number_counts": {
+      "1": 158,
+      "-1": 64
+    }
+  },
+  "source": {
+    "provider": "LMFDB",
+    "collection": "mf_newforms",
+    "transport": "read-only PostgreSQL SQL mirror",
+    "host": "devmirror.lmfdb.xyz",
+    "database": "lmfdb",
+    "table": "mf_newforms",
+    "database_snapshot_timestamp": "2026-12-13T03:31:27.550810+00:00",
+    "retrieval_timestamp_utc": "2026-12-13T03:31:48.777879Z",
+    "query": "SELECT label, level, weight, dim, char_orbit_label, char_order, char_degree, fricke_eigenval, traces FROM mf_newforms WHERE level = ANY($1) AND weight = 2 AND char_order = 1 AND char_degree = 1 AND dim = 1 ORDER BY level, label",
+    "raw_record_encoding": "canonical UTF-8 JSON serialization of selected PostgreSQL row fields; one per curve label",
+    "root_number_derivation": "weight 2 and trivial character: root_number = -fricke_eigenval",
+    "data_role": "source-channel match; not independent investigator replication"
+  },
+  "frozen_inputs": {
+    "cohort_git_blob_sha256": "54e8521060596613b45831a70f1c31e708dbbbeabcd88edd8537c7dfecf84f49",
+    "target_scope_git_blob_sha256": "63356dc558a73370c7a264aecd01e109acba02f436c6f44a1e57159a6c582a24"
+  },
+  "registry": {
+    "curve_rows": 222,
+    "unique_curve_labels": 222,
+    "canonical_source_row_json_files": 222,
+    "unique_newform_labels": 73,
+    "record_status_field": "ACQUIRED_PENDING_VALIDATION",
+    "record_status_semantics": "acquisition-stage marker only; final validation status is in newform-match-report.json",
+    "sha256": "2bbd399be7c259189d2bf2f24c5c0bf6e216114ade05daabfbf98fec57a9bd8e",
+    "git_blob_sha256": "6d5cbb2fcc2bb30738749c1f81e8113fa94c59022fdb08faaa123693c3bdc56b"
+  },
+  "source_manifest": {
+    "sha256": "a819a8bfd39b8f3466e1e1b96fa59358a04bcc28defe3f51ebf59bb43b444e9c",
+    "git_blob_sha256": "44264692f49f86ca1f0bd4faf0f160da27578da7b4ee68da7f8029af0878768a"
+  },
+  "reports": {
+    "acquisition_report_sha256": "6aa3ae954756ffd27bfc3e620ef7c1aa6c692861cb8b1e4ec02cdb0f3d8a9734",
+    "validation_report_sha256": "0aa52b38697f563370e308b7a892b8e1543eb566892d8a5f55eee39f1598fd39"
+  },
+  "github_actions": {
+    "run_id": 49061930191,
+    "run_url": "https://github.com/LcosmosS/S.T.A.R.-Labs/actions/runs/49061930191",
+    "artifact_id": 16653634935,
+    "artifact_name": "acsc-222-newform-acquisition-and-validation",
+    "artifact_size_bytes": 238969,
+    "artifact_contents": "normalized 222-row registry, 222 canonical source-row JSON files, acquisition report, source manifest and validation report"
+  },
+  "non_claims": [
+    "FORM_LEVEL_MATCH_ONLY does not certify a p-minimal model or local Kodaira/reduction class.",
+    "No independent inertia filtration or Swan exponent at p=2 or p=3 is established.",
+    "No row is promoted to VERIFIED_NEWFORM_LEVEL without independent local classification and componentwise tame/wild/total agreement with Python and Hecke.",
+    "The source is LMFDB; this is not independent investigator replication or second-provider replication.",
+    "The committed CSV is a header-only schema template; the populated acquisition snapshot is in the workflow artifact.",
+    "The separate 1,560-row Python/Hecke agreement remains software agreement on the existing frozen cohort, not independent source-data validation."
+  ]
+}
