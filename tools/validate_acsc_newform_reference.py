@@ -310,16 +310,25 @@ def parse_semicolon_integers(value: str, field: str) -> list[int]:
 
 
 def extract_newform_record(payload: Any, label: str) -> dict[str, Any]:
-    if isinstance(payload, dict) and payload.get("label") == label:
-        return payload
-    if isinstance(payload, dict):
-        data = payload.get("data")
-        if isinstance(data, dict) and data.get("label") == label:
-            return data
-        if isinstance(data, list):
-            matches = [row for row in data if isinstance(row, dict) and row.get("label") == label]
-            if len(matches) == 1:
-                return matches[0]
+    """Find exactly one labelled newform record in a raw API response envelope."""
+    matches: list[dict[str, Any]] = []
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            if value.get("label") == label:
+                matches.append(value)
+                return
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(payload)
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise ValidationError(f"raw source response contains multiple records labelled {label}")
     raise ValidationError(f"raw source response does not contain one record labelled {label}")
 
 
@@ -397,6 +406,14 @@ def validate_reference(
                 raise ValidationError("source nebentypus is not trivial")
             if exact_integer(record.get("char_degree"), "source.char_degree") != 1:
                 raise ValidationError("source character degree is not one")
+            fricke_eigenvalue = exact_integer(record.get("fricke_eigenval"), "source.fricke_eigenval")
+            if fricke_eigenvalue not in {-1, 1}:
+                raise ValidationError("source Fricke eigenvalue is not exactly -1 or 1")
+            # For weight k and trivial character, the functional-equation sign is
+            # (-1)^(k/2) times the Fricke eigenvalue; here k=2.
+            source_root_number = -fricke_eigenvalue
+            if exact_integer(row["root_number"], f"{label}.root_number") != source_root_number:
+                raise ValidationError("registry root number differs from the source Fricke eigenvalue")
 
             bound = sturm_bound_weight_two(level)
             if exact_integer(row["sturm_bound"], f"{label}.sturm_bound") != bound:

@@ -34,6 +34,7 @@ def fixture():
         "dim": 1,
         "char_order": 1,
         "char_degree": 1,
+        "fricke_eigenval": -1,
         "traces": coefficients,
     }
     raw = (json.dumps(raw_record, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")

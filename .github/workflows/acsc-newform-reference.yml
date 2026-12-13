@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/acsc-newform-reference.yml"
       - "tools/validate_acsc_newform_reference.py"
+      - "tools/acquire_acsc_newform_records.py"
       - "tests/test_acsc_newform_reference.py"
       - "data/ACSC-TAMAGAWA-001/newform_reference.template.csv"
       - "data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json"
@@ -39,3 +40,56 @@ jobs:
             tests/test_acsc_newform_reference.py
       - name: Run exact coefficient and fail-closed tests
         run: python -m unittest discover -s tests -p 'test_acsc_newform_reference.py' -v
+
+
+  acquire-and-validate:
+    name: Acquire and validate the frozen 222-class newform cohort
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Acquire raw LMFDB mf_newforms response pages and normalized rows
+        run: |
+          python tools/acquire_acsc_newform_records.py \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --manifest-template data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json \
+            --output-dir newform-acquisition
+      - name: Validate source pins and exact q-expansions through Sturm bounds
+        id: newform_validation
+        continue-on-error: true
+        run: |
+          python tools/validate_acsc_newform_reference.py \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --registry newform-acquisition/newform_reference.csv \
+            --manifest newform-acquisition/source_manifest.json \
+            --source-records-dir newform-acquisition/newform_source_records \
+            --output newform-acquisition/newform-match-report.json
+      - name: Upload complete acquisition evidence, including unresolved rows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-222-newform-acquisition-and-validation
+          path: newform-acquisition/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Require a complete form-level result
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = Path("newform-acquisition/newform-match-report.json")
+          if not report.is_file():
+              raise SystemExit("Newform validation report is missing.")
+          data = json.loads(report.read_text())
+          if data.get("status") != "FORM_LEVEL_MATCH_ONLY" or data.get("matched_curve_count") != 222:
+              raise SystemExit("222-row form-level validation did not pass; inspect the uploaded artifact.")
+          PY
