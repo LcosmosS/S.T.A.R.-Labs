@@ -1,0 +1,49 @@
+name: ACSC Independent Metric Canonicalization
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/acsc-independent-metric.yml"
+      - "tools/acsc_metric_canonicalizer.py"
+      - "tests/test_acsc_metric_canonicalizer.py"
+      - "data/ACSC-TORSION-001/representative_cohort.json"
+      - "data/ACSC-TAMAGAWA-001/target_scope.json"
+      - "data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json"
+      - "theories/ACSC/ACSC_REDUCED_MINIMAL_MODEL_METRIC_v0.2.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: acsc-independent-metric-\u0024{{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-canonicalizer:
+    name: Verify 666 representatives and 222 metric points
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: sagemath/sagemath:10.10
+      options: --user root
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Record SageMath version
+        run: sage --version
+      - name: Run canonicalizer regression tests
+        run: sage -python -m unittest discover -s tests -p 'test_acsc_metric_canonicalizer.py' -v
+      - name: Canonicalize frozen cohort and compute source metric
+        run: |
+          sage -python -m tools.acsc_metric_canonicalizer \
+            --cohort data/ACSC-TORSION-001/representative_cohort.json \
+            --target-scope data/ACSC-TAMAGAWA-001/target_scope.json \
+            --manifest data/ACSC-TAMAGAWA-001/newform_source_manifest.template.json \
+            --output metric-canonicalization-report.json
+      - name: Upload canonicalization certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acsc-independent-metric-canonicalization
+          path: metric-canonicalization-report.json
+          if-no-files-found: error
+          retention-days: 90
